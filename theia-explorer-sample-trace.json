@@ -133,16 +133,15 @@
               "Design-only knowledge_catalog, database_access and memory_index artifacts: proposed instrumentation, not currently emitted by the backend.",
               "Unified provider request schema bytes are not reproduced: generated schema is unavailable without running the backend; request, prompts and outputs are supplied."
             ],
-            "instructions_for_agent": [
-              "Use this single JSON and the supplied HTML/requirements; no backend access or network required.",
-              "Render generic nodes/edges from the actual envelope; discover memory/knowledge via artifacts by kind/name and resolve node_id/path as RFC 6901 JSON Pointer.",
-              "Do not treat these extra artifacts as already deployed. Real traces may omit them: show unavailable, not invented content.",
-              "Do not mistake recorded read sets or proposed changes for full before/after database snapshots.",
-              "This is one successful turn with pending embedding jobs; it deliberately does not fabricate background completion or a failed model call."
-            ],
-            "stale_edges_removed": 0
+            "stale_edges_removed": 0,
+            "fixture_notes": [
+              "References use node_id and RFC 6901 JSON Pointer paths.",
+              "The illustrative artifacts are not currently emitted by the backend and may be absent in other traces.",
+              "Observed read sets and committed deltas are not complete database snapshots.",
+              "The sample represents a successful turn with pending embedding jobs; no completed background execution or failed model call is recorded."
+            ]
           },
-          "sha256": "41e92aa61c01f5d86e26abf5ee6aee240f0f2c90e1c98ae7aa7ed26234078b56",
+          "sha256": "61ac53a64f1cbd143f2d970da7eaeba9d1158c1001cc69e59b1925e22e2c8519",
           "source": "synthetic design fixture metadata"
         },
         {
