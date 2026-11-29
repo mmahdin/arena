@@ -262,10 +262,10 @@ details.cl>.in{margin:4px 0 4px 14px;padding-left:10px;border-left:2px solid var
 .inl .r:hover{background:var(--hover)}
 .inl .r .nm{display:flex;gap:7px;align-items:center;min-width:0}
 .inl .r .nm span.tx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.inl .r .nm .sd{width:7px;height:7px;border-radius:50%;flex:none;background:var(--good)}
-.inl .r.err .sd{background:var(--bad)}
+.inl .r .nm .sd{width:7px;height:7px;border-radius:50%;flex:none;background:var(--sc,var(--good))}
+.inl .r.st-idle .nm .sd{background:transparent;box-shadow:inset 0 0 0 1.5px var(--idle)}
 .inl .r .tr{position:relative;height:6px;background:var(--surface);border-radius:3px}
-.inl .r .tr i{position:absolute;top:0;bottom:0;border-radius:3px;background:var(--accent);opacity:.6;min-width:2px}
+.inl .r .tr i{position:absolute;top:0;bottom:0;border-radius:3px;background:var(--sc,var(--accent));opacity:.6;min-width:2px}
 .inl .r .du{text-align:right;font-family:var(--mono);font-size:11.5px;color:var(--ink2)}
 .flowchips{display:flex;gap:6px;align-items:center;flex-wrap:wrap;color:var(--muted)}
 
@@ -274,7 +274,7 @@ details.cl>.in{margin:4px 0 4px 14px;padding-left:10px;border-left:2px solid var
 .gnode.hasx .t{padding-right:50px}
 .gnode .xb{position:absolute;top:7px;right:8px;height:20px;border:1px solid var(--line);background:var(--sunk);border-radius:999px;padding:0 8px;font-size:11px;color:var(--ink2);display:inline-flex;align-items:center;gap:4px;font-weight:600;line-height:1;z-index:1}
 .gnode .xb:hover,.gnode.open .xb{background:var(--accent-soft);color:var(--accent);border-color:transparent}
-.xband{position:absolute;background:var(--card);border:1px solid var(--line);border-top:3px solid var(--bc,var(--accent));border-radius:12px;box-shadow:var(--shadow-lg);overflow:hidden;z-index:2;animation:xin .2s ease}
+.xband{position:absolute;background:var(--card);border:1px solid var(--line);border-top:3px solid var(--sc,var(--idle));border-radius:12px;box-shadow:var(--shadow-lg);overflow:hidden;z-index:2;animation:xin .2s ease}
 @keyframes xin{from{opacity:0;transform:translateY(-6px)}}
 .xh{display:flex;align-items:center;gap:8px;height:38px;padding:0 10px 0 14px;border-bottom:1px solid var(--line2);background:var(--sunk);font-size:12.5px}
 .xh .sw{width:9px;height:9px;border-radius:3px;flex:none}
@@ -298,16 +298,15 @@ details.cl>.in{margin:4px 0 4px 14px;padding-left:10px;border-left:2px solid var
 .xr .tg.t::after,.xr .tg.l::after{content:"";position:absolute;left:7px;top:50%;width:8px;border-top:1px solid var(--edge)}
 .xr .cv{width:16px;height:16px;flex:none;color:var(--muted);display:grid;place-items:center;font-size:10px;border-radius:4px;border:0;background:transparent;padding:0;margin-left:2px}
 .xr .cv.b:hover{background:var(--surface);color:var(--ink)}
-.xr .sd{width:7px;height:7px;border-radius:50%;flex:none;background:var(--good);margin:0 7px 0 3px}
-.xr.warn .sd{background:var(--warn)}
-.xr.err .sd{background:var(--bad)}
-.xr.err .tx{color:var(--bad)}
+.xr .sd{width:7px;height:7px;border-radius:50%;flex:none;background:var(--sc,var(--good));margin:0 7px 0 3px}
+.xr.st-idle .sd{background:transparent;box-shadow:inset 0 0 0 1.5px var(--idle)}
+.xr.st-bad .tx{color:var(--bad);font-weight:560}
 .xr .tx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .xr .chip{padding:0 6px;font-size:10.5px;margin-left:6px;flex:none}
 .xr .tr{position:relative;height:10px;background:var(--surface);border-radius:5px}
-.xr .tr i{position:absolute;top:0;bottom:0;border-radius:5px;background:var(--bc,var(--accent));opacity:.5;min-width:3px}
+.xr .tr i{position:absolute;top:0;bottom:0;border-radius:5px;background:var(--sc,var(--idle));opacity:.55;min-width:3px}
 .xr.slow .tr i{opacity:.95}
-.xr.err .tr i{background:var(--bad);opacity:1}
+.xr.st-warn .tr i,.xr.st-bad .tr i{opacity:1}
 .xr .du{text-align:right;font-family:var(--mono);font-size:11.5px;color:var(--ink2)}
 .xfoot{height:12px}
 .gconn{fill:none;stroke:var(--accent);stroke-width:1.6;opacity:.7}
@@ -316,6 +315,42 @@ details.cl>.in{margin:4px 0 4px 14px;padding-left:10px;border-left:2px solid var
 .gnode.flash{animation:flashN 1.6s ease}
 .xr.flash{animation:flashR 1.8s ease}
 .legend .btn.sm{padding:2px 9px}
+/* ---------- execution status colours (outcome, not module category) ---------- */
+:root{--idle:#a3acba}
+[data-theme="dark"]{--idle:#5d687d}
+.st-ok{--sc:var(--good);--sc-soft:var(--good-soft)}
+.st-warn{--sc:var(--warn);--sc-soft:var(--warn-soft)}
+.st-bad{--sc:var(--bad);--sc-soft:var(--bad-soft)}
+.st-idle{--sc:var(--idle);--sc-soft:var(--surface)}
+.dot.hollow{background:transparent!important;box-shadow:inset 0 0 0 1.5px var(--idle)}
+.gnode.st-warn:not(.sel),.gnode.st-bad:not(.sel){border-color:color-mix(in srgb,var(--sc) 55%,var(--line));background:color-mix(in srgb,var(--sc-soft) 60%,var(--card))}
+.gnode.st-bad:not(.sel){box-shadow:0 0 0 1px color-mix(in srgb,var(--bad) 30%,transparent),var(--shadow)}
+.gcont.st-warn,.gcont.st-bad{border-color:color-mix(in srgb,var(--sc) 50%,var(--dash))}
+.gcont.st-warn .l{color:var(--warn)}
+.gcont.st-bad .l{color:var(--bad)}
+.xband.st-warn .xh,.xband.st-bad .xh{background:color-mix(in srgb,var(--sc-soft) 75%,var(--sunk))}
+.xr.st-warn:not(.sel),.xr.st-bad:not(.sel){background:color-mix(in srgb,var(--sc-soft) 55%,transparent)}
+.xr.st-warn:not(.sel):hover,.xr.st-bad:not(.sel):hover{background:var(--sc-soft)}
+
+/* ---------- operational state: cards adapt to their content ---------- */
+.opgrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;align-items:start}
+.opc{min-width:0;max-width:100%;padding:12px 14px;overflow-wrap:anywhere}
+.opc:has(.vt){grid-column:1/-1}
+.opc .h{overflow-wrap:anywhere}
+.opc dl.kv{grid-template-columns:fit-content(42%) minmax(0,1fr);gap:5px 12px}
+.opc dl.kv>dt,.opc dl.kv>dd{min-width:0;overflow-wrap:anywhere;word-break:normal}
+.opc dl.kv>dt{padding-top:2px}
+.opc details.cl{min-width:0}
+.opc details.cl>summary{overflow-wrap:anywhere}
+.opc details.cl>.in{min-width:0;overflow-wrap:anywhere}
+.opc .tb{max-width:100%;overflow-wrap:anywhere}
+.opc .chip{white-space:normal;max-width:100%;overflow-wrap:anywhere}
+.opc .vt td,.opc .vt th{overflow-wrap:anywhere;word-break:normal}
+.opc .vt th{overflow-wrap:break-word}
+.opx{max-width:100%;overflow-x:auto}
+.opc .tbl{table-layout:auto}
+.opc .tbl td{padding:6px 8px;overflow-wrap:anywhere}
+.opc .tbl tr:last-child td{border-bottom:0}
 </style>
 </head>
 <body>
@@ -446,6 +481,60 @@ var MODS=[
   [/^provider\.Structured$/,{label:'Provider call',cat:'model',desc:'Provider-level model call.'}]
 ];
 function classify(n){for(var i=0;i<MODS.length;i++)if(MODS[i][0].test(n.operation||''))return MODS[i][1];return null;}
+
+/* ============================== execution status (outcome, not module category) ============================== */
+var ST_RANK={idle:0,ok:1,warn:2,bad:3};
+function stColor(s){return s==='ok'?'var(--good)':s==='warn'?'var(--warn)':s==='bad'?'var(--bad)':'var(--idle)';}
+function stDot(s){return h('span',{class:'dot'+(s==='idle'?' hollow':''),style:{background:stColor(s)}});}
+/* raw status string -> ok | bad | idle (skipped / pending / running / unknown) */
+function stClass(st){
+  var v=String(st==null?'':st).toLowerCase();
+  if(/^(success|succeeded|successful|completed|complete|ok|done|committed|passed)$/.test(v))return 'ok';
+  if(/err|fail|fatal|panic|timeout|timed.?out|abort|reject|denied|invalid/.test(v))return 'bad';
+  return 'idle';
+}
+function stTone(st){var c=stClass(st);return c==='ok'?'good':c==='bad'?'bad':'';}
+function jobsTone(jobs){return (jobs||[]).some(function(j){return stClass(j.status)==='bad';})?'bad':'';}
+/* a single node: failed -> bad; errors in its payload or a degraded flag -> warn; otherwise its status */
+function ownState(n){
+  if(n._own!=null)return n._own;
+  var c=stClass(n.status),o=n.output,s;
+  var deg=isObj(o)&&(o.degraded===true||(isObj(o.meta)&&o.meta.degraded===true));
+  if(c==='bad')s='bad';else if(errorsOf([n]).length||deg)s='warn';else s=c;
+  n._own=s;return s;
+}
+/* a node together with everything inside it, so problems stay visible while inner steps are collapsed */
+function rollState(n){
+  if(n._roll!=null)return n._roll;
+  var s=ownState(n);
+  (S.M.kids[n.id]||[]).forEach(function(k){var r=rollState(k);if(ST_RANK[r]>ST_RANK[s])s=r;});
+  n._roll=s;return s;
+}
+function stCount(n){
+  var c={bad:0,warn:0};
+  (function w(x){var s=ownState(x);if(s==='bad')c.bad++;else if(s==='warn')c.warn++;(S.M.kids[x.id]||[]).forEach(w);})(n);
+  return c;
+}
+function stGlyph(s){return s==='bad'?'  ✕ failed':s==='warn'?'  ⚠ warning':'';}
+function stChip(n){
+  var s=rollState(n),own=ownState(n),c=stCount(n);
+  if(s==='bad'){
+    if(own==='bad'&&c.bad===1)return chip('✕ '+(stClass(n.status)==='bad'?n.status:'failed'),'bad','This step failed');
+    return chip('✕ '+c.bad+' failed','bad',c.bad+' failed step'+(c.bad>1?'s':'')+' inside — expand to see');
+  }
+  if(s==='warn'){
+    if(c.warn===1)return chip('⚠ '+(own==='warn'?'warning':'1 warning'),'warn',own==='warn'?'Degraded, or reported an error without failing':'1 step inside reported a warning — expand to see');
+    return chip('⚠ '+c.warn+' warnings','warn',c.warn+' steps inside reported warnings — expand to see');
+  }
+  if(own==='idle'&&n.status)return chip('○ '+n.status,'line','Not completed');
+  return null;
+}
+function userState(){var l=S.M.leaves.find(function(x){return x.cat==='input';});return l?rollState(l.node):'ok';}
+function replyState(){
+  var M=S.M,rp=M.reply,st=rp&&rp.status?stClass(rp.status):(M.root?rollState(M.root):'ok');
+  if(st==='ok'&&M.root&&isObj(M.root.output)&&M.root.output.degraded===true)st='warn';
+  return st;
+}
 
 /* ============================== model ============================== */
 var S={trace:null,M:null,mem:null,kn:null,view:'graph',sel:null,selStep:null,xp:{},xo:{},catOff:{},q:'',implied:false,kfilter:'all',ksort:'score',file:''};
@@ -908,7 +997,7 @@ function nodeLink(id,label){
   var a=h('a',{href:'#',style:{color:'var(--accent)',textDecoration:'none'},title:n.operation},label||(L?L.label:prettyOp(n.operation)));
   a.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();openNode(id);});return a;
 }
-function statusChip(st){var good=st==='success'||st==='completed'||st==='ok';return chip(st||'unknown',good?'good':(st==='running'||st==='pending'||st==='queued')?'warn':'bad');}
+function statusChip(st){return chip(st||'unknown',stTone(st));}
 
 /* ============================== app shell ============================== */
 var app=document.getElementById('app'),drawer=document.getElementById('drawer'),scrim=document.getElementById('scrim'),fileIn=document.getElementById('file');
@@ -1018,7 +1107,7 @@ function header(){
   var t=tr.totals;
   if(t&&t.provider_calls>0)strip.append(chip(t.provider_calls+' call'+(t.provider_calls>1?'s':'')+' · '+fmtN(t.actual_input_tokens)+' → '+fmtN(t.actual_output_tokens)+' tok'+(t.estimated_cost_micro_usd!=null?' · '+fmtCost(t.estimated_cost_micro_usd):''),'acc'));
   if(tr.response_complete!=null)strip.append(chip(tr.response_complete?'Reply +'+fmtMs(ts(tr.response_ended_at)-M.t0):'Reply incomplete',tr.response_complete?'good':'bad'));
-  if(tr.background_status&&(tr.background_status!=='complete'||M.jobs.length))strip.append(chip('Background · '+tr.background_status+(M.jobs.length?' · '+M.jobs.length:''),tr.background_status==='pending'?'warn':'line'));
+  if(tr.background_status&&(tr.background_status!=='complete'||M.jobs.length))strip.append(chip('Background · '+tr.background_status+(M.jobs.length?' · '+M.jobs.length:''),stTone(tr.background_status)==='bad'?'bad':'line'));
   top.append(bar,strip);
   var notes=[].concat(Array.isArray(tr.diagnostics)?tr.diagnostics:[],M.warn.slice(0,3));
   if(notes.length)top.append(h('div',{class:'notes'},'ℹ︎ '+notes.join(' · ')));
@@ -1108,7 +1197,7 @@ function renderGraph(root){
   var stage=h('div',{class:'gstage',style:{width:SW+'px',height:SH+'px'}});
   /* legend */
   var lg=h('div',{class:'legend'});
-  ['input','read','retrieve','context','model','validate','write'].forEach(function(k){lg.append(h('span',{style:{display:'inline-flex',gap:'6px',alignItems:'center'}},dotc(NCAT[k][0]),NCAT[k][1]));});
+  [['ok','Success','Completed successfully'],['warn','Warning · degraded','Completed with a warning, a retried failure or degraded output'],['bad','Failed · error','Failed or reported an error'],['idle','Skipped · pending · unknown','Skipped, not finished, or no status recorded']].forEach(function(k){lg.append(h('span',{title:k[2],style:{display:'inline-flex',gap:'6px',alignItems:'center'}},stDot(k[0]),k[1]));});
   var cb=h('input',{type:'checkbox'});cb.checked=S.implied;cb.addEventListener('change',function(){S.implied=cb.checked;rerenderGraph();});
   lg.append(h('span',{class:'spacer'}));
   var withX=M.leaves.filter(function(l){return l.inner.length;});
@@ -1123,8 +1212,8 @@ function renderGraph(root){
     var x1=Math.min.apply(null,mem.map(function(l){return pos[l.id].x;}))-14,x2=Math.max.apply(null,mem.map(function(l){return pos[l.id].x+CW;}))+14;
     var y1=Math.min.apply(null,mem.map(function(l){return pos[l.id].y;}))-30,y2=Math.max.apply(null,mem.map(function(l){return pos[l.id].bandBottom||(pos[l.id].y+CH);}))+14;
     if(mem.some(function(l){return pos[l.id].bandBottom;})){x1=Math.min(x1,GUT+PAD-14);x2=Math.max(x2,GUT+PAD+areaW+14);}
-    var el=h('div',{class:'gcont',style:{left:x1+'px',top:y1+'px',width:(x2-x1)+'px',height:(y2-y1)+'px'}},
-      h('div',{class:'l'},C.label+' · '+fmtMs(C.node._d),C.node.status!=='success'?' ⚠':''));
+    var el=h('div',{class:'gcont st-'+rollState(C.node),style:{left:x1+'px',top:y1+'px',width:(x2-x1)+'px',height:(y2-y1)+'px'}},
+      h('div',{class:'l'},C.label+' · '+fmtMs(C.node._d),stGlyph(rollState(C.node))));
     el.firstChild.addEventListener('click',function(){openNode(C.id);});
     stage.append(el);
   });
@@ -1162,8 +1251,8 @@ function renderGraph(root){
   function bindHover(el,id){el.addEventListener('mouseenter',function(){setHover(id);});el.addEventListener('mouseleave',function(){setHover(null);});}
   function virt(key,title,col,metaChips,onClick){
     var P=pos[key];
-    var el=h('div',{class:'gnode virt',style:{left:P.x+'px',top:P.y+'px',width:P.w+'px',height:P.h+'px'}},
-      h('div',{class:'bar4',style:{background:col}}),h('div',{class:'t'},title),h('div',{class:'b'},metaChips));
+    var el=h('div',{class:'gnode virt st-'+col,style:{left:P.x+'px',top:P.y+'px',width:P.w+'px',height:P.h+'px'}},
+      h('div',{class:'bar4',style:{background:stColor(col)}}),h('div',{class:'t'},title),h('div',{class:'b'},metaChips));
     el.addEventListener('click',onClick);
     stage.append(el);nodeEls[key]=el;bindHover(el,key);
   }
@@ -1171,22 +1260,21 @@ function renderGraph(root){
     var rq=M.request,mc=[];
     if(rq.text!=null)mc.push(chip(fmtN(String(rq.text).length)+' chars','line'));
     if(rq.locale)mc.push(chip(rq.locale,'line'));
-    virt('USER','User message',NCAT.virt[0],mc,function(){
+    virt('USER','User message',userState(),mc,function(){
       var r=allRecords().find(function(x){return x.cat==='message'&&x.role==='user'&&x.touches.some(function(t){return t.action==='admitted';});});
       if(r)openRecord(r.k);else openNode(M.root.id);
     });
   }
   L.forEach(function(l){
-    var p=pos[l.id],n=l.node,col=(NCAT[l.cat]||NCAT.other)[0];
+    var p=pos[l.id],n=l.node,stt=rollState(n),col=stColor(stt);
     var strip=h('div',{class:'ts'},h('i',{style:{left:(n._s/M.total*100)+'%',width:'max(3px,'+(n._d/M.total*100)+'%)',background:col}}));
-    var b=h('div',{class:'b'},chip(fmtMs(n._d),'line','Started +'+fmtMs(n._s)));
+    var b=h('div',{class:'b'},stChip(n),chip(fmtMs(n._d),'line','Started +'+fmtMs(n._s)));
     var u=l.usage;
     if(u.any&&(u.inTok||u.outTok))b.append(chip(fmtN(u.inTok)+'→'+fmtN(u.outTok)+' tok','line',Array.from(u.models).join(', ')));
     if(l.par.length)b.append(chip('∥ '+l.par.length,'acc','Parallel with: '+l.par.map(function(x){return x.label;}).join(', ')));
-    if(l.jobs&&l.jobs.length)b.append(chip('⏳ '+l.jobs.length,'warn',l.jobs.length+' embedding job(s) queued'));
-    if(n.status!=='success')b.append(chip('⚠ '+n.status,'bad'));
+    if(l.jobs&&l.jobs.length)b.append(chip('⏳ '+l.jobs.length,jobsTone(l.jobs),l.jobs.length+' embedding job(s) queued'));
     var hasx=l.inner.length>0,isOpen=hasx&&!!S.xp[l.id];
-    var el=h('div',{class:'gnode'+(S.sel===l.id?' sel':'')+(hasx?' hasx':'')+(isOpen?' open':''),'data-id':l.id,tabindex:'0',role:'button',style:{left:p.x+'px',top:p.y+'px',width:p.w+'px',height:p.h+'px'},title:n.operation},
+    var el=h('div',{class:'gnode st-'+stt+(S.sel===l.id?' sel':'')+(hasx?' hasx':'')+(isOpen?' open':''),'data-id':l.id,tabindex:'0',role:'button',style:{left:p.x+'px',top:p.y+'px',width:p.w+'px',height:p.h+'px'},title:n.operation},
       h('div',{class:'bar4',style:{background:col}}),h('div',{class:'t'},l.label),b,strip);
     if(hasx){
       var xb=h('button',{class:'xb',type:'button','aria-expanded':isOpen?'true':'false',title:(isOpen?'Hide ':'Show ')+l.inner.length+' inner step'+(l.inner.length>1?'s':'')},isOpen?'▾':'▸',' '+l.inner.length);
@@ -1201,7 +1289,7 @@ function renderGraph(root){
     var rp=M.reply,rc=[];
     if(rp.status)rc.push(statusChip(rp.status));
     if(rp.text!=null)rc.push(chip(fmtN(String(rp.text).length)+' chars','line'));
-    virt('REPLY','Assistant reply','var(--good)',rc,function(){
+    virt('REPLY','Assistant reply',replyState(),rc,function(){
       var r=allRecords().find(function(x){return x.role==='assistant';});
       if(r)openRecord(r.k);else openNode(rp.node);
     });
@@ -1211,7 +1299,7 @@ function renderGraph(root){
   var re=S.trace.response_ended_at,bg=M.jobs.length;
   var fc=[];
   if(re)fc.push(chip('Reply +'+fmtMs(ts(re)-M.t0),'line'));
-  if(bg)fc.push(chip(bg+' embedding job'+(bg>1?'s':'')+' · '+M.jobs.map(function(j){return j.status;}).filter(function(v,i,a){return a.indexOf(v)===i;}).join(', '),'warn'));
+  if(bg)fc.push(chip(bg+' embedding job'+(bg>1?'s':'')+' · '+M.jobs.map(function(j){return j.status;}).filter(function(v,i,a){return a.indexOf(v)===i;}).join(', '),jobsTone(M.jobs)));
   if(fc.length)stage.append(h('div',{class:'gfoot',style:{top:footY+'px'}},fc));
   stage.addEventListener('click',function(e){if(e.target===stage)closeDrawer();});
   wrap.append(stage);
@@ -1220,10 +1308,10 @@ function renderGraph(root){
 
 /* the internal flow of one node: steps in start order, nested like a tree, positioned on the node's own time axis */
 function buildBand(B){
-  var M=S.M,L=B.l,n=L.node,span=n._d||1,col=(NCAT[L.cat]||NCAT.other)[0];
-  var el=h('div',{class:'xband','data-for':L.id,style:{left:B.x+'px',top:B.y+'px',width:B.w+'px',height:B.h+'px','--bc':col}});
+  var M=S.M,L=B.l,n=L.node,span=n._d||1,stt=rollState(n),col=stColor(stt);
+  var el=h('div',{class:'xband st-'+stt,'data-for':L.id,style:{left:B.x+'px',top:B.y+'px',width:B.w+'px',height:B.h+'px'}});
   var kidsAll=withKids(n);
-  var hd=h('div',{class:'xh'},h('span',{class:'sw',style:{background:col}}),h('b',{title:n.operation},L.label+' · inside'),chip(L.inner.length+' step'+(L.inner.length>1?'s':''),'line'),chip(fmtMs(n._d),'line','Total duration of this module'),h('span',{class:'spacer'}));
+  var hd=h('div',{class:'xh'},h('span',{class:'sw',style:{background:col}}),h('b',{title:n.operation},L.label+' · inside'),chip(L.inner.length+' step'+(L.inner.length>1?'s':''),'line'),chip(fmtMs(n._d),'line','Total duration of this module'),stChip(n),h('span',{class:'spacer'}));
   if(kidsAll.length){
     var anyClosed=kidsAll.some(function(k){return !stepOpen(k,n);});
     hd.append(h('button',{class:'btn sm',type:'button',onclick:function(){kidsAll.forEach(function(k){S.xo[k.id]=anyClosed;});rerenderGraph();}},anyClosed?'Expand all':'Collapse all'));
@@ -1236,11 +1324,11 @@ function buildBand(B){
 }
 function stepRow(r,n,span){
   var M=S.M,x=r.n;
-  var err=x.status!=='success',warn=!err&&errorsOf([x]).length>0;
+  var stt=(r.has&&!r.open)?rollState(x):ownState(x);
   var l=Math.max(0,Math.min(99,(x._s-n._s)/span*100)),w=Math.max(.8,Math.min(100-l,x._d/span*100));
   var sibs=M.kids[x.parent_id]||[];
   var par=sibs.some(function(s){return s!==x&&Math.min(s._e,x._e)-Math.max(s._s,x._s)>0.05;});
-  var cls='xr'+(err?' err':warn?' warn':'')+(S.selStep===x.id?' sel':'')+(x._d/span>.25&&!err?' slow':'');
+  var cls='xr st-'+stt+(S.selStep===x.id?' sel':'')+(x._d/span>.25&&stt!=='bad'?' slow':'');
   var cells=[];
   for(var j=0;j<r.d;j++)cells.push(h('span',{class:'tg'+(r.guides[j]?' v':'')}));
   cells.push(h('span',{class:'tg '+(r.last?'l':'t')}));
@@ -1250,7 +1338,7 @@ function stepRow(r,n,span){
   var row=h('div',{class:cls,'data-id':x.id,title:x.operation+'\n'+Math.round(x._d/span*100)+'% of '+n.operation.split('/').pop()},
     h('div',{class:'xl'},cells,caret,h('span',{class:'sd'}),h('span',{class:'tx'},prettyOp(x.operation)),
       par?h('span',{class:'chip acc',title:'Runs in parallel with a sibling step'},'∥'):null,
-      (r.has&&!r.open)?h('span',{class:'chip',title:r.cnt+' nested steps'},'+'+r.cnt):null),
+      (r.has&&!r.open)?h('span',{class:'chip'+(stt==='bad'?' bad':stt==='warn'?' warn':''),title:r.cnt+' nested steps'+(stt==='bad'?' · contains a failure':stt==='warn'?' · contains a warning':'')},'+'+r.cnt):null),
     h('div',{class:'tr'},h('i',{style:{left:l+'%',width:w+'%'}})),
     h('div',{class:'du'},fmtMs(x._d)));
   row.addEventListener('click',function(){openNode(x.id);});
@@ -1261,7 +1349,7 @@ function stepRow(r,n,span){
 function renderMemory(root){
   var mem=S.mem,M=S.M;
   var R=allRecords();
-  var commit=M.committed===true?chip('Committed','good','lifecycle.Complete succeeded'):M.committed===false?chip('Commit failed','bad','lifecycle.Complete '+M.commit.status):chip('No commit captured','warn','Writes can only be shown as staged');
+  var commit=M.committed===true?chip('Committed','good','lifecycle.Complete succeeded'):M.committed===false?chip('Commit failed','bad','lifecycle.Complete '+M.commit.status):chip('No commit captured','','Writes can only be shown as staged');
   var cats=h('div',{class:'cats'});
   MORDER.forEach(function(c){
     var rs=R.filter(function(r){return r.cat===c;});
@@ -1326,8 +1414,8 @@ function renderMemory(root){
       var tr=h('tr',{class:'click'});
       tr.append(h('td',{class:'mono'},p.id),h('td',null,chip(p.kind,'line')),
         h('td',null,p.targets.length?p.targets.map(function(k){return h('span',{style:{marginRight:'4px'}},recChip(mem.R[k]));}):muted('—')),
-        h('td',null,p.dec==='accepted'?chip('accepted','good'):p.dec==='rejected'?chip('rejected','bad'):chip('undecided','warn'),p.reason?h('div',{class:'tiny muted',style:{marginTop:'3px'}},p.reason):null),
-        h('td',null,p.dec!=='accepted'?muted('—'):M.committed===true?chip('committed','good'):M.committed===false?chip('failed','bad'):chip('unconfirmed','warn')));
+        h('td',null,p.dec==='accepted'?chip('accepted','good'):p.dec==='rejected'?chip('rejected','bad'):chip('undecided',''),p.reason?h('div',{class:'tiny muted',style:{marginTop:'3px'}},p.reason):null),
+        h('td',null,p.dec!=='accepted'?muted('—'):M.committed===true?chip('committed','good'):M.committed===false?chip('failed','bad'):chip('unconfirmed','')));
       tr.addEventListener('click',function(){openProposal(p);});
       tb2.append(tr);
     });
@@ -1339,7 +1427,7 @@ function renderMemory(root){
     og.append(h('div',{class:'opc'},h('div',{class:'h'},o.label),V(o.data,{d:1}),o.node?h('div',{class:'tiny muted',style:{marginTop:'6px'}},nodeLink(o.node)):null));
   });
   var jobsBox=M.jobs.length?h('div',{class:'opc'},h('div',{class:'h'},'Embedding jobs'),
-    h('table',{class:'tbl'},h('tbody',null,M.jobs.map(function(j){var p=j.payload||{};return h('tr',null,h('td',null,chip(p.source_kind||'?','line')),h('td',null,idChip(p.source_id||'')),h('td',null,chip(j.status,j.status==='failed'?'bad':'warn')),h('td',{class:'tiny muted'},j.attempts+'/'+j.max_attempts));})))):null;
+    h('div',{class:'opx'},h('table',{class:'tbl'},h('tbody',null,M.jobs.map(function(j){var p=j.payload||{};return h('tr',null,h('td',null,chip(p.source_kind||'?','line')),h('td',null,idChip(p.source_id||'')),h('td',null,chip(j.status,stTone(j.status))),h('td',{class:'tiny muted'},j.attempts+'/'+j.max_attempts));}))))):null;
   if(jobsBox)og.append(jobsBox);
   root.append(h('div',{style:{marginBottom:'14px'}},commit),cats,
     h('h2',{class:'sec'},'Records'),
@@ -1502,7 +1590,7 @@ function crumbsFor(n){
 function buildNodePane(e,trail){
   var M=S.M,n=M.byId[e.id],L=M.leafBy[n.id],C=M.contBy[n.id];
   var label=(L&&L.label)||(C&&C.label)||prettyOp(n.operation);
-  var cat=L?L.cat:(C?'phase':'other'),col=(NCAT[cat]||NCAT.other)[0];
+  var col=stColor(rollState(n));
   var inner=nodeInner(n),all=[n].concat(inner);
   var hasPrompt=all.some(function(x){return (x.artifacts||[]).some(function(a){return /^(rendered_prompt|prompt_composition|prompt_template)$/.test(a.kind);})||(x.input&&(x.input.req||x.input.request)&&((x.input.req||x.input.request).SystemOne||(x.input.req||x.input.request).System));});
   e.title=label;e.color=col;
@@ -1541,9 +1629,9 @@ function insideSection(n){
   var span=n._d||1,total=dc(n);
   var list=h('div',{class:'inl'});
   kids.slice(0,14).forEach(function(k){
-    var err=k.status!=='success',sub=(M.kids[k.id]||[]).length;
+    var stt=rollState(k),sub=(M.kids[k.id]||[]).length;
     var l=Math.max(0,Math.min(98,(k._s-n._s)/span*100)),w=Math.max(1,Math.min(100-l,k._d/span*100));
-    var row=h('div',{class:'r'+(err?' err':''),title:k.operation},
+    var row=h('div',{class:'r st-'+stt,title:k.operation},
       h('span',{class:'nm'},h('span',{class:'sd'}),h('span',{class:'tx'},((M.leafBy[k.id]&&M.leafBy[k.id].label)||prettyOp(k.operation))),sub?chip('+'+dc(k),'line','Nested steps'):null),
       h('span',{class:'tr'},h('i',{style:{left:l+'%',width:w+'%'}})),h('span',{class:'du'},fmtMs(k._d)));
     row.addEventListener('click',function(){openNode(k.id);});
@@ -1658,7 +1746,7 @@ function highlights(body,n,all){
         used.length?fold('Context used',{count:used.length},chips(used.map(function(id){return idChip(id);}))):null));
     }
     if(T&&Array.isArray(T.state_proposals)&&T.state_proposals.length){
-      body.append(sec('Proposals · '+T.state_proposals.length,S.mem.props.map(function(p){return h('div',{style:{padding:'6px 0',borderBottom:'1px solid var(--line2)',cursor:'pointer',display:'flex',gap:'8px',alignItems:'center'},onclick:function(){openProposal(p);}},chip(p.kind,'line'),h('span',{class:'mono tiny muted'},sid(p.id)),h('span',{class:'spacer'}),p.dec==='accepted'?chip('accepted','good'):p.dec==='rejected'?chip('rejected','bad'):chip('undecided','warn'));})));
+      body.append(sec('Proposals · '+T.state_proposals.length,S.mem.props.map(function(p){return h('div',{style:{padding:'6px 0',borderBottom:'1px solid var(--line2)',cursor:'pointer',display:'flex',gap:'8px',alignItems:'center'},onclick:function(){openProposal(p);}},chip(p.kind,'line'),h('span',{class:'mono tiny muted'},sid(p.id)),h('span',{class:'spacer'}),p.dec==='accepted'?chip('accepted','good'):p.dec==='rejected'?chip('rejected','bad'):chip('undecided',''));})));
     }
   }
   if(/orchestrator\.resolve(Proposals|Output)$/.test(op)&&isObj(o)){
@@ -1667,7 +1755,7 @@ function highlights(body,n,all){
       (rej||[]).length?h('div',{style:{marginTop:'10px'}},fold('Rejected',{count:rej.length},V(rej,{d:0}))):null));
   }
   if(/lifecycle\.Complete$/.test(op)){
-    body.append(sec('Transaction',chips([n.status==='success'?chip('Committed','good'):chip(n.status,'bad'),M.jobs.length?chip(M.jobs.length+' embedding jobs','warn'):null])));
+    body.append(sec('Transaction',chips([n.status==='success'?chip('Committed','good'):chip(n.status,'bad'),M.jobs.length?chip(M.jobs.length+' embedding jobs',jobsTone(M.jobs)):null])));
     if(M.jobs.length)body.append(fold('Embedding jobs',{count:M.jobs.length},V(M.jobs.map(function(j){var p=j.payload||{};return {kind:j.kind,status:j.status,source_kind:p.source_kind,source_id:p.source_id,source_version:p.source_version,attempts:j.attempts+'/'+j.max_attempts};}),{d:0})));
   }
 }
@@ -1788,15 +1876,15 @@ function buildPropPane(e,trail,p){
   var body=h('div',{class:'db'});e.body=body;
   var persisted=p.dec==='accepted'&&M.committed===true;
   var flow=[chip('Proposed','line')];
-  flow.push('→',p.dec==='accepted'?chip('Accepted','good'):p.dec==='rejected'?chip('Rejected','bad'):chip('Not decided','warn'));
-  if(p.dec==='accepted')flow.push('→',persisted?chip('Committed','good'):M.committed===false?chip('Commit failed','bad'):chip('Not confirmed','warn'));
+  flow.push('→',p.dec==='accepted'?chip('Accepted','good'):p.dec==='rejected'?chip('Rejected','bad'):chip('Not decided',''));
+  if(p.dec==='accepted')flow.push('→',persisted?chip('Committed','good'):M.committed===false?chip('Commit failed','bad'):chip('Not confirmed',''));
   body.append(h('div',{class:'ds'},h('div',{class:'flowchips'},flow)));
   if(p.reason)body.append(h('div',{class:'callout bad'},p.reason));
   if(p.deps.length)body.append(sec('Depends on',chips(p.deps.map(function(d){return chip(d,'line');}))));
   if(p.targets.length)body.append(sec('Records',p.targets.map(function(k){return h('div',{style:{margin:'4px 0'}},recChip(mem.R[k]));})));
   if(M.propRes.node)body.append(h('div',{class:'small',style:{marginBottom:'14px'}},'Validated in ',nodeLink(M.propRes.node.id)));
   body.append(fold('Value',{open:true},V(p.value,{d:0})));
-  e.el.append(paneHead(e,trail,{kind:'Proposal',meta:[p.dec==='accepted'?chip('accepted','good'):p.dec==='rejected'?chip('rejected','bad'):chip('undecided','warn'),h('span',{class:'mono tiny muted'},p.id)]}),body);
+  e.el.append(paneHead(e,trail,{kind:'Proposal',meta:[p.dec==='accepted'?chip('accepted','good'):p.dec==='rejected'?chip('rejected','bad'):chip('undecided',''),h('span',{class:'mono tiny muted'},p.id)]}),body);
 }
 function buildCardPane(e,trail,r){
   var c=r.card||{};
