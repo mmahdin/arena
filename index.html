@@ -12,6 +12,7 @@
   --bg:#f5f6f8;--card:#fff;--line:#e4e7ec;--line2:#eef0f3;--ink:#1a1f2b;--ink2:#444c5c;--muted:#7b8494;
   --surface:#eef0f4;--sunk:#f7f8fa;--hover:#f6f7fc;--on-ink:#fff;
   --accent:#4f46e5;--accent-soft:#eef0ff;
+  --timeline:#3b82f6;--timeline-track:#dde3ef;
   --good:#15803d;--good-soft:#e7f6ec;--bad:#be123c;--bad-soft:#fdecef;--warn:#b45309;--warn-soft:#fff4e0;
   --edge:#bcc3d0;--edge2:#cdd2dc;--dash:#c9cfda;--cont:rgba(238,241,248,.55);
   --shadow:0 1px 2px rgba(16,24,40,.06);--shadow-lg:0 4px 14px rgba(16,24,40,.12);--drawer-shadow:-12px 0 40px rgba(16,24,40,.16);
@@ -23,6 +24,7 @@
   --bg:#0d1016;--card:#151a23;--line:#262d3b;--line2:#1e2430;--ink:#e7eaf0;--ink2:#b3bbca;--muted:#7f8a9d;
   --surface:#202735;--sunk:#111620;--hover:#1a2130;--on-ink:#0d1016;
   --accent:#8f8bff;--accent-soft:rgba(143,139,255,.14);
+  --timeline:#60a5fa;--timeline-track:#2a3447;
   --good:#4ade80;--good-soft:rgba(74,222,128,.12);--bad:#fb7185;--bad-soft:rgba(251,113,133,.13);--warn:#fbbf24;--warn-soft:rgba(251,191,36,.12);
   --edge:#3a4458;--edge2:#2d3546;--dash:#333c4e;--cont:rgba(30,37,52,.5);
   --shadow:0 1px 2px rgba(0,0,0,.4);--shadow-lg:0 6px 18px rgba(0,0,0,.45);--drawer-shadow:-12px 0 40px rgba(0,0,0,.5);
@@ -95,8 +97,8 @@ h2.sec{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--
 .gnode .t{font-weight:620;font-size:13px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gnode .b{display:flex;gap:4px;overflow:hidden;flex-wrap:nowrap}
 .gnode .b .chip{padding:0 7px;font-size:11px}
-.gnode .ts{position:absolute;left:16px;right:10px;bottom:8px;height:4px;background:var(--surface);border-radius:2px}
-.gnode .ts i{position:absolute;top:0;bottom:0;border-radius:2px}
+.gnode .ts{position:absolute;left:16px;right:10px;bottom:8px;height:4px;background:var(--timeline-track);border-radius:2px}
+.gnode .ts i{position:absolute;top:0;bottom:0;border-radius:2px;background:var(--timeline)}
 .gnode.virt{background:var(--sunk)}
 .gcont{position:absolute;border:1px dashed var(--dash);background:var(--cont);border-radius:18px}
 .gcont .l{position:absolute;left:14px;top:6px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:650;cursor:pointer}
@@ -1267,7 +1269,7 @@ function renderGraph(root){
   }
   L.forEach(function(l){
     var p=pos[l.id],n=l.node,stt=rollState(n),col=stColor(stt);
-    var strip=h('div',{class:'ts'},h('i',{style:{left:(n._s/M.total*100)+'%',width:'max(3px,'+(n._d/M.total*100)+'%)',background:col}}));
+    var strip=h('div',{class:'ts'},h('i',{style:{left:(n._s/M.total*100)+'%',width:'max(3px,'+(n._d/M.total*100)+'%)'}}));
     var b=h('div',{class:'b'},stChip(n),chip(fmtMs(n._d),'line','Started +'+fmtMs(n._s)));
     var u=l.usage;
     if(u.any&&(u.inTok||u.outTok))b.append(chip(fmtN(u.inTok)+'→'+fmtN(u.outTok)+' tok','line',Array.from(u.models).join(', ')));
