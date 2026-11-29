@@ -1,144 +1,144 @@
 # Theia — Execution Explorer Redesign
 
-## هدف و محدوده
+## Goal and Scope
 
-فایل `apps/api/internal/modules/ai/trace/explorer/index.html` را با حفظ کیفیت بالای طراحی فعلی توسعه بده. هدف این است که به‌عنوان توسعه‌دهنده بتوانم با نگاه به گراف، جریان واقعی پردازش یک پیام را درک کنم، تعامل عملیات با حافظه و دانش را دنبال کنم و متن دقیق ورودی و خروجی هر مرحله را بدون جست‌وجو در JSON بخوانم.
+Enhance `apps/api/internal/modules/ai/trace/explorer/index.html` while preserving the high quality of its current design. As a developer, I want to understand the actual flow of message processing by looking at the graph, follow how operations interact with memory and knowledge, and read the exact input and output text of each step without searching through JSON.
 
-مبنای پیاده‌سازی، سورس فعلی بک‌اند و Trace واقعی آن است، نه معماری قدیمی. نسخه فعلی (`ai_runtime.v5`، `wctx.v4`، `unified_turn.v3`) از Retrieval و Working Context، انتخاب دانش توسط JEV، پاسخ و پیشنهادهای Unified، اعتبارسنجی بک‌اند و ثبت اتمیک نتیجه استفاده می‌کند. Jobهای تحلیلی Memory Writer، Memory Intelligence، Background Intelligence و Reflection حذف شده‌اند؛ عملیات پس‌زمینه Embedding و زمان‌بند عملیاتی همچنان وجود دارند.
+The implementation should be based on the current backend source code and its actual traces, not the previous architecture. The current version (`ai_runtime.v5`, `wctx.v4`, `unified_turn.v3`) uses Retrieval and Working Context, knowledge selection by JEV, Unified responses and proposals, backend validation, and atomic persistence of the result. The analytical jobs Memory Writer, Memory Intelligence, Background Intelligence, and Reflection have been removed; background Embedding operations and the operational scheduler remain.
 
-### تجربه‌ای که انتظار دارم
+### Expected Experience
 
-یک Trace را باز می‌کنم و ابتدا فقط نمای کلی پردازش پیام را می‌بینم؛ نه همه فراخوانی‌های داخلی، متن‌ها و متادیتاها. از روی گراف می‌فهمم چه مرحله‌ای اجرا شده، کدام مرحله هم‌زمان بوده، داده از کجا آمده و کدام بخش نتیجه را تولید کرده است. سپس روی هر مرحله یا موجودیت داده‌ای کلیک می‌کنم تا همان بخش را عمیق‌تر بررسی کنم. هدف فقط نمایش وضعیت Success/Error یا مدت عملیات نیست؛ باید بتوانم مسیر واقعی داده را از پیام اولیه تا پاسخ نهایی و تغییرات حافظه دنبال کنم.
+When I open a trace, I initially want to see only an overview of message processing, rather than every internal call, text payload, and piece of metadata. The graph should tell me which stages ran, which ran concurrently, where data came from, and which stage produced the result. I should then be able to click any stage or data entity to investigate it in greater depth. The goal is not merely to display Success/Error status or operation duration; I want to follow the actual data flow from the original message to the final response and resulting memory changes.
 
-نمونه مرجع فعلی `unified_knowledge_turn.json` شامل ۴۳ نود است: پذیرش پیام، خواندن Context و Retrieval، Embedding، ساخت Working Context، JEV، Unified، اعتبارسنجی، حل پیشنهادها و Finalization. این مثال برای شناخت رفتار سیستم است، نه تعریف چیدمان ثابت برای تمام Traceها. ابتدا نسخه `index.html` داخل ریپازیتوری را با فایل HTML جداگانه ارائه‌شده مقایسه کن؛ این دو فایل بایت‌به‌بایت یکسان نیستند. طراحی مورد تأیید من را حفظ کن و تغییرات را روی نسخه مناسب داخل ریپازیتوری اعمال کن.
+The current reference example, `unified_knowledge_turn.json`, contains 43 nodes covering message admission, context reading and Retrieval, Embedding, Working Context assembly, JEV, Unified, validation, proposal resolution, and Finalization. This example illustrates the system's behavior; it does not define a fixed layout for every trace. First compare the repository's `index.html` with the separately provided HTML file, as the two files are not byte-for-byte identical. Preserve the design I have approved and apply the changes to the appropriate version in the repository.
 
-## ۱. گراف یکپارچه اجرا (Unified Execution Graph)
+## 1. Unified Execution Graph
 
-- نمای مستقل `Jobs graph` را حذف کن. تمام عملیات مرتبط با Turn، از جمله اجرای پس‌زمینه و Embeddingهای مرتبط، در همان گراف اصلی و در جایگاه منطقی خود نمایش داده شوند. جزئیات Job، وضعیت صف، Retry و استفاده مجدد از Embedding از بین نروند؛ در صورت نیاز باز شوند.
-- گراف باید جریان واقعی اجرا، عملیات متوالی و موازی، و انتقال داده بین نودها را به‌شکل خوانا نمایش دهد. رابطه والد/فرزند (`parent_id` و `execution`) را با وابستگی و انتقال واقعی داده اشتباه نگیر؛ `instrumented_binding` را از `exact_json_value_match` غیرعلّی متمایز کن.
-- سلسله‌مراتب نودها، Expand/Collapse، انتخاب، جست‌وجو، Zoom، Pan و امکان تمرکز روی مسیرهای دارای مشکل حفظ شوند. ساختار را بر اساس نودهای ثبت‌شده بساز، نه یک Pipeline ثابت و فرضی.
+- Remove the separate `Jobs graph` view. All operations associated with a turn, including background execution and relevant Embeddings, should appear in the same main graph in their logical positions. Preserve job details, queue status, retries, and Embedding reuse, making them expandable when needed.
+- Clearly visualize the actual execution flow, sequential and concurrent operations, and data transfers between nodes. Do not confuse parent-child relationships (`parent_id` and `execution`) with actual dependencies or data transfers. Distinguish `instrumented_binding` from non-causal `exact_json_value_match` relationships.
+- Preserve node hierarchy, expand/collapse, selection, search, zoom, pan, and the ability to focus on problematic execution paths. Build the graph from recorded nodes rather than a fixed, assumed pipeline.
 
-### رفتار مورد انتظار
+### Expected Behavior
 
-در نمای اولیه، مراحل سطح بالا خوانا باشند و فراخوانی‌های داخلی مانند Query دیتابیس، Provider Call، Embedding Cache و Retry زیر مرحله مربوطه جمع شوند. باز کردن یک نود باید عملیات واقعی زیرمجموعه‌اش را در همان گراف آشکار کند، نه در یک گراف یا صفحه جدید. اگر Embedding مشترک بین چند مصرف‌کننده وجود دارد، محاسبه واقعی را یک بار نشان بده و ارتباط مصرف‌کنندگان با آن را قابل پیگیری کن. برای Traceهای تاریخی که Jobهای تحلیلی دارند هم از همان مدل نمایش استفاده کن؛ این به معنی بازگرداندن آن Jobها به Runtime نیست.
+In the initial view, high-level stages should be readable, with internal calls such as database queries, provider calls, Embedding cache operations, and retries collapsed under their corresponding stages. Expanding a node should reveal its actual child operations within the same graph, not in a separate graph or page. If multiple consumers share an Embedding, show the actual computation only once and make the relationships between that computation and its consumers traceable. Apply the same visualization model to historical traces containing analytical jobs; this does not mean restoring those jobs to the runtime.
 
-فلش‌های جریان داده، سلسله‌مراتب اجرا و ارتباط با حافظه/دانش باید از نظر بصری از هم قابل تشخیص باشند. با انتخاب نود، مسیرهای مرتبط با آن برجسته و بقیه کم‌رنگ شوند؛ حالت نمایش تمام ارتباطات برای بررسی عمیق همچنان در دسترس باشد. صرفاً بر اساس نزدیک بودن دو نود یا ترتیب شروع آن‌ها فلش وابستگی نساز.
+Data-flow edges, execution hierarchy, and memory/knowledge relationships should be visually distinguishable. Selecting a node should highlight its relevant paths and dim unrelated ones. An option to display all relationships should remain available for deeper investigation. Do not create dependency edges merely because two nodes are close together or because of their start-time order.
 
-## ۲. گراف زمان‌محور (Time-aware Execution Graph)
+## 2. Time-aware Execution Graph
 
-خود گراف باید Timeline داشته باشد؛ نه یک Gantt Chart یا نمای زمانی جداگانه.
+The graph itself must incorporate a timeline, rather than providing a separate Gantt chart or timeline view.
 
-- محور افقی، زمان واقعی سپری‌شده از شروع Trace باشد. موقعیت افقی نود با `started_at` و گستره زمانی آن با `ended_at` و `duration_ns` مشخص شود. برای نودهای بسیار کوتاه، خوانایی برچسب را بدون تحریف بازه واقعی حفظ کن.
-- محور عمودی برای چیدمان منطقی شاخه‌ها و جلوگیری از هم‌پوشانی بصری استفاده شود. هم‌پوشانی زمانی نودها باید اجرای هم‌زمان را نشان دهد؛ فلش‌ها و روابط گراف همچنان قابل مشاهده باشند.
-- محور زمان با Zoom/Pan هماهنگ باشد و زمان شروع، پایان و مدت اجرا قابل مشاهده باشند. مرز پایان پاسخ کاربر (`response_ended_at`) از پایان کل Trace و کار پس‌زمینه متمایز باشد. عملیات ناقص، Skipped و بدون زمان پایان به‌درستی مشخص شوند؛ مدت والد و فرزند یا عملیات موازی را با هم جمع نکن.
+- The horizontal axis should represent actual elapsed time since the trace started. A node's horizontal position should be determined by `started_at`, and its time span by `ended_at` and `duration_ns`. For very short operations, preserve label readability without distorting their actual time spans.
+- Use the vertical axis for logical branch layout and to avoid visual overlaps. Overlapping time spans should reveal concurrent execution, while graph edges and relationships remain visible.
+- Synchronize the time axis with zoom and pan, and make start time, end time, and duration visible. Distinguish the completion of the user-facing response (`response_ended_at`) from the end of the entire trace and background work. Correctly identify incomplete and skipped operations, as well as operations without an end time. Do not sum parent and child durations or concurrent operation durations.
 
-### شکل دقیق Timeline
+### Exact Timeline Behavior
 
-انتظار من این است که روی همان Canvas گراف، یک خط‌کش افقی زمان (مثلاً ۰ms، ۵۰۰ms، ۱s و ...) وجود داشته باشد. هر نود بازه‌ای واقعی روی همین محور دارد و خطوط ارتباطی گراف همچنان بین نودها دیده می‌شوند. محور عمودی زمان نیست؛ فقط شاخه‌ها و گروه‌های عملیات را از هم جدا می‌کند.
+I expect a horizontal time ruler (for example, 0 ms, 500 ms, 1 s, and so on) on the same graph canvas. Each node occupies its actual interval on this axis, while graph edges remain visible between nodes. The vertical axis does not represent time; it only separates branches and groups of operations.
 
-برای مثال فرضی، اگر Retrieval از ۱۰۰ تا ۸۰۰ میلی‌ثانیه و یک عملیات دیگر از ۲۰۰ تا ۴۰۰ میلی‌ثانیه اجرا شده باشد، هر دو باید در بخش مشترک محور زمان قرار بگیرند. اگر Unified از ۹۰۰ تا ۲۵۰۰ میلی‌ثانیه اجرا شده باشد، جایگاه و بازه آن همین اعداد را نشان دهد. نباید نودها با فاصله‌های مساوی یا صرفاً بر اساس عمق درخت چیده شوند. برای نودهای کوتاه می‌توان برچسب یا کارت خواناتری کنار بازه واقعی گذاشت، اما طول ظاهری کارت نباید به‌اشتباه به‌عنوان مدت واقعی تفسیر شود.
+For example, if Retrieval runs from 100 to 800 milliseconds and another operation runs from 200 to 400 milliseconds, both should occupy their overlapping portion of the time axis. If Unified runs from 900 to 2,500 milliseconds, its position and span should reflect those exact values. Nodes must not be arranged at equal intervals or solely according to tree depth. Short operations may have a more readable label or card adjacent to their actual interval, but the visual width of the card must not be mistaken for the actual execution duration.
 
-در هنگام باز و بسته کردن شاخه‌ها، انتخاب و Zoom/Pan، نگاشت زمان تغییر نکند؛ خط‌کش و بازه‌ها هماهنگ حرکت کنند. اگر زمان ثبت نشده است، آن نود را با وضعیت زمان نامعلوم نمایش بده، نه با یک زمان ساختگی. این ویژگی جزء خود Execution Graph است و یک تب Timeline یا Waterfall جداگانه جایگزین آن نیست.
+Expanding or collapsing branches, selecting nodes, and zooming or panning must not change the underlying time mapping; the ruler and time intervals should move together. If timing information was not recorded, display the node as having unknown timing rather than inventing a time. This feature is part of the Execution Graph itself; a separate Timeline or Waterfall tab is not a substitute.
 
-## ۳. نمایش بصری حافظه (Memory & Database Visualization)
+## 3. Memory & Database Visualization
 
-در همان فضای گراف، یک موجودیت بصری مستقل به‌شکل دیتابیس نمایش بده که بخش‌های واقعی حافظه را به‌صورت مستقل و قابل کلیک نشان دهد:
+Display a distinct, database-shaped visual entity within the same graph space, with the actual memory sections individually accessible and clickable:
 
-| بخش | محتوای واقعی |
+| Section | Actual Content |
 | --- | --- |
-| Messages | پیام‌های اصلی کاربر و دستیار، نقش، ترتیب و منشأ |
-| User Profile | اطلاعات شخصی، ترجیحات، اهداف، روابط، علایق و نقاط قوت |
-| Sessions | خلاصه، تمرکز، Topicهای فعال، سؤال معلق و وضعیت جلسه |
-| Topics | موضوع، هدف، وضعیت، مشاهدات، Formulation، Hypotheses، Information Gaps و ارجاع به Memory Items |
-| Memory Items | حافظه‌های `fact`، `experience` و `pattern`، متن، شواهد، حساسیت، وضعیت و نسخه‌ها |
+| Messages | Original user and assistant messages, roles, order, and provenance |
+| User Profile | Personal information, preferences, goals, relationships, interests, and strengths |
+| Sessions | Summary, focus, active topics, pending question, and session state |
+| Topics | Topic, objective, status, observations, Formulation, Hypotheses, Information Gaps, and references to Memory Items |
+| Memory Items | `fact`, `experience`, and `pattern` memories, text, evidence, sensitivity, status, and versions |
 
-Risk، Consent، Protocol و سایر وضعیت‌های عملیاتی را در صورت نمایش، از حافظه معنایی متمایز کن. ساختارهای بازنشسته را به‌عنوان بخش فعال حافظه نشان نده.
+If Risk, Consent, Protocol, or other operational states are displayed, distinguish them from semantic memory. Do not present retired structures as active memory sections.
 
-- با فلش‌های متمایز Read/Write مشخص کن کدام نود با کدام بخش تعامل داشته است. با کلیک روی نود، بخش‌ها و ارتباطات مرتبط برجسته شوند؛ با کلیک روی بخش حافظه یا فلش، رکوردها و متن واقعی منتقل‌شده قابل مطالعه باشند.
-- وضعیت قبل و بعد، داده‌های خوانده‌شده، کاندیداهای Retrieval، موارد انتخاب‌شده، داده‌های واردشده به Working Context و حافظه‌های ایجاد/اصلاح/ردشده را از یکدیگر تفکیک کن. خواندن از دیتابیس با مصرف داده از Context یکسان نیست.
-- پیشنهاد Unified، تغییر پذیرفته‌شده یا ردشده در بک‌اند، تغییر آماده ثبت و تغییر واقعاً Commitشده را جدا نشان بده. `transaction_pending` به‌تنهایی اثبات ثبت موفق نیست. Rollback و خطا نباید به‌صورت Write موفق نمایش داده شوند.
-- برای این نما از خروجی‌های `context_reader.Read` / `ForTurn`، `persistent.Load`، `retrieval.repository.Scan`، `retrieval.Retrieve`، `assembler.Layers`، `unified.Infer`، `orchestrator.resolveProposals` و `finalizer.Complete` / `lifecycle.Complete` و Artifactهای مرتبط استفاده کن. نام‌ها و مسیرهای دقیق را از قرارداد و تولیدکننده واقعی Trace استخراج کن.
+- Use distinct Read and Write arrows to show which nodes interact with which sections. Selecting a node should highlight relevant sections and connections. Clicking a memory section or an arrow should allow me to inspect the actual records and text transferred.
+- Distinguish before and after states, data read from storage, Retrieval candidates, selected records, data included in Working Context, and memories that were created, updated, or rejected. Reading data from the database is not the same as consuming it from Context.
+- Separately display Unified proposals, changes accepted or rejected by the backend, changes prepared for persistence, and changes actually committed. `transaction_pending` alone is not evidence of successful persistence. Do not show rollbacks or failures as successful writes.
+- Use the outputs of `context_reader.Read` / `ForTurn`, `persistent.Load`, `retrieval.repository.Scan`, `retrieval.Retrieve`, `assembler.Layers`, `unified.Infer`, `orchestrator.resolveProposals`, and `finalizer.Complete` / `lifecycle.Complete`, together with relevant artifacts. Derive exact names and paths from the actual trace contract and producer.
 
-### طراحی و نحوه تعامل
+### Design and Interaction
 
-Memory Database را در فضای همان گراف به‌صورت یک بلوک بصری مشخص (مثلاً شکل دیتابیس با چند بخش داخلی) قرار بده. این موجودیت یک نود اجرایی با زمان شروع و پایان نیست؛ یک منبع داده است و نباید روی محور زمان به آن مدت اجرای جعلی اختصاص داده شود. بخش‌ها باید امکان باز شدن و انتخاب مستقل داشته باشند. تعداد رکوردهای مشاهده‌شده یا عملیات Read/Write ثبت‌شده می‌تواند به فهم سریع کمک کند، ولی نباید به‌عنوان تعداد کل رکوردهای دیتابیس معرفی شود.
+Place the Memory Database within the same graph space as a recognizable visual block (for example, a database shape with several internal sections). This entity is a data source, not an execution node with start and end times, and must not be assigned a fabricated execution duration on the time axis. Its sections should be individually expandable and selectable. Counts of observed records or recorded Read/Write operations can help users understand the data quickly, but must not be presented as the total number of records in the database.
 
-برای مثال اگر Retrieval چند Memory Item را خوانده است، با کلیک روی ارتباط Read باید بتوانم همان رکوردها را با متن اصلی، شناسه و منشأ ببینم؛ موارد کاندید و مواردی که نهایتاً وارد Context شده‌اند جدا باشند. اگر Unified یک Memory Item جدید پیشنهاد داده، با کلیک روی آن پیشنهاد باید متن دقیق و شواهدش را ببینم و بتوانم به نتیجه اعتبارسنجی و ثبت واقعی آن بروم. جهت فلش Read از بخش داده به مصرف‌کننده و جهت Write از عملیات ثبت به بخش داده باشد؛ پیشنهاد مدل را به‌عنوان Write قطعی نمایش نده.
+For example, if Retrieval reads several Memory Items, clicking the Read connection should allow me to inspect those exact records, including original text, IDs, and provenance. Distinguish candidates from records ultimately included in Context. If Unified proposes a new Memory Item, clicking the proposal should reveal its exact text and evidence, with navigation to the validation result and actual persistence outcome. Read arrows should point from the data section to the consumer, while Write arrows should point from the persistence operation to the data section. Do not present a model proposal as a confirmed write.
 
-وقتی روی Memory Items یا Topics کلیک می‌کنم، می‌خواهم محتوای ثبت‌شده آن بخش را به‌صورت رکوردهای مرتب و بازشونده ببینم، نه یک Blob بزرگ JSON. جزئیات مرتبط مانند وضعیت، نسخه، شواهد، ارتباط Topic و Memory Item و تغییر متن قبل/بعد، اگر ثبت شده، قابل باز کردن باشند. از همین پنل بتوانم به نودهای خواننده و نویسنده برگردم. اگر فقط رکوردهای خوانده‌شده یا Snapshot محدود ثبت شده‌اند، صریحاً محدوده را نشان بده. تکمیل ثبت داده باید بدون دور زدن سیاست‌های دسترسی/حساسیت حافظه یا افزودن خواندن گسترده و غیرضروری به Runtime انجام شود.
+When I click Memory Items or Topics, I want to see the captured content of that section as organized, expandable records, rather than a large JSON blob. Relevant details such as status, version, evidence, relationships between Topics and Memory Items, and before/after text changes should be expandable when recorded. I should also be able to navigate back to the reader and writer nodes from the same panel. If only read records or a limited snapshot were captured, clearly state that scope. Any additional data capture must respect memory access and sensitivity policies and must not introduce broad, unnecessary database reads into the runtime.
 
-## ۴. پنل جزئیات انسان‌خوان (Human-readable Node Inspector)
+## 4. Human-readable Node Inspector
 
-با کلیک روی هر نود، اول بتوانم بفهمم آن نود چه کاری کرده و دقیقاً چه داده‌ای دریافت یا تولید کرده است. ساختار نمایش باید متناسب با وظیفه نود باشد، نه صرفاً یک JSON Tree عمومی.
+When I click a node, I should first understand what it did and exactly what data it received or produced. The presentation should be adapted to the node's responsibility, rather than relying solely on a generic JSON tree.
 
-- بالای پنل: نام عملیات، وضعیت، مدت اجرا، و در صورت LLM بودن، Provider/Model، توکن ورودی و خروجی، هزینه و پیام واقعی خطا در صورت وجود. Usage واقعی و تخمینی را تفکیک کن و مصرف نامشخص را صفر فرض نکن.
-- بخش‌های اصلی به‌صورت Accordion مستقل: ورودی متنی، System Prompt و سایر Prompt Blockها، پیام‌های کاربر و دستیار با Role و ترتیب، حافظه بازیابی‌شده، Working Context، دانش استفاده‌شده، خروجی متنی یا ساختاریافته، پیشنهادهای تغییر حافظه و نتیجه عملیات دیتابیس؛ فقط موارد مرتبط با همان نود نمایش داده شوند.
-- JEV را متناسب با قرارداد واقعی System One نمایش بده: State، Selection Guidance، کارت‌ها، Question/Instructions، پاسخ‌ها و نتیجه نرمال‌شده. برای Unified، System Blockها، Context، پاسخ نهایی و پیشنهادهای مستقل را خوانا نمایش بده.
-- متن کامل و دقیق داده ثبت‌شده را بدون خلاصه‌سازی، بازنویسی یا قطع غیرقابل‌بازیابی نمایش بده. امکان Copy، بازکردن کامل متن، و رفتن به منشأ هر داده وجود داشته باشد. متن فارسی و انگلیسی درست نمایش داده شوند.
-- از `rendered_prompt`، `prompt_composition`، `input`، `output`، `artifacts` و `provider_usage` استفاده کن. ارجاعات Prompt و محدوده‌های UTF-8 byte را دقیق Resolve کن؛ Prompt نهایی با Template یا Context قبل از Trimming اشتباه نشود.
-- تمام JSONها، داده خام Provider، Metadata، Diagnostics و قابلیت‌های فنی فعلی حفظ شوند، اما در بخش `Technical Details / Raw JSON` قرار بگیرند؛ برای دیباگ انسانی مجبور نباشم ابتدا آن‌ها را بخوانم.
+- At the top of the panel, show the operation name, status, execution duration, and, for LLM operations, the provider/model, input and output tokens, cost, and actual error message when applicable. Distinguish actual usage from estimates, and do not treat unknown usage as zero.
+- Organize primary information into independent accordion sections: textual inputs, System Prompt and other Prompt Blocks, user and assistant messages with roles and ordering, retrieved memories, Working Context, knowledge used, textual or structured outputs, proposed memory changes, and database operation results. Show only sections relevant to the selected node.
+- Present JEV according to the actual System One contract: State, Selection Guidance, cards, Question/Instructions, responses, and normalized result. For Unified, clearly present System Blocks, Context, the final response, and individual proposals.
+- Display the full, exact recorded text without summarizing, rewriting, or irreversibly truncating it. Provide copying, full-text expansion, and navigation to each item's source. Render both Persian and English text correctly.
+- Use `rendered_prompt`, `prompt_composition`, `input`, `output`, `artifacts`, and `provider_usage`. Accurately resolve prompt references and UTF-8 byte ranges. Do not confuse the final prompt with a template or Context before trimming.
+- Preserve all JSON, raw provider data, metadata, diagnostics, and existing technical capabilities, but place them in a `Technical Details / Raw JSON` section so that human debugging does not require reading them first.
 
-### ساختار عملی پنل Inspector
+### Practical Inspector Structure
 
-پنل پیش‌فرض یک نمای انسانی باشد. بالای آن وضعیت و خلاصه اجرا، سپس بخش‌های بازشونده با عنوان واضح و در صورت امکان تعداد آیتم‌ها نمایش داده شوند. برای نمونه، در یک نود LLM چنین گروه‌هایی مناسب‌اند (فقط گروه‌های واقعاً مرتبط):
+The default Inspector should be human-readable. At the top, display status and an execution summary, followed by expandable sections with clear titles and item counts where appropriate. For example, the following groups are suitable for an LLM node (only when relevant):
 
-- **Prompts & Messages:** System Prompt، بلوک‌های System، پیام‌ها با Role و ترتیب واقعی، دستورالعمل‌ها، متن Context و درخواست نهایی Provider. هر Prompt یا پیام جداگانه باز شود. اگر داده‌ای در یک نود دیگر ثبت شده است، به همان منبع لینک بده.
-- **Memory & Knowledge Inputs:** پیام‌های اخیر، حافظه‌ها، Topicها، Profile و منابع Knowledge که واقعاً وارد این مرحله شده‌اند؛ هر مورد با متن کامل و منشأ قابل پیگیری.
-- **Output:** ابتدا پاسخ یا نتیجه اصلی به‌صورت خوانا؛ در خروجی ساختاریافته، بخش‌های معنادار مثل Reply، `session_intent`، `topic_intent`، `profile_update` و `memory_operations` مستقل باشند. خروجی خام مدل با خروجی Decode/Normalize و نتیجه پذیرفته‌شده بک‌اند یکی فرض نشود.
-- **Execution & Errors:** وضعیت، شروع/پایان، مدت، مدل، توکن ورودی/خروجی و Cached در صورت ثبت، هزینه، Retry/Fallback و متن خطا. در صورت خطا، پیام آن بدون نیاز به باز کردن Raw JSON قابل دیدن باشد.
-- **Technical Details / Raw JSON:** ورودی و خروجی کامل، Schema، داده‌های Provider، Artifactها و سایر جزئیات فنی موجود با قابلیت Copy و نمایش کامل؛ نه جایگزین نمای انسانی.
+- **Prompts & Messages:** System Prompt, System Blocks, messages with their actual roles and ordering, instructions, Context text, and the final provider request. Each prompt or message should be individually expandable. If data was recorded in another node, link to that source.
+- **Memory & Knowledge Inputs:** Recent messages, memories, Topics, Profile, and Knowledge resources that actually entered this stage, each with full text and traceable provenance.
+- **Output:** Start with the main response or result in a readable form. For structured outputs, provide separate meaningful sections such as Reply, `session_intent`, `topic_intent`, `profile_update`, and `memory_operations`. Do not equate raw model output with decoded/normalized output or the result accepted by the backend.
+- **Execution & Errors:** Status, start/end times, duration, model, input/output and cached tokens when recorded, cost, retries/fallbacks, and error text. If an error occurs, its message should be visible without opening Raw JSON.
+- **Technical Details / Raw JSON:** Complete inputs and outputs, schema, provider data, artifacts, and other available technical details, with copying and full-content viewing. This is not a replacement for the human-readable view.
 
-برای Retrieval ساختار را به Query، کاندیداها، رتبه‌بندی/امتیازهای ثبت‌شده، انتخاب نهایی و متن داده‌های بازیابی‌شده اختصاص بده. برای نودهای دیتابیس، نوع عملیات، داده خوانده یا نوشته‌شده، رکوردها و نتیجه واقعی را در اولویت بگذار. در عملیات غیر LLM، اطلاعات نامربوط مدل و توکن نمایش داده نشوند. اطلاعاتی که وجود ندارند با «ثبت نشده» مشخص شوند، نه یک مقدار جعلی.
+For Retrieval nodes, focus the structure on the query, candidates, recorded ranking/scores, final selection, and retrieved text. For database nodes, prioritize the operation type, data read or written, records, and actual result. For non-LLM operations, do not display irrelevant model and token information. Mark missing information as "Not recorded" rather than providing fabricated values.
 
-اگر کاربر بخواهد همه Promptها را بررسی کند، باید بتواند متن واقعی ارسال‌شده را به ترتیب و بدون از دست دادن فاصله‌ها و خطوط بخواند یا کپی کند. در متن‌های طولانی، پیش‌نمایش کوتاه و امکان Expand کامل مناسب است؛ خلاصه‌سازی خودکار جایگزین محتوای واقعی نیست. پشتیبانی موجود از رفرنس‌های Prompt Composition و مسیرهای JSON را حفظ کن.
+If I want to inspect every prompt, I should be able to read or copy the actual transmitted text in order, preserving whitespace and line breaks. For long texts, a short preview with full expansion is appropriate; automatic summarization is not a substitute for the actual content. Preserve existing support for Prompt Composition references and JSON paths.
 
-## ۵. نمایش پایگاه دانش و کارت‌ها (Knowledge Base & Cards)
+## 5. Knowledge Base & Cards
 
-در کنار Memory، یک موجودیت مستقل و قابل کلیک برای Knowledge داشته باشم. در بک‌اند فعلی، Knowledge یک Bundle نسخه‌دار از فایل‌هاست (`knowledge/bundle.yaml` و `knowledge/cards.yaml`)، نه لزوماً یک دیتابیس SQL.
+Alongside Memory, provide a separate, clickable Knowledge entity. In the current backend, Knowledge is a versioned bundle of files (`knowledge/bundle.yaml` and `knowledge/cards.yaml`), not necessarily a SQL database.
 
-- هم کارت‌های دانش و هم محتوای کامل منابع مرتبط با آن‌ها را نمایش بده. کارت‌ها از `KnowledgeCard` شامل ID، Category، Name، Description، Purpose، UseWhen، Limitations، Prerequisites و ContentID تشکیل شده‌اند. `KnowledgeResource` شامل ID، ContentID و Content است. منابع را بر اساس دسته و ارتباط واقعی Card → Resource سازمان‌دهی کن.
-- مشخص کن چه کارت‌هایی در اختیار JEV بوده‌اند (`jev.Select` → `/input/cards`)، تصمیم اولیه JEV چه بوده، کدام منابع پس از Resolve و محدودیت بودجه انتخاب شده‌اند (`selected_resource_ids` و `resources`)، و کدام متن‌ها واقعاً به Unified رسیده‌اند (`/input/knowledge` و System Blockهای `rendered_prompt`). دانش ثابت و دستورالعمل‌های عمومی را از منابع انتخاب‌شده متمایز کن. وضعیت Degraded و دلیل آن نیز نمایش داده شود؛ امتیاز یا دلیل انتخاب ساختگی تولید نکن.
-- روی هر کارت کلیک کنم و توضیحات آن را ببینم؛ روی منبع کلیک کنم و متن کامل واقعی آن را بخوانم. مسیر Knowledge → JEV → Unified و ارتباط با Prompt نهایی قابل دنبال کردن باشد. برای هر Trace هویت Bundle و نسخه/Hash ثبت‌شده حفظ شود.
-- Trace فعلی تمام کارت‌ها و متن منابع انتخاب‌شده را ثبت می‌کند، اما الزاماً متن منابع انتخاب‌نشده را ندارد. برای نمایش کل پایگاه دانش، در صورت نیاز اطلاعات نسخه‌دار لازم را به Trace اضافه کن؛ محتوای منابع انتخاب‌نشده را از نسخه دیگری از Bundle حدس نزن.
+- Display both knowledge cards and the full content of their associated resources. `KnowledgeCard` contains ID, Category, Name, Description, Purpose, UseWhen, Limitations, Prerequisites, and ContentID. `KnowledgeResource` contains ID, ContentID, and Content. Organize resources by category and their actual Card → Resource relationships.
+- Show which cards were available to JEV (`jev.Select` → `/input/cards`), JEV's initial decision, which resources were selected after resolution and budget constraints (`selected_resource_ids` and `resources`), and which texts actually reached Unified (`/input/knowledge` and System Blocks in `rendered_prompt`). Distinguish static knowledge and general instructions from selected resources. Show degraded status and its reason when available; do not fabricate selection scores or reasons.
+- I should be able to click each card to inspect its description, and click each resource to read its full actual text. Make the Knowledge → JEV → Unified path and its relationship to the final prompt traceable. Preserve the recorded bundle identity and version/hash for each trace.
+- Current traces record all cards and the text of selected resources, but do not necessarily contain the text of unselected resources. To display the entire knowledge base, add the required versioned information to the trace if necessary. Do not infer the content of unselected resources from a different bundle version.
 
-### طراحی Knowledge Browser در همان Explorer
+### Knowledge Browser Design Within the Explorer
 
-Knowledge Base و Knowledge Cards دو مفهوم متفاوت‌اند. کارت توضیح و راهنمای انتخاب یک منبع است و لزوماً همان متن محتوای منبع نیست. می‌خواهم هر دو را ببینم: یک نمای مرتب از کارت‌ها با دسته‌بندی واقعی، و دسترسی به محتوای منبع مربوط به هر کارت. با کلیک روی کارت، فیلدهای توضیحی آن باز شوند و بتوانم با یک تعامل مشخص متن کامل Resource مرتبط را باز کنم.
+Knowledge Base and Knowledge Cards are distinct concepts. A card describes a resource and guides its selection; it is not necessarily the resource's actual content. I want to see both: an organized view of cards grouped by their actual categories, and access to the resource content associated with each card. Clicking a card should expand its descriptive fields, with a clear interaction to open the full text of the corresponding Resource.
 
-در هر Turn، سه وضعیت را از هم جدا کن: کارت‌هایی که به JEV ارائه شدند، منابعی که JEV/Resolver برای این Turn انتخاب کردند، و محتوایی که واقعاً به Unified رسید. برای مورد انتخاب‌شده، زنجیره کارت → تصمیم → Resource → Prompt نهایی قابل دنبال کردن باشد. اگر JEV انتخابی نکرده یا Degraded شده است، این وضعیت خوانا باشد. اگر دلیل اختصاصی انتخاب کارت در Trace وجود ندارد، آن را از Description یا Purpose کارت استنتاج نکن.
+For each turn, distinguish three states: the cards presented to JEV, the resources selected by JEV/the Resolver for that turn, and the content that actually reached Unified. For selected items, make the Card → Decision → Resource → Final Prompt chain traceable. If JEV made no selection or became degraded, display that state clearly. If a specific reason for selecting a card is not present in the trace, do not infer one from the card's Description or Purpose.
 
-مثلاً در نمونه فعلی، `jev.Select` دارای `cards` در Input و `selected_resource_ids` و `resources` در Output است؛ `unified.Infer` دارای `knowledge` در Input و Artifactهای Prompt رندرشده است. این نقاط امکان مقایسه انتخاب با محتوای واقعاً ارسال‌شده را فراهم می‌کنند. برای محتوای منابعی که ثبت نشده‌اند، فقط metadata موجود را نشان بده تا زمانی که Instrumentation نسخه‌دار لازم فراهم شود. منبع Knowledge نباید یک کپی جدید از محتوا در هر نود ایجاد کند؛ از رفرنس قابل Resolve به داده ثبت‌شده استفاده کن.
+For example, in the current sample, `jev.Select` has `cards` in its input and `selected_resource_ids` and `resources` in its output. `unified.Infer` has `knowledge` in its input and rendered prompt artifacts. These points allow comparison of selected knowledge with the content actually transmitted. For resources whose content was not recorded, display only available metadata until the necessary versioned instrumentation is available. Knowledge resources should not create a new copy of their content in every node; use resolvable references to recorded data instead.
 
-## ۶. کیفیت طراحی و Progressive Disclosure
+## 6. Design Quality & Progressive Disclosure
 
-طراحی فعلی را خراب نکن. تم، تایپوگرافی، زبان بصری نودها و کیفیت تعاملات را حفظ و تکمیل کن. امکانات جدید باید حرفه‌ای، منسجم و خلوت باشند.
+Do not compromise the existing design. Preserve and enhance its theme, typography, node visual language, and interaction quality. New features must be professional, cohesive, and uncluttered.
 
-سه سطح نمایش داشته باش: نمای کلی گراف و موجودیت‌ها؛ جزئیات کاربردی با کلیک و بازکردن بخش‌ها؛ اطلاعات فنی کامل فقط در صورت نیاز. متن‌های طولانی، کارت‌ها و ارتباطات فرعی به‌صورت پیش‌فرض جمع‌شده باشند. انتخاب نود، حافظه یا دانش فقط مسیرهای مرتبط را برجسته کند. چیدمان دیتابیس و Knowledge نباید محور زمانی گراف را مخدوش کند. از خطوط متقاطع و نمایش هم‌زمان اطلاعات غیرضروری پرهیز کن.
+Provide three levels of disclosure: an overview of the graph and its entities; practical details accessible through selection and expansion; and complete technical information available on demand. Long texts, cards, and secondary connections should be collapsed by default. Selecting a node, memory section, or knowledge item should highlight only relevant paths. The layout of the database and Knowledge entities must not interfere with the graph's time axis. Avoid crossing lines and displaying unnecessary information simultaneously.
 
-### جزئیات تجربه کاربری
+### User Experience Details
 
-گراف مرکز اصلی Explorer باقی بماند. پنل Inspector و مرورگر حافظه/دانش باید هنگام نیاز باز شوند و مانع مشاهده کل گراف نباشند. برای هر بخش طولانی Accordion و برای رکوردهای تکرارشونده کارت‌های کوچک و بازشونده در نظر بگیر. اطلاعات مهم مانند خطا و مدت اجرا نباید داخل چند لایه پنهان شوند. اگر تعداد نودها یا ارتباطات زیاد شد، از همان قابلیت‌های جست‌وجو، جمع کردن شاخه‌ها و تمرکز روی انتخاب استفاده کن، نه از کوچک کردن افراطی فونت‌ها یا نمایش دائمی همه خطوط.
+The graph must remain the central experience of the Explorer. The Inspector and Memory/Knowledge browsers should open when needed without obstructing the entire graph. Use accordions for long sections and compact, expandable cards for repeated records. Important information such as errors and execution duration must not be hidden behind several layers. When the number of nodes or connections increases, rely on search, branch collapse, and selection-focused navigation instead of excessively shrinking fonts or permanently displaying every edge.
 
-سبک دقیق چیدمان و اجزای بصری را به خودت واگذار می‌کنم؛ معیار من حفظ کیفیت طراحی فعلی، خوانایی، سرعت تعامل و انسجام است. طراحی جدید نباید یک Dashboard متشکل از چندین صفحه و تب بی‌ارتباط شود.
+I leave the exact layout style and visual components to your judgment. My criteria are preservation of the existing design quality, readability, responsiveness of interactions, and overall coherence. The redesigned interface must not become a dashboard composed of multiple disconnected pages and tabs.
 
-## الزامات Trace و تحویل
+## Trace and Delivery Requirements
 
-- Explorer همچنان یک HTML مستقل، Offline و مبتنی بر فایل JSON باشد؛ بدون اتصال مستقیم به دیتابیس، شبکه، API یا وابستگی به بک‌اند در زمان مشاهده. مبنای اصلی `local_ai_trace.v1.schema.json`، `trace/inspector.go` و دستورالعمل `trace/AGENTS.md` است.
-- ابتدا داده‌های موجود را استفاده کن. اگر برای تعاملات دیتابیس، وضعیت قبل/بعد، Commit یا محتوای کامل Knowledge داده کافی نیست، Instrumentation لازم را در محل واقعی عملیات به‌شکل حداقلی و سازگار اضافه کن؛ نبود داده با «ثبت نشده» مشخص شود. یک Trace ناقص یا مجموعه رکوردهای خوانده‌شده را به‌عنوان Snapshot کامل دیتابیس معرفی نکن. هیچ تغییر رفتاری در AI Core، فراخوانی LLM اضافی یا احیای Jobهای حذف‌شده انجام نشود.
-- در صورت تغییر قرارداد، Schema و Fixtureهای مصنوعی را هماهنگ کن و سازگاری خواندن Traceهای تاریخی را حفظ کن. فایل‌های خصوصی واقعی و اطلاعات محرمانه وارد Repository نشوند.
-- پیاده‌سازی را با `docs/ai-core/inspector-examples/unified_knowledge_turn.json`، `jev_unified_turn.json`، `jev_systemone.json`، نمونه‌های Embedding و خطا/Retry و Trace ناقص بررسی کن؛ در صورت نیاز Fixture جدید برای Read/Write، Rollback و انتخاب دانش اضافه کن. تست‌های Go مرتبط و `node scripts/tests/ai_explorer_unified_browser.mjs` را به‌روزرسانی و اجرا کن و تعاملات واقعی مرورگر را بررسی کن.
+- The Explorer must remain a standalone, offline HTML viewer driven by JSON files, with no direct database connection, network access, API calls, or backend dependency at viewing time. The primary references are `local_ai_trace.v1.schema.json`, `trace/inspector.go`, and the instructions in `trace/AGENTS.md`.
+- Use existing recorded data first. If there is insufficient data for database interactions, before/after state, commit status, or full Knowledge content, add the necessary instrumentation at the actual operation site in a minimal, compatible manner. Mark missing data as "Not recorded." Do not present an incomplete trace or a collection of read records as a complete database snapshot. Do not introduce behavioral changes to the AI Core, additional LLM calls, or restore removed jobs.
+- If the contract changes, keep the schema and synthetic fixtures aligned and preserve compatibility with historical traces. Do not add real private files or confidential information to the repository.
+- Validate the implementation against `docs/ai-core/inspector-examples/unified_knowledge_turn.json`, `jev_unified_turn.json`, `jev_systemone.json`, Embedding examples, error/retry examples, and incomplete traces. Add new fixtures for Read/Write, rollback, and knowledge selection if needed. Update and run relevant Go tests and `node scripts/tests/ai_explorer_unified_browser.mjs`, and verify actual browser interactions.
 
-## معیارهای پذیرش
+## Acceptance Criteria
 
-پس از پیاده‌سازی، این سناریوها باید با Trace واقعی یا Fixture مصنوعی قابل انجام باشند:
+After implementation, the following scenarios must be achievable using actual traces or synthetic fixtures:
 
-1. یک Turn را باز کنم، مسیر اصلی و عملیات موازی را روی همان محور زمان ببینم، زیرشاخه‌ها را باز و بسته کنم و هیچ Job Graph جداگانه‌ای لازم نباشد.
-2. یک نود Retrieval را انتخاب کنم، بخش‌های خوانده‌شده دیتابیس و متن رکوردهای کاندید/انتخاب‌شده را ببینم و مسیر ورودشان به Context را در صورت وجود شواهد دنبال کنم.
-3. یک نود Unified یا JEV را انتخاب کنم و بدون باز کردن JSON، همه پیام‌ها و Promptهای ثبت‌شده، پاسخ، زمان، Usage و خطای احتمالی را بخوانم؛ سپس بتوانم JSON کامل همان نود را باز کنم.
-4. یک پیشنهاد تغییر حافظه را از Unified تا نتیجه Validation و Commit دنبال کنم. پیشنهاد ردشده یا Transaction شکست‌خورده نباید به‌عنوان داده ذخیره‌شده نشان داده شود.
-5. کارت‌های Knowledge را مرور کنم، متن منابع موجود را بخوانم و انتخاب JEV را با دانش واقعاً استفاده‌شده در Prompt نهایی مقایسه کنم.
-6. یک Trace بزرگ، تاریخی یا ناقص را باز کنم؛ اطلاعات مفقود صریح باشند، گراف خوانا بماند و تعاملات موجود مانند انتخاب، جست‌وجو، Zoom/Pan، Copy و ارجاع به منشأ داده همچنان درست کار کنند.
+1. Open a turn, see its main execution path and concurrent operations on the same time axis, and expand or collapse sub-branches without needing a separate Jobs Graph.
+2. Select a Retrieval node, see which database sections were read and inspect the text of candidate/selected records, and follow their inclusion in Context when supporting evidence is available.
+3. Select a Unified or JEV node and read every recorded message and prompt, the response, timing, usage, and any error without opening JSON; then open the complete JSON for that node if desired.
+4. Follow a proposed memory change from Unified through its validation and commit outcome. A rejected proposal or failed transaction must not be presented as persisted data.
+5. Browse Knowledge cards, read available resource content, and compare JEV's selection with the knowledge actually used in the final prompt.
+6. Open a large, historical, or incomplete trace. Missing information must be explicit, the graph must remain readable, and existing interactions such as selection, search, zoom/pan, copying, and source navigation must continue to work correctly.
 
-در پایان، تغییرات HTML و Instrumentation لازم، تست‌های اجراشده و محدودیت‌های باقی‌مانده در داده‌های Trace را گزارش کن. صرفاً ساخت Mockup یا ارائه پیشنهاد طراحی کافی نیست؛ خروجی باید Explorer قابل استفاده با Traceهای واقعی باشد.
+At the end, report the HTML changes, required instrumentation, tests performed, and any remaining trace-data limitations. A mockup or design proposal alone is not sufficient; the deliverable must be a working Explorer suitable for actual traces.
 
-**منابع کد برای شروع:** `apps/api/internal/modules/ai/trace/`، `application/orchestrator/unified.go`، `application/knowledge/selector.go`، `application/unified/service.go`، `contract/knowledge.go`، `contract/knowledge_memory.go`، `contract/unified.go`، `adapters/mssql/` (همه زیر `apps/api/internal/modules/ai/`)، `knowledge/`، `docs/ai-core/unified-memory-centric.md` و `docs/ai-core/inspector-graph.md`.
+**Code references to start with:** `apps/api/internal/modules/ai/trace/`, `application/orchestrator/unified.go`, `application/knowledge/selector.go`, `application/unified/service.go`, `contract/knowledge.go`, `contract/knowledge_memory.go`, `contract/unified.go`, `adapters/mssql/` (all under `apps/api/internal/modules/ai/`), `knowledge/`, `docs/ai-core/unified-memory-centric.md`, and `docs/ai-core/inspector-graph.md`.
