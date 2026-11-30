@@ -125,6 +125,44 @@ h2.sec{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--
 .mx .rt .tt{font-weight:560;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .pill{display:inline-flex;align-items:baseline;flex-wrap:wrap;gap:4px;border-radius:6px;padding:1px 6px;font-size:11px;line-height:1.3;margin:0 3px 3px 0;border:1px solid;cursor:pointer;max-width:170px;transition:filter .12s}
 .pill:hover{filter:brightness(1.12)}
+.pill{transition:filter .12s,opacity .15s}
+.pill.dim{opacity:.26}
+.pill.dim:hover{opacity:.7}
+/* activity filters */
+.afwrap{margin:0 0 12px;display:flex;flex-direction:column;gap:10px}
+.afrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.afrow .cnt{font-size:12px;color:var(--muted);margin-left:4px}
+.af{--c:#888;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:3px 10px 3px 9px;font-size:12px;font-weight:550;color:var(--ink2);white-space:nowrap;transition:background .12s,border-color .12s,color .12s,opacity .12s}
+.af i{width:7px;height:7px;border-radius:50%;background:var(--c);flex:none}
+.af b{font-weight:600;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.af:hover:not(:disabled){background:var(--hover)}
+.af.on{background:color-mix(in srgb,var(--c) 14%,var(--card));border-color:color-mix(in srgb,var(--c) 55%,transparent);color:color-mix(in srgb,var(--c) 62%,var(--ink))}
+.af.on b{color:inherit}
+.af:disabled{opacity:.4;cursor:default}
+.afsep{width:1px;height:16px;background:var(--line);margin:0 2px}
+.mm{display:inline-flex;align-items:center;background:var(--surface);border-radius:8px;padding:2px}
+.mm button{border:0;background:transparent;padding:2px 9px;border-radius:6px;font-size:11.5px;color:var(--ink2);font-weight:550}
+.mm button.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+/* embedding jobs */
+.opc.jobs{grid-column:1/-1;padding:14px 16px}
+.jh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.jh .h{margin:0;margin-right:4px}
+.jgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
+.job{position:relative;min-width:0;display:flex;flex-direction:column;gap:9px;background:var(--sunk);border:1px solid var(--line2);border-radius:10px;padding:10px 12px 10px 17px;overflow:hidden;overflow-wrap:normal}
+.job::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--jc,var(--idle))}
+.job .r{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.job .jk{font-weight:620;font-size:13px;text-transform:capitalize;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.js{display:inline-flex;align-items:center;gap:6px;flex:none;border-radius:999px;padding:1px 9px 1px 8px;font-size:11.5px;font-weight:600;line-height:1.5;white-space:nowrap;background:var(--sc-soft);color:var(--sc)}
+.js.st-idle{color:var(--ink2)}
+.js i{width:6px;height:6px;border-radius:50%;background:var(--sc)}
+.js.st-idle i{background:transparent;box-shadow:inset 0 0 0 1.5px var(--idle)}
+.job .jid{display:flex;align-items:center;gap:8px;min-width:0;white-space:nowrap}
+.job .jv{font-family:var(--mono);font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
+.job .jat{display:flex;gap:3px;flex:none}
+.job .jat i{width:12px;height:4px;border-radius:2px;background:var(--surface)}
+.job .jat i.f{background:var(--accent)}
+.job .jf{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.job .jf.k{font-family:var(--mono);text-align:right}
 .tbl{width:100%;border-collapse:collapse;font-size:12.5px}
 .tbl th{text-align:left;font-weight:600;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.05em;padding:8px 10px;border-bottom:1px solid var(--line)}
 .tbl td{padding:8px 10px;border-bottom:1px solid var(--line2);vertical-align:top}
@@ -194,10 +232,23 @@ details.cl>summary::-webkit-details-marker{display:none}
 details.cl>summary::before{content:"▸";display:inline-block;width:14px;color:var(--muted)}
 details.cl[open]>summary::before{content:"▾"}
 details.cl>.in{margin:4px 0 4px 14px;padding-left:10px;border-left:2px solid var(--line2)}
-.tb{position:relative;background:var(--sunk);border-radius:8px;padding:9px 11px;font-size:12.5px;white-space:pre-wrap;word-break:break-word;max-height:7.2em;overflow:hidden;border:1px solid var(--line2)}
-.tb.open{max-height:none}
+.tb{position:relative;background:var(--sunk);border-radius:8px;padding:9px 11px;font-size:12.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;max-height:9.5em;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--edge2) transparent;border:1px solid var(--line2);transition:max-height .22s ease,border-color .12s}
+.tb:hover{border-color:var(--line)}
+.tb:focus-visible{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 .tb.mono{font-family:var(--mono);font-size:11.5px}
-.tbm{font-size:11px;color:var(--accent);cursor:pointer;margin:2px 0 4px;display:inline-block;margin-right:10px;background:none;border:0;padding:0}
+.tb::-webkit-scrollbar{width:8px;height:8px}
+.tb::-webkit-scrollbar-thumb{background:var(--edge2);border-radius:4px;border:2px solid var(--sunk)}
+.tw.open .tb{max-height:min(68vh,640px)}
+.tbx{position:relative}
+.tbx::after{content:"";position:absolute;left:1px;right:9px;bottom:1px;height:28px;border-radius:0 0 7px 7px;background:linear-gradient(transparent,var(--sunk));pointer-events:none;opacity:0;transition:opacity .15s}
+.tw.ov:not(.end) .tbx::after{opacity:1}
+.tbar{display:none;align-items:center;gap:12px;margin:4px 2px 4px;font-size:11px;color:var(--muted)}
+.tw.ov .tbar{display:flex}
+.tbar .spacer{flex:1}
+.tbm{font-size:11px;color:var(--accent);cursor:pointer;background:none;border:0;padding:0;font-weight:560}
+.tbm:hover{text-decoration:underline}
+.callout .scr{max-height:9em;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;white-space:pre-wrap;overflow-wrap:anywhere}
+.callout .scr>div+div{margin-top:4px}
 .idc{font-family:var(--mono);font-size:11px;background:var(--surface);border-radius:5px;padding:0 5px;cursor:pointer;white-space:nowrap}
 .idc.lnk{background:var(--accent-soft);color:var(--accent)}
 .badge-om{background:var(--warn-soft);color:var(--warn);border-radius:5px;padding:0 6px;font-size:11px}
@@ -227,6 +278,14 @@ details.cl>.in{margin:4px 0 4px 14px;padding-left:10px;border-left:2px solid var
 .ln{white-space:pre-wrap;min-height:1.3em;unicode-bidi:isolate;text-align:start}
 .tb .ln+.ln{margin-top:0}
 
+/* ---------- ledger ---------- */
+.evl{display:flex;flex-direction:column}
+.evr{display:grid;grid-template-columns:auto auto 1fr;gap:8px;align-items:baseline;padding:6px 4px;border-bottom:1px solid var(--line2);cursor:pointer;border-radius:6px}
+.evr:last-child{border-bottom:0}
+.evr:hover,.evr:focus-visible{background:var(--hover);outline:0}
+.evs{min-width:0;overflow-wrap:anywhere}
+.tbl.lt td{vertical-align:top}
+.tbl tr.click:focus-visible td{background:var(--hover);outline:0}
 /* ---------- drawer & navigation stack ---------- */
 .pane{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--card);transition:transform .26s cubic-bezier(.2,.7,.2,1),opacity .22s ease,visibility 0s}
 .pane.enter{transform:translateX(32px);opacity:0}
@@ -443,7 +502,7 @@ var ISO=/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?(Z|[+-]\d\d:\d\d)$/;
 function tryJSON(s){try{return JSON.parse(s);}catch(e){return undefined;}}
 
 /* ============================== meta ============================== */
-var NCAT={input:['#64748b','Input'],read:['#2563eb','State read'],retrieve:['#0d9488','Retrieval'],context:['#7c3aed','Context'],model:['#ea580c','Model'],validate:['#be123c','Validation'],write:['#16a34a','Write'],other:['#6b7280','Other'],phase:['#94a3b8','Phase'],virt:['#4f46e5','Message']};
+var NCAT={input:['#64748b','Input'],read:['#2563eb','State read'],retrieve:['#0d9488','Retrieval'],context:['#7c3aed','Context'],model:['#ea580c','Model'],validate:['#be123c','Validation'],write:['#16a34a','Write'],job:['#64748b','Background job'],other:['#6b7280','Other'],phase:['#94a3b8','Phase'],virt:['#4f46e5','Message']};
 var MCAT={
   message:['#0284c7','Messages','Original user and assistant messages, ordering and provenance'],
   profile:['#db2777','User Profile','Name, preferences, general personal knowledge, goals and evidence'],
@@ -457,35 +516,62 @@ var STAGES=[
   ['read','Read','Loaded from the store','#2563eb'],
   ['retrieved','Retrieved','Search candidates & results','#0d9488'],
   ['context','In context','Placed in Working Context','#7c3aed'],
-  ['sent','Sent to model','Present in Unified input','#ea580c'],
-  ['used','Model-reported','used_context_ids','#c026d3'],
-  ['proposed','Proposed','By Unified','#475569'],
+  ['sent','Sent to model','Conversation brief or Understanding input','#ea580c'],
+  ['used','Model-reported','used_context_ids (historical Unified traces)','#c026d3'],
+  ['proposed','Proposed','By Understanding (or historical Unified)','#475569'],
   ['decided','Validated','Accepted / rejected','#be123c'],
   ['written','Written','Staged → committed','#16a34a'],
-  ['indexed','Indexed','Embedding jobs','#6b7280']
+  ['indexed','Indexed','Embedding jobs: indexed, superseded, skipped or failed','#6b7280']
+];
+var ACTS=[
+  {k:'read',name:'Read',color:'#2563eb',tip:'Loaded from the store',test:function(t){return t.stage==='read';}},
+  {k:'retrieved',name:'Retrieved',color:'#0d9488',tip:'Returned by search (candidates and results)',test:function(t){return t.stage==='retrieved';}},
+  {k:'sent',name:'Sent to model',color:'#ea580c',tip:'Present in the input given to the model',test:function(t){return t.stage==='sent';}},
+  {k:'used',name:'Used',color:'#c026d3',tip:'Reported by the model in used_context_ids',test:function(t){return t.stage==='used';}},
+  {k:'proposed',name:'Proposed',color:'#475569',tip:'Targeted by a model proposal',test:function(t){return t.stage==='proposed';}},
+  {k:'created',name:'Created',color:'#65a30d',tip:'New record admitted, staged or committed',test:function(t){return t.stage==='written'&&/create|admitted/.test(t.action);}},
+  {k:'updated',name:'Updated',color:'#d97706',tip:'Existing record changed (staged or committed)',test:function(t){return t.stage==='written'&&/update/.test(t.action);}},
+  {k:'committed',name:'Committed',color:'#16a34a',tip:'Written by the committed transaction',test:function(t){return t.stage==='written'&&/^committed/.test(t.action);}}
 ];
 var STG={};STAGES.forEach(function(s,i){STG[s[0]]={i:i,name:s[1],sub:s[2],color:s[3]};});
 var MODS=[
   [/(^|\.|\/)gateway\.Admit$/,{label:'Admit message',cat:'input',desc:'Durably admits the original user message, takes the conversation lease and opens the turn.'}],
-  [/orchestrator\.prepare$/,{label:'Prepare',container:true,cat:'phase',desc:'Builds everything needed to answer: state, retrieval, context, reply and proposals.'}],
-  [/finalizer\.Complete$/,{label:'Finalize',container:true,cat:'phase',desc:'Validates the prepared result and commits it atomically.'}],
+  [/orchestrator\.prepare$/,{label:'Prepare',container:true,cat:'phase',desc:'Builds everything needed to answer: state, retrieval, context and the reply (historical Unified traces also produce proposals here).'}],
+  [/finalizer\.Complete$/,{label:'Finalize',container:true,cat:'phase',desc:'Commits the reply and turn bookkeeping atomically and enqueues background work.'}],
+  [/understanding\.RunOnce$/,{label:'Understanding job',cat:'job',desc:'Background job: reads the completed transcript, proposes state changes, validates each proposal and commits accepted state, rolling notes and the watermark together.'}],
+  [/embedding\.RunOnce$/,{label:'Embedding job',cat:'job',labelFn:function(n,M){var s=jobSource(n,M);return 'Embed · '+(s.source_kind||'source');},desc:'Background job that indexes one source revision. Superseded or ineligible revisions are skipped without a provider call.'}],
+  [/memory_jobs\.Fail$/,{label:'Record job outcome',cat:'write',desc:'Returns the job to the queue for retry, or closes it as failed, superseded or skipped, with a reason code.'}],
+  [/conversation\.Stream$/,{label:'Conversation · reply',cat:'model',desc:'Streams the plain-text reply from the readable brief and history. It produces no state proposals.'}],
+  [/understanding\.Infer$/,{label:'Understanding · model',cat:'model',desc:'Background model call proposing Profile, Session, Topic and Memory updates plus rolling notes. The raw model JSON and the decoded (pruned) view are both captured.'}],
+  [/understanding\.Resolve$/,{label:'Validate proposals',cat:'validate',desc:'Validates every proposal independently against the frozen snapshot and builds the state delta.'}],
+  [/retrieval\/service\.Retrieve$/,{label:'Retrieve candidates',cat:'retrieve',desc:'Search for existing memories and topics offered to Understanding. Embedding work is shown as inner steps.'}],
+  [/retrieval\.Persistent$/,{label:'Load persistent',cat:'read',desc:'Loads the user profile and persistent memory context.'}],
+  [/context_reader\.Read$/,{label:'Read state',cat:'read',desc:'Reads session, topics and user state.'}],
   [/committer\.Complete$/,{fold:true}],
   [/llm\/client\.Structured$/,{label:'LLM request',container:true,cat:'phase'}],
   [/context_reader\.ForTurn$/,{label:'Read state',cat:'read',desc:'Reads session, topics and user state for this turn.'}],
   [/^retrieval\.Retrieve$/,{label:'Retrieve context',cat:'retrieve',desc:'Hybrid semantic + lexical search over messages, sessions, topics and memory items. Embedding work is shown as inner steps.'}],
   [/persistent\.Load$/,{label:'Load persistent',cat:'read',desc:'Loads the user profile and persistent memory context separately from retrieval.'}],
   [/assembler\.Build$/,{label:'Load history',cat:'context',desc:'Loads the turn, recent messages and operational limits used for context assembly.'}],
-  [/assembler\.Layers$/,{label:'Working Context',cat:'context',desc:'Assembles the Working Context (wctx.v4) layers: active, persistent, recent and retrieved.'}],
+  [/assembler\.Layers$/,{label:'Working Context',cat:'context',desc:'Assembles the Working Context layers: active, persistent, recent and retrieved.'}],
   [/assembler\.final$/,{label:'Final context',cat:'context',desc:'The final Working Context handed to Unified.'}],
   [/unified\.Infer$/,{label:'Unified · reply',cat:'model',desc:'Generates the reply and independent state proposals.'}],
   [/unified\.ValidateReply$/,{label:'Validate reply',cat:'validate',desc:'Checks the generated reply.'}],
   [/orchestrator\.resolveProposals$/,{label:'Resolve proposals',cat:'validate',desc:'Validates each proposal independently, resolves dependencies and builds the state delta.'}],
   [/orchestrator\.resolveOutput$/,{label:'Resolve output',cat:'validate',desc:'Summarises accepted and rejected proposals.'}],
   [/committer\.ValidateDelta$/,{label:'Validate delta',cat:'validate',desc:'Checks the delta against current stored versions.'}],
-  [/lifecycle\.Complete$/,{label:'Commit transaction',cat:'write',desc:'Atomically commits accepted changes and the assistant message.'}],
+  [/lifecycle\.Complete$/,{label:'Commit transaction',cat:'write',desc:'Atomically commits the assistant message and turn bookkeeping and enqueues background jobs (historical Unified traces also commit state here).'}],
   [/^provider\.Structured$/,{label:'Provider call',cat:'model',desc:'Provider-level model call.'}]
 ];
 function classify(n){for(var i=0;i<MODS.length;i++)if(MODS[i][0].test(n.operation||''))return MODS[i][1];return null;}
+/* the source an embedding job indexes: its node output, else the queue payload, else the worker's embedding metadata */
+function jobSource(n,M){
+  M=M||S.M;var o=isObj(n.output)?n.output:{};if(o.source_kind)return o;
+  var id=isObj(n.input)&&n.input.job_id,j=id&&((M&&M.tr&&M.tr.jobs)||[]).find(function(x){return lc(x.id)===lc(id);});
+  if(j&&isObj(j.payload)&&j.payload.source_kind)return j.payload;
+  var out={};(function w(x){((M&&M.kids[x.id])||[]).forEach(function(k){if(!out.source_kind&&k.embedding&&k.embedding.consumer==='embedding_worker')out=k.embedding;w(k);});})(n);
+  return out;
+}
 
 /* ============================== execution status (outcome, not module category) ============================== */
 var ST_RANK={idle:0,ok:1,warn:2,bad:3};
@@ -542,7 +628,7 @@ function replyState(){
 }
 
 /* ============================== model ============================== */
-var S={trace:null,M:null,mem:null,view:'graph',sel:null,selStep:null,xp:{},xo:{},catOff:{},q:'',implied:false,file:''};
+var S={trace:null,M:null,mem:null,view:'graph',sel:null,selStep:null,xp:{},xo:{},catOff:{},act:{},actAll:false,q:'',implied:false,file:'',lact:{},lphase:'all',lq:'',llost:false};
 
 function usageOf(list){
   var u={calls:0,inTok:0,outTok:0,cached:0,cost:0,models:new Set(),est:[],adapter:[],calls_:[],any:false};
@@ -591,7 +677,7 @@ function buildModel(tr){
     var c=classify(n)||{label:prettyOp(n.operation),cat:'other',desc:''};
     var hasUsage=(n.provider_usage||[]).length>0;
     if(!classify(n)&&hasUsage)c={label:prettyOp(n.operation),cat:'model',desc:''};
-    var L={id:n.id,node:n,label:c.label,cat:c.cat,desc:c.desc||'',conts:conts.slice(),inner:[],lvl:0};
+    var L={id:n.id,node:n,label:c.labelFn?c.labelFn(n,M):c.label,cat:c.cat,desc:c.desc||'',conts:conts.slice(),inner:[],lvl:0};
     M.leaves.push(L);M.leafBy[n.id]=L;M.rep[n.id]=n.id;
     (function inner(p){(M.kids[p.id]||[]).forEach(function(k){L.inner.push(k);M.rep[k.id]=n.id;inner(k);});})(n);
     L.usage=usageOf([n].concat(L.inner));
@@ -618,6 +704,15 @@ function buildModel(tr){
   M.sorted=L;
   /* jobs/commit */
   M.jobs=Array.isArray(tr.jobs)?tr.jobs:[];
+  /* background jobs ↔ their attempt nodes; ledger entries ↔ the job (if any) that observed them */
+  M.jobNodes={};M.jobOf={};
+  nodes.forEach(function(n){
+    if(!/(embedding|understanding)\.RunOnce$/.test(n.operation)||!isObj(n.input)||!n.input.job_id)return;
+    var k=lc(n.input.job_id);(M.jobNodes[k]=M.jobNodes[k]||[]).push(n);
+    (function w(x){M.jobOf[x.id]=n;(M.kids[x.id]||[]).forEach(w);})(n);
+  });
+  M.ledger=(Array.isArray(tr.ledger)?tr.ledger:[]).slice().sort(function(a,b){return (a.sequence||0)-(b.sequence||0);});
+  M.ledger.forEach(function(e){var j=M.jobOf[e.node_id];e._job=j||null;e._phase=j?(/understanding/.test(j.operation)?'understanding':'embedding'):'turn';});
   M.commit=nodes.find(function(n){return /lifecycle\.Complete$/.test(n.operation);})||null;
   M.committed=M.commit?(M.commit.status==='success'?true:false):null;
   var cl=M.commit&&M.leafBy[M.commit.id];
@@ -772,80 +867,115 @@ function buildMemory(M){
       touch(r,stage,action,nodeId,'Context.'+x.path,short);
     });
   }
-  var layers=find(/assembler\.Layers$/)[0],fin=find(/assembler\.final$/)[0],uni=find(/unified\.Infer$/)[0];
+  var layers=find(/assembler\.Layers$/)[0],fin=find(/assembler\.final$/)[0],uni=find(/unified\.Infer$/)[0],conv=find(/conversation\.Stream$/)[0],und=find(/understanding\.Infer$/);
   if(layers){var wa=(layers.artifacts||[]).find(function(a){return a.name==='working_context';});applyCtx(wa?wa.value:layers.output,layers.id,'context','in working context','wctx');}
   if(fin)applyCtx(fin.output,fin.id,'context','in final context','final');
+  if(conv)applyCtx(conv.input&&(conv.input.context||conv.input.Context),conv.id,'sent','sent to Conversation (rendered brief)','brief');
+  und.forEach(function(n){var i=n.input||{};applyCtx(i.context||i.Context,n.id,'sent','sent to Understanding','understanding');
+    (Array.isArray(i.transcript)?i.transcript:[]).forEach(function(m){if(!m||!m.id)return;var r=rec('message',m.id,{text:m.content,title:(m.role||'')+' · '+clip(m.content,90)});if(!r.role)r.role=m.role;if(!r.text)r.text=m.content;
+      touch(r,'sent','in transcript',n.id,(m.already_processed?'overlap · already processed':'new message')+(m.message_order!=null?' · order '+m.message_order:''),'transcript');});});
   if(uni){var ctx=uni.input&&(uni.input.Context||uni.input.context);applyCtx(ctx,uni.id,'sent','sent to model','sent');
     var ptxt=textOfPrompt(uni);
     if(ptxt)Object.keys(R).forEach(function(k){var r=R[k];if(r.touches.some(function(t){return t.stage==='sent';}))return;
       if(r.id.length>=8&&ptxt.indexOf(r.id)>=0)touch(r,'sent','id in rendered prompt',uni.id,'record id appears in the rendered prompt text','in prompt');});}
-  /* model-reported use */
+  /* model-reported use (historical Unified traces) */
   var turn=uni&&uni.output&&(uni.output.Turn||uni.output.turn);
   M.turnOut=turn||null;
   if(turn&&turn.reply&&Array.isArray(turn.reply.used_context_ids))turn.reply.used_context_ids.forEach(function(id){
     var hit=Object.keys(R).filter(function(k){return R[k].id===lc(id);});
     if(!hit.length){unmatched.push({id:id,why:'Reported by Unified in used_context_ids but not present in any captured record.'});return;}
     hit.forEach(function(k){touch(R[k],'used','model-reported use',uni.id,'listed in reply.used_context_ids','used');});});
-  /* proposals */
-  var rp=find(/orchestrator\.resolveProposals$/)[0],ro2=(rp&&rp.output)||{};
-  var accepted=Array.isArray(ro2.accepted_ids)?ro2.accepted_ids:null,rejected=Array.isArray(ro2.rejected)?ro2.rejected:null;
-  var propList=turn&&Array.isArray(turn.state_proposals)?turn.state_proposals:[];
-  var sessionId=ao.session_id;
-  var focusId=ctx0(uni,'focus_topic');
+  /* proposals: historical Unified (resolved in the turn) and every Understanding run (resolved in its job) */
   function ctx0(n,key){var c=n&&n.input&&(n.input.Context||n.input.context);return c&&c[key]&&c[key].id;}
-  propList.forEach(function(p){
-    var dec='unknown',reason='';
-    if(accepted&&accepted.indexOf(p.id)>=0)dec='accepted';
-    else if(rejected){var rj=rejected.find(function(x){return (isObj(x)?x.id||x.proposal_id:x)===p.id;});if(rj!==undefined){dec='rejected';reason=isObj(rj)?(rj.reason||rj.error||rj.message||''):'';}}
-    var P={id:p.id,kind:p.kind,value:p.value,deps:p.depends_on||[],dec:dec,reason:reason,targets:[],raw:p};
-    props.push(P);
-    var dtone=dec==='accepted'?'good':dec==='rejected'?'bad':'warn';
-    function target(r,action,detail){P.targets.push(r.k);touch(r,'proposed','proposed '+action,uni.id,detail||('proposal '+p.id),action);
-      if(rp)touch(r,'decided','proposal '+dec,rp.id,(reason?reason+' · ':'')+'proposal '+p.id+' '+dec+' by validation',dec,dtone);}
-    if(p.kind==='memory_operations'){
-      var list=Array.isArray(p.value)?p.value:(p.value&&p.value.operations)||[];
-      list.forEach(function(op,i){
-        var tid=op.target_id||op.id,r;
-        if(tid)r=rec('memory',tid);else{r=rec('memory','proposal:'+p.id+'#'+i,{title:clip(op.content||(op.item&&op.item.content)||'New memory (proposed)',90),text:op.content||(op.item&&op.item.content)});r.flags.push('proposed, no id yet');snap(r,'Proposed',op);}
-        target(r,String(op.op||'op'),(op.reason_tag?op.reason_tag+' · ':'')+'evidence '+(op.evidence_msg_ids||[]).map(sid).join(', '));
-        (op.evidence_msg_ids||[]).forEach(function(mid){var mr=rec('message',mid);touch(mr,'proposed','cited as evidence',uni.id,'evidence for '+op.op+' on '+sid(tid||'new'),'evidence');});
-      });
-    }else if(p.kind==='profile_update'){target(rec('profile','profile',{title:'Profile'}),'update','keys: '+Object.keys(isObj(p.value)?p.value:{}).join(', '));}
-    else if(p.kind==='preferences'){target(rec('profile','preferences',{title:'Preferences'}),'update','keys: '+Object.keys(isObj(p.value)?p.value:{}).join(', '));}
-    else if(p.kind==='session_intent'&&sessionId){target(rec('session',sessionId),'intent');}
-    else if(p.kind==='topic_intent'){var tid2=(isObj(p.value)&&(p.value.topic_id||p.value.id))||focusId;if(tid2)target(rec('topic',tid2),'intent');else ops.push({label:'topic_intent proposal ('+p.id+')',node:uni.id,data:p.value});}
-    else ops.push({label:p.kind+' proposal ('+p.id+') · '+dec,node:uni.id,data:p.value});
+  var runs=[];
+  if(uni){var rp0=find(/orchestrator\.resolveProposals$/)[0];runs.push({gen:uni,list:turn&&turn.state_proposals,res:rp0,commit:M.commit?{node:M.commit.id,ok:M.committed,state:null}:null,session:ao.session_id,focus:ctx0(uni,'focus_topic')});}
+  und.forEach(function(n){
+    var o=n.output||{},st=(o.decoded&&o.decoded.state)||o.state||{};
+    var res=M.nodes.filter(function(x){return /understanding\.Resolve$/.test(x.operation)&&x.parent_id===n.parent_id&&(x.sequence||0)>(n.sequence||0);})[0]||null;
+    var ce=M.ledger.filter(function(e){return e.code==='UNDERSTANDING-COMMITTED'&&e.node_id===n.parent_id&&(!res||M.byId[e.node_id]);})[0];
+    var failed=!ce&&(M.jobOf[n.id]&&M.ledger.some(function(e){return e.action==='persist_failed'&&e.node_id===n.parent_id;}));
+    var c=n.input&&(n.input.context||n.input.Context)||{};
+    runs.push({gen:n,list:st.state_proposals,res:res,commit:ce?{node:ce.node_id,ok:true,state:ce.result&&ce.result.state,ev:ce}:failed?{node:n.parent_id,ok:false}:null,session:c.session&&c.session.session_id,focus:c.focus_topic&&c.focus_topic.id,understanding:true});
+  });
+  function decide(p,res){
+    var o=(res&&res.output)||{},acc=Array.isArray(o.accepted_ids)?o.accepted_ids:null,rej=Array.isArray(o.rejected)?o.rejected:[];
+    if(acc&&acc.indexOf(p.id)>=0)return ['accepted',''];
+    var rj=rej.filter(function(x){return isObj(x)?(x.id||x.proposal_id)===p.id&&(!x.action||x.action==='rejected'):x===p.id;}).pop();
+    if(rj!==undefined)return ['rejected',isObj(rj)?((rj.rule_code?rj.rule_code+': ':'')+(rj.reason||rj.detail||rj.error||rj.message||'')):''];
+    return ['unknown',''];
+  }
+  var accepted=null,rejected=null,rp=null;
+  runs.forEach(function(run){
+    var ro2=(run.res&&run.res.output)||{};
+    if(!rp){rp=run.res;accepted=Array.isArray(ro2.accepted_ids)?ro2.accepted_ids:null;rejected=Array.isArray(ro2.rejected)?ro2.rejected:null;}
+    var gen=run.gen,list=Array.isArray(run.list)?run.list.slice():[];
+    /* proposals rejected while decoding never reach state_proposals: show them from the ledger with their original value */
+    M.ledger.forEach(function(e){if(e.node_id===gen.id&&e.action==='rejected'&&/^state_proposals\[\d+\]$/.test(e.subject||'')){var d=e.details||{},o=isObj(e.original)?e.original:{};
+      list.push({id:d.proposal_id||o.id||e.subject,kind:d.kind||o.kind||'proposal',value:o.value,depends_on:o.depends_on,_decode:e});}});
+    list.forEach(function(p){
+      var dr=p._decode?['rejected',(p._decode.code?p._decode.code+': ':'')+p._decode.reason]:decide(p,run.res),dec=dr[0],reason=dr[1];
+      var persist=dec!=='accepted'?'':!run.commit?'unconfirmed':run.commit.ok===true?'committed':'failed';
+      var P={id:p.id,kind:p.kind,value:p.value,deps:p.depends_on||[],dec:dec,reason:reason,targets:[],raw:p,gen:gen.id,res:run.res,persist:persist,commit:run.commit,stage:p._decode?'decode':'validate',role:run.understanding?'Understanding':'Unified'};
+      props.push(P);
+      var dtone=dec==='accepted'?'good':dec==='rejected'?'bad':'warn',decNode=p._decode?gen:run.res;
+      function target(r,action,detail){P.targets.push(r.k);touch(r,'proposed','proposed '+action,gen.id,detail||('proposal '+p.id),action);
+        if(decNode)touch(r,'decided','proposal '+dec,decNode.id,(reason?reason+' · ':'')+'proposal '+p.id+' '+dec+(p._decode?' while decoding':' by validation'),dec,dtone);}
+      if(p.kind==='memory_operations'){
+        var ml=Array.isArray(p.value)?p.value:(p.value&&p.value.operations)||[];
+        ml.forEach(function(op,i){
+          var tid=op.target_id||op.id,r;
+          if(tid)r=rec('memory',tid);else{r=rec('memory','proposal:'+gen.id+':'+p.id+'#'+i,{title:clip(op.content||(op.item&&op.item.content)||'New memory (proposed)',90),text:op.content||(op.item&&op.item.content)});r.flags.indexOf('proposed, no id yet')<0&&r.flags.push('proposed, no id yet');snap(r,'Proposed',op);}
+          target(r,String(op.op||'op'),(op.reason_tag?op.reason_tag+' · ':'')+'evidence '+(op.evidence_msg_ids||[]).map(sid).join(', '));
+          (op.evidence_msg_ids||[]).forEach(function(mid){var mr=rec('message',mid);touch(mr,'proposed','cited as evidence',gen.id,'evidence for '+op.op+' on '+sid(tid||'new'),'evidence');});
+        });
+      }else if(p.kind==='profile_update'){target(rec('profile','profile',{title:'Profile'}),'update','keys: '+Object.keys(isObj(p.value)?(p.value.knowledge||p.value):{}).join(', '));}
+      else if(p.kind==='preferences'){target(rec('profile','preferences',{title:'Preferences'}),'update','keys: '+Object.keys(isObj(p.value)?p.value:{}).join(', '));}
+      else if(p.kind==='session_intent'&&run.session){target(rec('session',run.session),'intent');}
+      else if(p.kind==='topic_intent'){var tid2=(isObj(p.value)&&(p.value.target_id||p.value.topic_id||p.value.id))||(isObj(p.value)&&p.value.relation==='new'?null:run.focus);if(tid2)target(rec('topic',tid2),'intent');else ops.push({label:'topic_intent proposal ('+p.id+') · '+dec,node:gen.id,data:p.value});}
+      else ops.push({label:p.kind+' proposal ('+p.id+') · '+dec,node:gen.id,data:p.value});
+    });
   });
   M.propRes={accepted:accepted,rejected:rejected,node:rp};
   /* deltas */
-  var stagedDelta=ro2.state;
-  var lcIn=M.commit&&M.commit.input,committedDelta=(lcIn&&lcIn.p&&lcIn.p.state)||null;
-  if(!committedDelta){var fz=find(/finalizer\.Complete$/)[0];committedDelta=fz&&fz.input&&fz.input.prepared&&fz.input.prepared.state||null;}
   function applyDelta(d,nodeId,committed){
     if(!isObj(d))return;
     var when=committed?'committed':'staged';
     function stg(r,act,detail){touch(r,'written',when+' · '+act,nodeId,detail,when,committed?'good':'');}
     (Array.isArray(d.memory)?d.memory:[]).forEach(function(m){
       var it=m.item||{};if(!it.id)return;var r=rec('memory',it.id,{text:it.content,title:clip(it.content,90)});
-      var existed=r.touches.some(function(t){return t.stage==='read';});
+      var existed=r.touches.some(function(t){return t.stage==='read'||t.stage==='retrieved';});
       var act=it.status==='rejected'?'reject':existed?'update':'create';
       if(!(committed&&r.snaps['After (committed)']))snap(r,committed?'After (committed)':'After (staged)',it);
       stg(r,act,'status → '+it.status+(m.expected_version!=null?' · expected v'+m.expected_version:'')+((m.new_evidence||[]).length?' · +'+m.new_evidence.length+' evidence':''));
       if(m.invalidates_understanding)r.flags.indexOf('invalidates topic understanding')<0&&r.flags.push('invalidates topic understanding');
     });
+    if(isObj(d.topic)&&d.topic.topic_id){var t=d.topic,tr0=rec('topic',t.topic_id,{title:(t.create&&t.create.topic)||'Topic'});snap(tr0,committed?'Delta (committed)':'Delta (staged)',t);stg(tr0,t.create?'create':'update',Object.keys(t).filter(function(k){return t[k]!=null&&k!=='topic_id';}).join(', '));}
     (Array.isArray(d.topic_ops)?d.topic_ops:[]).forEach(function(op,i){var id=op.topic_id||op.id||(op.topic&&op.topic.id)||'topic-op-'+i;var r=rec('topic',id,{title:(op.topic&&op.topic.topic)||op.title||'Topic op'});snap(r,committed?'Op (committed)':'Op (staged)',op);stg(r,String(op.op||op.kind||'op'),'');});
     if(isObj(d.session)){var sr=rec('session',sessionId||'session');snap(sr,committed?'Delta (committed)':'Delta (staged)',d.session);
-      stg(sr,'update',Object.keys(d.session).map(function(k){return k+'='+JSON.stringify(d.session[k]);}).join(' · '));}
+      stg(sr,'update',Object.keys(d.session).filter(function(k){return d.session[k]!=null&&d.session[k]!==''&&d.session[k]!==0;}).map(function(k){return k+'='+clip(JSON.stringify(d.session[k]),60);}).join(' · '));}
+    if(isObj(d.profile)){var pf=rec('profile','profile',{title:'Profile'});snap(pf,committed?'Profile (committed)':'Profile (staged)',d.profile);stg(pf,'update','knowledge v'+(d.profile.version!=null?d.profile.version:'?'));}
     if(isObj(d.user)){Object.keys(d.user).forEach(function(k){if(d.user[k]!=null){var pr=rec('profile',k==='prefs'?'preferences':'profile');snap(pr,committed?'User delta (committed)':'User delta (staged)',d.user);stg(pr,'update '+k,JSON.stringify(d.user[k]));}});}
     if(Array.isArray(d.follow_ups)&&d.follow_ups.length)ops.push({label:'Follow-ups ('+when+')',node:nodeId,data:d.follow_ups});
     if(Array.isArray(d.events)&&d.events.length)ops.push({label:'Events ('+when+')',node:nodeId,data:d.events});
   }
-  if(rp)applyDelta(stagedDelta,rp.id,false);
-  if(M.commit&&M.committed===true)applyDelta(committedDelta||stagedDelta,M.commit.id,true);
-  else if(M.commit&&M.committed===false&&(committedDelta||stagedDelta)){/* attempted but failed */}
+  var sessionId=ao.session_id;
+  runs.forEach(function(run){
+    var ro2=(run.res&&run.res.output)||{};
+    if(!run.understanding){
+      if(run.res)applyDelta(ro2.state,run.res.id,false);
+      var lcIn=M.commit&&M.commit.input,cd=(lcIn&&lcIn.p&&lcIn.p.state)||null;
+      if(!cd){var fz=find(/finalizer\.Complete$/)[0];cd=fz&&fz.input&&fz.input.prepared&&fz.input.prepared.state||null;}
+      if(M.commit&&M.committed===true)applyDelta(cd||ro2.state,M.commit.id,true);
+      return;
+    }
+    if(run.session)sessionId=run.session;
+    if(run.res)applyDelta(ro2.state,run.res.id,false);
+    if(run.commit&&run.commit.ok===true)applyDelta(run.commit.state||ro2.state,run.commit.node,true);
+  });
   /* jobs */
   M.jobs.forEach(function(j){var p=j.payload||{};if(!p.source_id)return;var r=rec(catOf(p.source_kind),p.source_id);
-    touch(r,'indexed','embedding '+j.status,(M.commit||M.root).id,'job '+sid(j.id)+' · '+j.kind+' · attempt '+j.attempts+'/'+j.max_attempts+(p.source_version?' · source v'+p.source_version:''),j.status,j.status==='failed'?'bad':'');});
+    var jn=(M.jobNodes[lc(j.id)]||[]).slice(-1)[0],st=jobStatusLabel(j);
+    touch(r,'indexed','embedding '+st,(jn||M.commit||M.root).id,'job '+sid(j.id)+' · '+j.kind+' · '+j.status+(j.last_error_code?' ('+j.last_error_code+')':'')+' · attempt '+j.attempts+'/'+j.max_attempts+(p.source_version?' · source v'+p.source_version:''),st,j.status==='failed'?'bad':j.status==='completed'?'good':'');});
   /* titles */
   Object.keys(R).forEach(function(k){var r=R[k];
     if(!r.title){var d=r.snaps.Stored||r.snaps['After (committed)']||r.snaps['After (staged)']||r.snaps.Retrieved||r.snaps['Loaded (persistent)']||r.snaps['Scan candidate']||{};
@@ -864,16 +994,29 @@ function idChip(id){
   c.addEventListener('click',function(e){e.stopPropagation();if(r)openRecord(r.k);else copy(id);});
   return c;
 }
-function textBlock(t,mono,max){
-  t=String(t);var long=t.length>(max||360)||t.split('\n').length>6;
-  var b=h('div',{class:'tb'+(mono?' mono':'')});
+function textBlock(t,mono){
+  /* A bounded, internally scrollable reader. Short text just shows; long text scrolls inside the box
+     (with a fade hint at the bottom) and can be expanded to a taller reader or copied. */
+  t=String(t);
+  var b=h('div',{class:'tb'+(mono?' mono':''),tabindex:'0'});
   if(RTL_RE.test(t))b.append(bidiLines(t));else b.append(t);
-  var w=h('div',null);
-  if(!long){b.style.maxHeight='none';w.append(b);return w;}
-  var m=h('button',{class:'tbm'},'Show all ('+fmtN(t.length)+' chars)');
-  m.addEventListener('click',function(){var o=b.classList.toggle('open');m.textContent=o?'Collapse':'Show all ('+fmtN(t.length)+' chars)';});
-  var cp=h('button',{class:'tbm'},'Copy');cp.addEventListener('click',function(){copy(t);cp.textContent='Copied';setTimeout(function(){cp.textContent='Copy';},900);});
-  w.append(b,m,cp);return w;
+  var ex=h('button',{class:'tbm',type:'button','aria-expanded':'false'},'Expand');
+  var cp=h('button',{class:'tbm',type:'button'},'Copy');
+  var w=h('div',{class:'tw'},h('div',{class:'tbx'},b),h('div',{class:'tbar'},h('span',null,fmtN(t.length)+' chars'),h('span',{class:'spacer'}),ex,cp));
+  function edge(){w.classList.toggle('end',b.scrollTop+b.clientHeight>=b.scrollHeight-2);}
+  function measure(){
+    if(!w.classList.contains('open'))w.classList.toggle('ov',b.scrollHeight>b.clientHeight+2);
+    edge();
+  }
+  b.addEventListener('scroll',edge,{passive:true});
+  ex.addEventListener('click',function(){
+    var o=w.classList.toggle('open');ex.textContent=o?'Collapse':'Expand';ex.setAttribute('aria-expanded',o?'true':'false');
+    if(!o)b.scrollTop=0;
+    window.requestAnimationFrame(function(){window.setTimeout(measure,230);});edge();
+  });
+  cp.addEventListener('click',function(){copy(t);cp.textContent='Copied';setTimeout(function(){cp.textContent='Copy';},900);});
+  if(window.ResizeObserver)new ResizeObserver(measure).observe(b);else setTimeout(measure,0);
+  return w;
 }
 function tsNode(s){
   if(/^0001-01-01/.test(s))return muted('unset (zero time)');
@@ -961,7 +1104,7 @@ function sec(title){var s=h('div',{class:'ds'});if(title)s.append(h('h4',null,ti
 function fact(k,v,title){return h('div',{class:'fact',title:title||null},h('div',{class:'k'},k),h('div',{class:'v'},v));}
 function recChip(r){
   var c=MCAT[r.cat]||['#888'];
-  var e=h('span',{class:'chip line',style:{cursor:'pointer',borderLeft:'3px solid '+c[0]},title:r.id},clip(r.title,48));
+  var e=h('span',{class:'chip line',style:{cursor:'pointer',borderLeft:'3px solid '+c[0]},title:(r.title||'')+'\n'+r.id},clip(r.title,48));
   e.addEventListener('click',function(ev){ev.stopPropagation();openRecord(r.k);});return e;
 }
 function nodeLink(id,label){
@@ -987,7 +1130,7 @@ function loadText(txt,name){
 }
 function loadTrace(j,name){
   if(!isObj(j)||!Array.isArray(j.nodes)){alert('This does not look like a local_ai_trace.v1 file (no nodes[]).');return;}
-  S.trace=j;S.file=name||'';S.M=null;S.mem=null;S.sel=null;S.selStep=null;S.xp={};S.xo={};
+  S.trace=j;S.file=name||'';S.M=null;S.mem=null;S.sel=null;S.selStep=null;S.xp={};S.xo={};S.lact={};S.lphase='all';S.lq='';S.llost=false;
   try{S.M=buildModel(j);S.mem=buildMemory(S.M);}catch(e){console.error(e);alert('Failed to analyse trace: '+e.message);}
   closeDrawer();render();window.scrollTo(0,0);
 }
@@ -1036,7 +1179,7 @@ function errorsOf(list){
   });
   return errs;
 }
-function errBox(errs){return errs.length?h('div',{class:'callout bad'},errs.slice(0,6).map(function(e){return h('div',null,clip(e,320));}),errs.length>6?h('div',{style:{opacity:.7}},'+'+(errs.length-6)+' more'):null):null;}
+function errBox(errs){return errs.length?h('div',{class:'callout bad'},h('div',{class:'scr',tabindex:'0'},errs.map(function(e){return h('div',null,String(e));}))):null;}
 function modLabel2(id){var M=S.M;var L=M.leafBy[M.rep[id]]||M.leafBy[id];if(L)return L.label;if(M.contBy[id])return M.contBy[id].label;var n=M.byId[id];return n?prettyOp(n.operation):String(id);}
 function allRecords(){return Object.keys(S.mem.R).map(function(k){return S.mem.R[k];});}
 
@@ -1050,7 +1193,7 @@ function render(){
 function renderMain(){
   var m=document.getElementById('main');if(!m)return;clear(m);
   document.querySelectorAll('.tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.v===S.view);});
-  if(S.view==='graph')renderGraph(m);else renderMemory(m);
+  if(S.view==='graph')renderGraph(m);else if(S.view==='ledger')renderLedger(m);else renderMemory(m);
 }
 function landing(){
   var z=h('div',{class:'drop',id:'drop'},
@@ -1065,7 +1208,7 @@ function header(){
   var M=S.M,tr=S.trace;
   var top=h('div',{class:'top'});
   var bar=h('div',{class:'bar'},h('div',{class:'brand'},h('i'),'Theia ',h('span',null,'Explorer')),
-    h('div',{class:'tabs'},[['graph','Execution'],['memory','Database & Memory']].map(function(t){return h('button',{'data-v':t[0],onclick:function(){S.view=t[0];renderMain();window.scrollTo(0,0);}},t[1]);})),
+    h('div',{class:'tabs'},[['graph','Execution'],['memory','Database & Memory'],['ledger','Ledger & Jobs']].map(function(t){return h('button',{'data-v':t[0],onclick:function(){S.view=t[0];renderMain();window.scrollTo(0,0);}},t[1]);})),
     h('div',{class:'spacer'}),
     h('span',{class:'muted small mono',title:(tr.trace_id||'')+(M.contracts.length?'\n'+M.contracts.join(' · '):'')},(S.file?S.file+' · ':'')+(tr.trace_id?sid(tr.trace_id):'')),
     h('button',{class:'btn',onclick:function(){fileIn.click();}},'Open trace…'),
@@ -1080,7 +1223,13 @@ function header(){
   var t=tr.totals;
   if(t&&t.provider_calls>0)strip.append(chip(t.provider_calls+' call'+(t.provider_calls>1?'s':'')+' · '+fmtN(t.actual_input_tokens)+' → '+fmtN(t.actual_output_tokens)+' tok'+(t.estimated_cost_micro_usd!=null?' · '+fmtCost(t.estimated_cost_micro_usd):''),'acc'));
   if(tr.response_complete!=null)strip.append(chip(tr.response_complete?'Reply +'+fmtMs(ts(tr.response_ended_at)-M.t0):'Reply incomplete',tr.response_complete?'good':'bad'));
-  if(tr.background_status&&(tr.background_status!=='complete'||M.jobs.length))strip.append(chip('Background · '+tr.background_status+(M.jobs.length?' · '+M.jobs.length:''),stTone(tr.background_status)==='bad'?'bad':'line'));
+  if(tr.background_status&&(tr.background_status!=='complete'||M.jobs.length))strip.append(chip('Background · '+tr.background_status+(M.jobs.length?' · '+M.jobs.length+' job'+(M.jobs.length>1?'s':''):''),jobsTone(M.jobs)||(stTone(tr.background_status)==='bad'?'bad':'line'),'Background jobs correlated to this turn'));
+  if(M.ledger.length){
+    var lost=M.ledger.filter(function(e){return LOST[e.action];}).length,fails=M.ledger.filter(function(e){return e.action==='persist_failed';}).length;
+    var lc_=chip('Ledger · '+M.ledger.length+(lost?' · '+lost+' not kept':''),fails?'bad':lost?'warn':'line','Every truncation, omission, rejection, persistence outcome and skipped job. Open the Ledger & Jobs view');
+    lc_.style.cursor='pointer';lc_.addEventListener('click',function(){S.view='ledger';renderMain();window.scrollTo(0,0);});
+    strip.append(lc_);
+  }
   top.append(bar,strip);
   var notes=[].concat(Array.isArray(tr.diagnostics)?tr.diagnostics:[],M.warn.slice(0,3));
   if(notes.length)top.append(h('div',{class:'notes'},'ℹ︎ '+notes.join(' · ')));
@@ -1446,7 +1595,9 @@ function renderGraph(root){
     var b=h('div',{class:'b'},stChip(n),chip(fmtMs(n._d),'line','Started +'+fmtMs(n._s)));
     var u=l.usage;
     if(u.any&&(u.inTok||u.outTok))b.append(chip(fmtN(u.inTok)+'→'+fmtN(u.outTok)+' tok','line',Array.from(u.models).join(', ')));
-    if(l.jobs&&l.jobs.length)b.append(chip('⏳ '+l.jobs.length,jobsTone(l.jobs),l.jobs.length+' embedding job(s) queued'));
+    if(l.jobs&&l.jobs.length)b.append(chip('⏳ '+l.jobs.length,jobsTone(l.jobs),l.jobs.length+' background job(s) correlated to this turn'));
+    var oc=isObj(n.output)&&/RunOnce$/.test(n.operation)?n.output.outcome:'';
+    if(oc&&!/^(computed|committed)$/.test(oc))b.append(chip(oc,oc==='failed'?'bad':'line','Job outcome — open for the reason'));
     var hasx=l.inner.length>0,isOpen=hasx&&!!S.xp[l.id];
     var el=h('div',{class:'gnode st-'+stt+(S.sel===l.id?' sel':'')+(hasx?' hasx':'')+(isOpen?' open':''),'data-id':l.id,tabindex:'0',role:'button',style:{left:p.x+'px',top:p.y+'px',width:p.w+'px',height:p.h+'px'},title:n.operation+'\n+'+fmtMs(n._s)+' → +'+fmtMs(n._e)},
       h('div',{class:'bar4',style:{background:col}}),h('div',{class:'t'},l.label),b,strip);
@@ -1473,7 +1624,7 @@ function renderGraph(root){
   var re=S.trace.response_ended_at,bg=M.jobs.length;
   var fc=[];
   if(re)fc.push(chip('Reply +'+fmtMs(ts(re)-M.t0),'line'));
-  if(bg)fc.push(chip(bg+' embedding job'+(bg>1?'s':'')+' · '+M.jobs.map(function(j){return j.status;}).filter(function(v,i,a){return a.indexOf(v)===i;}).join(', '),jobsTone(M.jobs)));
+  if(bg){var bj=chip(bg+' background job'+(bg>1?'s':'')+' · '+M.jobs.map(jobStatusLabel).filter(function(v,i,a){return a.indexOf(v)===i;}).join(', '),jobsTone(M.jobs),'Open the Ledger & Jobs view');bj.style.cursor='pointer';bj.addEventListener('click',function(){S.view='ledger';renderMain();window.scrollTo(0,0);});fc.push(bj);}
   if(fc.length)stage.append(h('div',{class:'gfoot',style:{top:footY+'px'}},fc));
   stage.addEventListener('click',function(e){if(e.target===stage)closeDrawer();});
   wrap.append(stage);
@@ -1534,6 +1685,31 @@ function drawSteps(IL,ox,oy,ctx,n,span){
 }
 
 /* ============================== memory view ============================== */
+function jobsPanel(jobs){
+  var counts={},order=[];
+  jobs.forEach(function(j){var k=String(j.status||'unknown');if(!(k in counts)){counts[k]=0;order.push(k);}counts[k]++;});
+  var head=h('div',{class:'jh'},h('div',{class:'h'},'Background jobs'),chip(jobs.length+(jobs.length===1?' job':' jobs'),'line'));
+  counts={};order=[];jobs.forEach(function(j){var k=jobStatusLabel(j);if(!(k in counts)){counts[k]=0;order.push(k);}counts[k]++;});
+  order.forEach(function(k){var c=stClass(k);head.append(h('span',{class:'js st-'+c},h('i'),counts[k]+' '+k));});
+  var grid=h('div',{class:'jgrid'});
+  jobs.forEach(function(j){
+    var p=j.payload||{},c=catOf(p.source_kind),m=MCAT[c]||MCAT.other,sc=stClass(j.status),I=jobInfo(j);
+    var max=Math.max(0,Number(j.max_attempts)||0),at=Math.max(0,Number(j.attempts)||0);
+    var ver=p.source_version?'v'+String(p.source_version).replace(/^0+(?=.)/,''):'';
+    var seg=null;
+    if(max>0&&max<=12){seg=h('span',{class:'jat'});for(var n=0;n<max;n++)seg.append(h('i',{class:n<at?'f':null}));}
+    var card=h('div',{class:'job',role:'button',tabindex:'0',style:{cursor:'pointer'},title:'Job '+j.id+'\nCreated '+(j.created_at||'—')+'\nRun after '+(j.run_after||'—')+(I.why?'\n\n'+I.why:'')});
+    card.addEventListener('click',function(){openJob(j);});
+    card.append(
+      h('div',{class:'r'},h('span',{class:'jk',style:{color:cmix(m[0])}},p.source_kind||(j.kind==='memory_embed'?'unknown':jobKindLabel(j))),h('span',{class:'js st-'+(j.status==='cancelled'?'idle':sc)},h('i'),jobStatusLabel(j))),
+      h('div',{class:'jid'},p.source_id?idChip(p.source_id):muted('no source'),ver?h('span',{class:'jv',title:'source version '+p.source_version},ver):null),
+      h('div',{class:'r'},h('span',{class:'r',style:{gap:'8px',justifyContent:'flex-start',flex:'none'}},seg,h('span',{class:'jf'},at+'/'+max+' attempts')),h('span',{class:'jf k',title:j.kind||''},j.kind||'')),
+      (I.produced||I.why)?h('div',{class:'jf',style:{whiteSpace:'normal'}},clip(I.produced||I.why,120)):null);
+    card.style.setProperty('--jc',m[0]);
+    grid.append(card);
+  });
+  return h('div',{class:'opc jobs'},head,grid);
+}
 function renderMemory(root){
   var mem=S.mem,M=S.M;
   var R=allRecords();
@@ -1552,33 +1728,70 @@ function renderMemory(root){
   });
   var q=h('input',{type:'search',class:'inp',dir:'auto',placeholder:'Filter records…',value:S.q});
   q.addEventListener('input',function(){S.q=q.value;drawMatrix();});
+  var cnt=h('span',{class:'cnt'});
+  var afHost=h('div',{class:'afrow'});
+  function activeActs(){return ACTS.filter(function(a){return S.act[a.k];});}
+  function recOk(r,act){
+    if(!act.length)return true;
+    var f=function(a){return r.touches.some(a.test);};
+    return S.actAll?act.every(f):act.some(f);
+  }
+  function drawFilters(){
+    clear(afHost);
+    var act=activeActs();
+    afHost.append(h('span',{class:'tiny muted',style:{marginRight:'2px'}},'Activity'));
+    ACTS.forEach(function(a){
+      var n=R.filter(function(r){return r.touches.some(a.test);}).length;
+      var on=!!S.act[a.k];
+      var b=h('button',{class:'af'+(on?' on':''),type:'button',title:a.tip,'aria-pressed':on?'true':'false',disabled:(!n&&!on)||null},h('i'),a.name,h('b',null,n));
+      b.style.setProperty('--c',a.color);
+      b.addEventListener('click',function(){S.act[a.k]=!S.act[a.k];drawFilters();drawMatrix();});
+      afHost.append(b);
+    });
+    if(act.length){
+      afHost.append(h('span',{class:'afsep'}));
+      if(act.length>1){
+        var mm=h('span',{class:'mm',title:'Show records matching any or all of the selected activities'});
+        [['Any',false],['All',true]].forEach(function(o){
+          var bb=h('button',{type:'button',class:S.actAll===o[1]?'on':''},o[0]);
+          bb.addEventListener('click',function(){S.actAll=o[1];drawFilters();drawMatrix();});
+          mm.append(bb);
+        });
+        afHost.append(mm);
+      }
+      var cl=h('button',{class:'btn sm',type:'button'},'Clear');
+      cl.addEventListener('click',function(){S.act={};drawFilters();drawMatrix();});
+      afHost.append(cl);
+    }
+  }
   var mxHost=h('div',{class:'panel',style:{overflow:'auto'}});
   function drawMatrix(){
     clear(mxHost);
     var tb=h('table',{class:'mx'});
     tb.append(h('thead',null,h('tr',null,h('th',null,'Record'),STAGES.map(function(s){return h('th',{title:s[1]+' — '+s[2]},h('span',{class:'dot',style:{background:s[3],marginRight:'6px'}}),s[1]);}))));
-    var body=h('tbody');var any=false,qq=lc(S.q);
+    var body=h('tbody');var any=false,qq=lc(S.q),act=activeActs(),shown=0;
     MORDER.forEach(function(c){
       if(S.catOff[c])return;
-      var rs=R.filter(function(r){return r.cat===c&&(!qq||lc(r.title+' '+r.id+' '+r.text).indexOf(qq)>=0);});
-      if(!rs.length)return;any=true;
+      var rs=R.filter(function(r){return r.cat===c&&recOk(r,act)&&(!qq||lc(r.title+' '+r.id+' '+r.text).indexOf(qq)>=0);});
+      if(!rs.length)return;any=true;shown+=rs.length;
       rs.sort(function(a,b){var fa=Math.min.apply(null,a.touches.map(function(t){return STG[t.stage].i;}).concat([99])),fb=Math.min.apply(null,b.touches.map(function(t){return STG[t.stage].i;}).concat([99]));return fa-fb||b.touches.length-a.touches.length;});
       body.append(h('tr',{class:'catrow'},h('td',{colspan:1+STAGES.length,style:{color:cmix(MCAT[c][0]),borderLeft:'4px solid '+MCAT[c][0]}},MCAT[c][1],h('span',{class:'muted',style:{textTransform:'none',letterSpacing:0,fontWeight:400}},'  '+rs.length))));
       rs.forEach(function(r){
         var tr=h('tr',{class:'rec'});
-        tr.append(h('td',{class:'rt'},h('div',{class:'tt'},r.title||r.id),h('div',{class:'tiny muted mono'},sid(r.rawId)+(r.flags.length?' · '+r.flags.join(' · '):''))));
+        tr.append(h('td',{class:'rt'},h('div',{class:'tt',title:clip(r.text||r.title||r.id,600)},r.title||r.id),h('div',{class:'tiny muted mono'},sid(r.rawId)+(r.flags.length?' · '+r.flags.join(' · '):''))));
         STAGES.forEach(function(s){
           var td=h('td',null);
           var ts_=r.touches.filter(function(t){return t.stage===s[0];});
           var groups=[];
           ts_.forEach(function(t){
             var key=t.short+'|'+t.tone+'|'+modLabel2(t.node),g=groups.find(function(x){return x.key===key;});
-            if(g){g.n++;g.details.push(t.detail);}else groups.push({key:key,t:t,n:1,details:[t.detail]});
+            if(g){g.n++;g.details.push(t.detail);g.list.push(t);}else groups.push({key:key,t:t,n:1,details:[t.detail],list:[t]});
           });
           groups.forEach(function(g){
             var t=g.t;
             var color=t.tone==='bad'?'var(--bad)':t.tone==='good'?'var(--good)':t.tone==='warn'?'var(--warn)':s[3];
-            var p=h('span',{class:'pill',style:{color:cmix(color),borderColor:'color-mix(in srgb,'+color+' 40%,transparent)',background:tint(color,12)},title:t.action+' — '+modLabel2(t.node)+(g.details.filter(Boolean).length?'\n'+g.details.filter(Boolean).join('\n'):'')},t.short+(g.n>1?' ×'+g.n:''),h('span',{class:'tiny',style:{opacity:.65}},' '+modLabel2(t.node)));
+            var dim=act.length&&!g.list.some(function(x){return act.some(function(a){return a.test(x);});});
+            var p=h('span',{class:'pill'+(dim?' dim':''),style:{color:cmix(color),borderColor:'color-mix(in srgb,'+color+' 40%,transparent)',background:tint(color,12)},title:t.action+' — '+modLabel2(t.node)+(g.details.filter(Boolean).length?'\n'+g.details.filter(Boolean).join('\n'):'')},t.short+(g.n>1?' ×'+g.n:''),h('span',{class:'tiny',style:{opacity:.65}},' '+modLabel2(t.node)));
             p.addEventListener('click',function(e){e.stopPropagation();openNode(t.src||t.node);});
             td.append(p);
           });
@@ -1590,8 +1803,9 @@ function renderMemory(root){
     });
     if(!any)body.append(h('tr',null,h('td',{colspan:1+STAGES.length,class:'empty'},R.length?'No matches':'No records')));
     tb.append(body);mxHost.append(tb);
+    cnt.textContent=(act.length||qq)?shown+' of '+R.length+' records':R.length+' records';
   }
-  drawMatrix();
+  drawFilters();drawMatrix();
   /* proposals */
   var pp=h('div',{class:'panel',style:{overflow:'auto'}});
   if(!mem.props.length)pp.append(h('div',{class:'empty'},'None'));
@@ -1600,10 +1814,10 @@ function renderMemory(root){
     var tb2=h('tbody');
     mem.props.forEach(function(p){
       var tr=h('tr',{class:'click'});
-      tr.append(h('td',{class:'mono'},p.id),h('td',null,chip(p.kind,'line')),
+      tr.append(h('td',{class:'mono'},p.id,h('div',{class:'tiny muted',style:{fontFamily:'inherit'}},p.role||'')),h('td',null,chip(p.kind,'line')),
         h('td',null,p.targets.length?p.targets.map(function(k){return h('span',{style:{marginRight:'4px'}},recChip(mem.R[k]));}):muted('—')),
-        h('td',null,p.dec==='accepted'?chip('accepted','good'):p.dec==='rejected'?chip('rejected','bad'):chip('undecided',''),p.reason?h('div',{class:'tiny muted',style:{marginTop:'3px'}},p.reason):null),
-        h('td',null,p.dec!=='accepted'?muted('—'):M.committed===true?chip('committed','good'):M.committed===false?chip('failed','bad'):chip('unconfirmed','')));
+        h('td',null,p.dec==='accepted'?chip('accepted','good'):p.dec==='rejected'?chip(p.stage==='decode'?'rejected while decoding':'rejected','bad'):chip('undecided',''),p.reason?h('div',{class:'tiny muted',style:{marginTop:'3px'}},p.reason):null),
+        h('td',null,propPersist(p)));
       tr.addEventListener('click',function(){openProposal(p);});
       tb2.append(tr);
     });
@@ -1614,15 +1828,211 @@ function renderMemory(root){
   mem.ops.forEach(function(o){
     og.append(h('div',{class:'opc'},h('div',{class:'h'},o.label),V(o.data,{d:1}),o.node?h('div',{class:'tiny muted',style:{marginTop:'6px'}},nodeLink(o.node)):null));
   });
-  var jobsBox=M.jobs.length?h('div',{class:'opc'},h('div',{class:'h'},'Embedding jobs'),
-    h('div',{class:'opx'},h('table',{class:'tbl'},h('tbody',null,M.jobs.map(function(j){var p=j.payload||{};return h('tr',null,h('td',null,chip(p.source_kind||'?','line')),h('td',null,idChip(p.source_id||'')),h('td',null,chip(j.status,stTone(j.status))),h('td',{class:'tiny muted'},j.attempts+'/'+j.max_attempts));}))))):null;
+  var jobsBox=M.jobs.length?jobsPanel(M.jobs):null;
   if(jobsBox)og.append(jobsBox);
   root.append(h('div',{style:{marginBottom:'14px'}},commit),cats,
     h('h2',{class:'sec'},'Records'),
-    h('div',{style:{margin:'0 0 10px'}},q),mxHost,
+    h('div',{class:'afwrap'},h('div',{class:'afrow'},q,cnt),afHost),mxHost,
     h('h2',{class:'sec'},'Proposals'),pp);
   if(mem.unmatched.length)root.append(h('h2',{class:'sec'},'Unresolved'),h('div',{class:'panel pad'},mem.unmatched.map(function(u){return h('div',{style:{padding:'2px 0'}},idChip(u.id),' ',chip('not captured','warn'));})));
   if(mem.ops.length||jobsBox)root.append(h('h2',{class:'sec'},'Operational state'),og);
+}
+
+/* ============================== ledger & background jobs ============================== */
+/* Ledger actions as recorded by the producer (trace/events.go). LOST = information that was not kept as offered. */
+var LACT={
+  truncated:['Truncated','warn','Text shortened; the original and the limit are recorded'],
+  omitted:['Omitted','warn','A whole item was left out of a context, budget or range'],
+  filtered:['Filtered','warn','Removed by an ownership, validity or identity filter'],
+  rejected:['Rejected','bad','Failed validation and was not applied'],
+  pruned:['Pruned','warn','An invalid optional part was removed so the rest could be kept'],
+  skipped:['Skipped','line','Work intentionally not performed, e.g. a superseded job'],
+  persist_failed:['Persist failed','bad','A write or transaction failed'],
+  fallback:['Fallback','warn','A degraded or fallback path was taken'],
+  modified:['Modified','line','A value was normalised or resolved, e.g. a backend-assigned ID'],
+  defaulted:['Defaulted','line','A missing optional value received its documented default'],
+  deduplicated:['Deduplicated','line','Duplicated existing state and was merged or skipped'],
+  merged:['Merged','line','Merged into existing state instead of replacing it'],
+  accepted:['Accepted','good','Passed validation'],
+  persisted:['Persisted','good','Written by a committed transaction']
+};
+var LOST={truncated:1,omitted:1,filtered:1,rejected:1,pruned:1,skipped:1,persist_failed:1};
+var LPHASE={turn:['Turn','Admission, context, Conversation and the reply commit'],understanding:['Understanding','Background Understanding / consolidation jobs'],embedding:['Embedding','Background indexing jobs']};
+function lactChip(a){var m=LACT[a]||[a||'?','line',''];return chip(m[0],m[1],m[2]);}
+function evNodeLabel(e){var M=S.M;return e.node_id&&M.byId[e.node_id]?modLabel2(e.node_id):(e.operation?prettyOp(e.operation):'—');}
+function evAt(e){var t=ts(e.at);return isNaN(t)?'—':'+'+fmtMs(t-S.M.t0);}
+function eventsIn(ids){return S.M.ledger.filter(function(e){return ids[e.node_id];});}
+/* one compact, clickable ledger row (used in panes) */
+function evRow(e){
+  var r=h('div',{class:'evr',tabindex:'0',role:'button',title:e.reason||''},
+    h('span',{class:'mono tiny muted'},'#'+e.sequence),lactChip(e.action),
+    h('span',{class:'evs'},h('span',{class:'mono tiny'},clip(e.subject,70)),e.code?h('span',{class:'tiny muted'},' · '+e.code):null,h('div',{class:'tiny muted'},clip(e.reason,180))));
+  r.addEventListener('click',function(){openEvent(e);});
+  r.addEventListener('keydown',function(ev){if(ev.key==='Enter')openEvent(e);});
+  return r;
+}
+function evList(list,max){max=max||40;var w=h('div',{class:'evl'});list.slice(0,max).forEach(function(e){w.append(evRow(e));});if(list.length>max)w.append(h('div',{class:'small muted',style:{padding:'6px 0'}},'+'+(list.length-max)+' more in the Ledger & Jobs view'));return w;}
+function limitText(l){if(!isObj(l))return null;return h('span',null,h('b',null,l.name),' · limit '+fmtN(l.value)+' '+(l.unit||'')+(l.actual?' · actual '+fmtN(l.actual):'')+(l.method?' · '+l.method:''));}
+
+/* ---- background jobs: what happened, what was produced and why ---- */
+var JOBCODE={
+  superseded:'A newer revision of this source was written after the job was queued; the newer job indexes it. Skipped without a provider call.',
+  source_ineligible:'The source was deleted, hidden, empty, had no evidence or may not be indexed under the memory-use policy. Skipped without a provider call.',
+  embedding_failed:'The provider or index write failed; the job is retried under the queue policy.',
+  embedding_rejected:'The provider rejected the request (configuration or permission); not retried automatically.',
+  embedding_attempts_exhausted:'All attempts failed.',
+  understanding_failed:'Background reflection failed; nothing from the attempt was persisted. Retried under the queue policy; the reply is unaffected.',
+  understanding_conflict:'Concurrent state changes exhausted the conflict retries; nothing from the attempt was persisted.',
+  understanding_rejected:'The job payload was rejected.',
+  capability_removed:'The capability was removed by a migration.'
+};
+function jobKindLabel(j){var p=j.payload||{};if(j.kind==='memory_embed')return 'Embedding · '+(p.source_kind||'source');if(j.kind==='understanding'||j.kind==='consolidate')return 'Understanding · '+(p.mode||j.kind);return j.kind||'job';}
+function jobStatusLabel(j){return j.status==='cancelled'&&j.last_error_code?j.last_error_code:(j.status||'unknown');}
+function jobStatusTone(j){return j.status==='failed'?'bad':j.status==='completed'?'good':j.status==='cancelled'?'line':'';}
+function jobInfo(j){
+  var M=S.M,nodes=M.jobNodes[lc(j.id)]||[],ids={};
+  nodes.forEach(function(n){ids[n.id]=1;nodeInner(n).forEach(function(k){ids[k.id]=1;});});
+  var ev=eventsIn(ids),last=nodes[nodes.length-1],out=last&&isObj(last.output)?last.output:{};
+  var I={job:j,nodes:nodes,ids:ids,events:ev,outcome:out.outcome||'',produced:null,why:'',tone:jobStatusTone(j)};
+  function find(code){return ev.filter(function(e){return e.code===code;});}
+  /* provider calls this job caused: computations it started (reused vectors report zero), else HTTP requests in older traces */
+  var calls=0,http=0;Object.keys(ids).forEach(function(id){var n=M.byId[id];if(!n)return;if(n.embedding&&n.embedding.record_kind==='computation')calls+=n.embedding.provider_requests||0;if(/^http\.request$/.test(n.operation))http++;});I.calls=Math.max(calls,http);
+  if(j.kind==='memory_embed'){
+    var idx=find('EMB-INDEXED'),skip=ev.filter(function(e){return e.stage==='job.embedding.input'||e.action==='skipped';});
+    if(idx.length)I.produced='Indexed revision '+((idx[idx.length-1].details||{}).source_version||'')+' · '+calls+' provider call'+(calls===1?'':'s');
+    else if(find('already_indexed').length)I.produced='Already indexed — no provider call';
+    var ef=ev.filter(function(e){return e.action==='persist_failed';});
+    if(skip.length)I.why=skip.map(function(e){return e.reason;}).filter(function(v,i,a){return a.indexOf(v)===i;}).join(' ');
+    else if(ef.length)I.why=ef[ef.length-1].reason;
+    else if(j.last_error_code)I.why=JOBCODE[j.last_error_code]||j.last_error_code;
+  }else{
+    var com=find('UNDERSTANDING-COMMITTED')[0],cov=find('UNDERSTANDING-COVERED')[0]||find('UNDERSTANDING-EMPTY')[0];
+    if(com){var d=com.details||{},r=com.result||{};I.produced='Committed '+((r.accepted_ids||[]).length?(r.accepted_ids||[]).join(', '):'state')+' · watermark '+(d.watermark_before!=null?d.watermark_before:'?')+' → '+(d.watermark_after!=null?d.watermark_after:'?')+(d.rejected?' · '+d.rejected+' not kept':'');I.commit=com;}
+    else if(cov)I.produced=cov.reason;
+    var fail=ev.filter(function(e){return e.action==='persist_failed'||e.action==='rejected'&&/^(understanding|consolidation)\.(input|validate|decode)$/.test(e.stage)&&/RANGE|EPISODE|ENVELOPE/.test(e.code||'');});
+    if(fail.length)I.why=fail[fail.length-1].reason;
+    else if(j.last_error_code)I.why=JOBCODE[j.last_error_code]||j.last_error_code;
+  }
+  if(j.status==='completed'&&j.last_error_code&&I.why)I.why='Succeeded on attempt '+j.attempts+' after an earlier attempt failed ('+j.last_error_code+'): '+I.why;
+  if(!nodes.length&&(j.status==='queued'||j.status==='running'))I.why='Not executed when this trace was written; reimport the file to see later attempts.';
+  else if(!nodes.length)I.why=I.why||'No execution of this job was captured in this file.';
+  return I;
+}
+function jobsTable(){
+  var M=S.M;if(!M.jobs.length)return h('div',{class:'panel empty'},'No background jobs correlated to this turn');
+  var t=h('table',{class:'tbl'},h('thead',null,h('tr',null,['Job','Status','Attempts','Result','Why'].map(function(x){return h('th',null,x);}))));
+  var tb=h('tbody');
+  M.jobs.forEach(function(j){
+    var I=jobInfo(j),p=j.payload||{};
+    var tr=h('tr',{class:'click','data-job':j.id},
+      h('td',null,h('div',{style:{fontWeight:600}},jobKindLabel(j)),h('div',{class:'tiny muted'},p.source_id?idChip(p.source_id):idChip(j.id),p.source_version?h('span',{class:'mono'},' v'+String(p.source_version).replace(/^0+(?=.)/,'')):null)),
+      h('td',null,chip(jobStatusLabel(j),I.tone,j.status+(j.last_error_code?' · '+j.last_error_code:''))),
+      h('td',{class:'mono small'},(j.attempts||0)+'/'+(j.max_attempts||'—')),
+      h('td',{class:'small'},I.produced||muted(I.outcome||'—')),
+      h('td',{class:'small muted',style:{maxWidth:'420px'}},I.why?clip(I.why,220):'—'));
+    tr.addEventListener('click',function(){openJob(j);});
+    tb.append(tr);
+  });
+  t.append(tb);return h('div',{class:'panel',style:{overflow:'auto'}},t);
+}
+function renderLedger(root){
+  var M=S.M,L=M.ledger;
+  root.append(h('h2',{class:'sec',style:{marginTop:'4px'}},'Background jobs'),jobsTable());
+  root.append(h('h2',{class:'sec'},'Ledger'));
+  if(!L.length){root.append(h('div',{class:'panel empty'},'This trace has no ledger (older traces may predate it).'));return;}
+  var tiles=h('div',{class:'tiles',style:{marginBottom:'12px'}});
+  [['Entries',L.length,''],['Not kept',L.filter(function(e){return LOST[e.action];}).length,'warn'],['Persisted',L.filter(function(e){return e.action==='persisted';}).length,'good'],['Failures',L.filter(function(e){return e.action==='persist_failed';}).length,'bad']].forEach(function(x){tiles.append(h('div',{class:'tile'},h('div',{class:'n',style:{color:x[2]&&x[1]?'var(--'+x[2]+')':null}},fmtN(x[1])),h('div',{class:'l'},x[0])));});
+  var q=h('input',{type:'search',class:'inp',dir:'auto',placeholder:'Filter subject, code, reason…',value:S.lq});
+  q.addEventListener('input',function(){S.lq=q.value;draw();});
+  var cnt=h('span',{class:'cnt'}),fHost=h('div',{class:'afrow'}),tHost=h('div',{class:'panel',style:{overflow:'auto'}});
+  function shown(e){var acts=Object.keys(S.lact).filter(function(k){return S.lact[k];});
+    if(acts.length&&!S.lact[e.action])return false;if(S.llost&&!LOST[e.action])return false;if(S.lphase!=='all'&&e._phase!==S.lphase)return false;
+    var qq=lc(S.lq);return !qq||lc([e.subject,e.code,e.reason,e.stage,e.operation].join(' ')).indexOf(qq)>=0;}
+  function filters(){
+    clear(fHost);
+    var mm=h('span',{class:'mm',title:'Where the decision was observed'});
+    [['all','All']].concat(Object.keys(LPHASE).map(function(k){return [k,LPHASE[k][0]];})).forEach(function(o){var n=o[0]==='all'?L.length:L.filter(function(e){return e._phase===o[0];}).length;if(!n&&o[0]!=='all')return;
+      var b=h('button',{type:'button',class:S.lphase===o[0]?'on':'',title:o[0]==='all'?'':LPHASE[o[0]][1]},o[1]+' '+n);b.addEventListener('click',function(){S.lphase=o[0];filters();draw();});mm.append(b);});
+    fHost.append(mm,h('span',{class:'afsep'}));
+    var nk=h('button',{class:'af'+(S.llost?' on':''),type:'button','aria-pressed':S.llost?'true':'false',title:'Only information that was truncated, omitted, filtered, rejected, pruned, skipped or failed to persist'},h('i'),'Not kept');
+    nk.style.setProperty('--c','var(--warn)');nk.addEventListener('click',function(){S.llost=!S.llost;filters();draw();});fHost.append(nk);
+    Object.keys(LACT).forEach(function(a){var n=L.filter(function(e){return e.action===a;}).length;if(!n)return;var on=!!S.lact[a];var m=LACT[a];
+      var b=h('button',{class:'af'+(on?' on':''),type:'button',title:m[2],'aria-pressed':on?'true':'false'},h('i'),m[0],h('b',null,n));
+      b.style.setProperty('--c',m[1]==='bad'?'var(--bad)':m[1]==='warn'?'var(--warn)':m[1]==='good'?'var(--good)':'var(--muted)');
+      b.addEventListener('click',function(){S.lact[a]=!S.lact[a];filters();draw();});fHost.append(b);});
+  }
+  function draw(){
+    clear(tHost);var list=L.filter(shown);
+    cnt.textContent=list.length===L.length?L.length+' entries':list.length+' of '+L.length+' entries';
+    if(!list.length){tHost.append(h('div',{class:'empty'},'No matching entries'));return;}
+    var t=h('table',{class:'tbl lt'},h('thead',null,h('tr',null,['#','When','Where','Action','Subject','Reason'].map(function(x){return h('th',null,x);}))));
+    var tb=h('tbody');
+    list.forEach(function(e){
+      var tr=h('tr',{class:'click','data-seq':e.sequence,tabindex:'0'},
+        h('td',{class:'mono tiny muted'},e.sequence),h('td',{class:'mono tiny muted',title:e.at||''},evAt(e)),
+        h('td',{class:'small'},h('div',null,evNodeLabel(e)),h('div',{class:'tiny muted'},LPHASE[e._phase][0]+' · '+e.stage)),
+        h('td',null,lactChip(e.action)),
+        h('td',{class:'small'},h('div',{class:'mono tiny',style:{overflowWrap:'anywhere'},title:e.subject},clip(e.subject,64)),e.code?h('div',{class:'tiny muted'},e.code):null),
+        h('td',{class:'small',dir:'auto'},clip(e.reason,240),e.limit?h('div',{class:'tiny muted'},limitText(e.limit)):null));
+      tr.addEventListener('click',function(){openEvent(e);});
+      tr.addEventListener('keydown',function(ev){if(ev.key==='Enter')openEvent(e);});
+      tb.append(tr);
+    });
+    t.append(tb);tHost.append(t);
+  }
+  filters();draw();
+  root.append(tiles,h('div',{class:'afwrap'},h('div',{class:'afrow'},q,cnt),fHost),tHost);
+}
+function openEvent(e){navOpen('ev',String(e.sequence),function(p,t){buildEventPane(p,t,e);});}
+function openJob(j){navOpen('job',j.id,function(p,t){buildJobPane(p,t,j);});}
+function buildEventPane(p,trail,e){
+  p.title=(LACT[e.action]?LACT[e.action][0]:e.action)+' · '+clip(e.subject,48);
+  p.color=(LACT[e.action]||[])[1]==='bad'?'var(--bad)':(LACT[e.action]||[])[1]==='warn'?'var(--warn)':(LACT[e.action]||[])[1]==='good'?'var(--good)':'#64748b';
+  var body=h('div',{class:'db'});p.body=body;
+  var tone=(LACT[e.action]||[])[1];
+  body.append(h('div',{class:'callout'+(tone==='bad'?' bad':tone==='warn'?'':' info'),dir:'auto'},e.reason||'—'));
+  body.append(sec('Entry',kvl([['Action',lactChip(e.action)],['Subject',h('span',{class:'mono tiny',style:{overflowWrap:'anywhere'}},e.subject)],e.code?['Code',h('span',{class:'mono tiny'},e.code)]:null,['Stage',h('span',{class:'mono tiny'},e.stage)],['Phase',LPHASE[e._phase][0]],
+    ['Observed in',e.node_id&&S.M.byId[e.node_id]?nodeLink(e.node_id,evNodeLabel(e)):muted(e.operation||'—')],e._job&&e._job.id!==e.node_id?['Job',nodeLink(e._job.id,modLabel2(e._job.id))]:null,['When',h('span',{class:'mono tiny',title:e.at},evAt(e))]])));
+  if(e.limit)body.append(sec('Limit',h('div',{class:'stats'},stat('Limit',fmtN(e.limit.value),{sub:e.limit.unit}),e.limit.actual?stat('Actual',fmtN(e.limit.actual),{tone:e.limit.actual>e.limit.value?'warn':''}):null),h('div',{class:'tiny muted',style:{marginTop:'6px'}},e.limit.name+(e.limit.method?' · '+e.limit.method:''))));
+  if(e.original!==undefined)body.append(fold('Original value',{open:true,count:LOST[e.action]?'not kept':null},V(e.original,{d:0})));
+  if(e.result!==undefined)body.append(fold('Result',{open:!e.original},V(e.result,{d:0})));
+  if(e.details!==undefined)body.append(fold('Details',{open:e.original===undefined&&e.result===undefined},V(e.details,{d:0})));
+  if(e.original===undefined&&LOST[e.action])body.append(h('div',{class:'small muted'},'No original value was captured for this entry.'));
+  p.el.append(paneHead(p,trail,{kind:'Ledger entry #'+e.sequence,meta:[lactChip(e.action),e.code?chip(e.code,'line'):null,h('span',{class:'mono tiny muted'},e.stage)]}),body);
+}
+function buildJobPane(p,trail,j){
+  var I=jobInfo(j),M=S.M,pl=j.payload||{};
+  p.title=jobKindLabel(j);p.color=I.tone==='bad'?'var(--bad)':I.tone==='good'?'var(--good)':'#64748b';
+  var body=h('div',{class:'db'});p.body=body;
+  var flow=[chip('Queued','line'),'→',I.nodes.length?chip(I.nodes.length+' attempt'+(I.nodes.length>1?'s':'')+' captured','line'):chip('not run here',''),'→',chip(jobStatusLabel(j),I.tone)];
+  body.append(h('div',{class:'ds'},h('div',{class:'flowchips'},flow)));
+  if(I.why)body.append(h('div',{class:'callout'+(j.status==='failed'?' bad':j.status==='cancelled'||j.status==='completed'?' info':'')},I.why));
+  body.append(sec('Job',kvl([['Kind',h('span',{class:'mono tiny'},j.kind)],['Status',chip(j.status,I.tone)],j.last_error_code?['Code',h('span',{class:'mono tiny'},j.last_error_code)]:null,['Attempts',(j.attempts||0)+' of '+(j.max_attempts||'—')],
+    pl.source_id?['Source',h('span',null,(pl.source_kind||'')+' ',idChip(pl.source_id),pl.source_version?h('span',{class:'mono tiny muted'},' v'+pl.source_version):null)]:null,
+    pl.mode?['Mode',pl.mode]:null,I.calls?['Provider calls',String(I.calls)]:null,I.produced?['Result',I.produced]:null,['Created',h('span',{class:'mono tiny'},j.created_at||'—')],['Job',idChip(j.id)]])));
+  if(I.nodes.length)body.append(sec('Attempts',I.nodes.map(function(n){var o=isObj(n.output)?n.output:{};return h('div',{class:'small',style:{padding:'3px 0',display:'flex',gap:'8px',alignItems:'center'}},nodeLink(n.id,'Attempt '+((n.input||{}).attempt||'?')),statusChip(n.status),o.outcome?chip(o.outcome,'line'):null,h('span',{class:'tiny muted'},fmtMs(n._d)));})));
+  /* understanding: raw → validated → persisted */
+  var infer=null,res=null;Object.keys(I.ids).forEach(function(id){var n=M.byId[id];if(!n)return;if(/understanding\.Infer$/.test(n.operation))infer=n;if(/understanding\.Resolve$/.test(n.operation))res=n;});
+  if(infer||res)body.append(understandingStages(infer,res,I.commit,I.events));
+  var emb=j.kind==='memory_embed'&&Object.keys(I.ids).map(function(id){return M.byId[id];}).filter(function(n){return n&&/embedding\.Embed$/.test(n.operation)&&isObj(n.input);})[0];
+  if(emb)body.append(fold('Embedded text',{count:fmtN(emb.input.chars)+' chars'},textBlock(emb.input.text==null?'—':emb.input.text,false)));
+  if(I.events.length)body.append(fold('Ledger',{open:true,count:I.events.length},evList(I.events)));
+  body.append(fold('Queue payload',{},V(pl,{d:0})));
+  p.el.append(paneHead(p,trail,{kind:'Background job',meta:[chip(jobStatusLabel(j),I.tone),h('span',{class:'mono tiny muted'},sid(j.id)+'…')]}),body);
+}
+/* the three views of an Understanding run: what the model said, what validation kept, what was committed */
+function understandingStages(infer,res,commit,events){
+  var w=h('div',null),o=infer&&isObj(infer.output)?infer.output:{},ro=res&&isObj(res.output)?res.output:{};
+  var lost=(events||[]).filter(function(e){return LOST[e.action];});
+  var s=sec('Understanding · raw → validated → persisted');
+  s.append(h('div',{class:'flowchips',style:{marginBottom:'10px'}},chip(infer?'Model output':'no model call',infer?'line':''),'→',chip((ro.accepted_ids||[]).length+' accepted',(ro.accepted_ids||[]).length?'good':'line'),chip(lost.length+' not kept',lost.length?'warn':'line'),'→',commit?chip('Committed','good'):chip('Not persisted',infer?'bad':'')));
+  if(infer)s.append(fold(h('span',null,'1 · Raw model output · ',nodeLink(infer.id,'open step')),{count:o.raw!=null?'as returned':'not captured'},o.raw!=null?V(o.raw,{d:0}):h('div',{class:'small muted'},'Older traces did not capture the raw output separately; see the http.request raw_response_body artifact inside this node.')));
+  if(infer)s.append(fold('2a · Decoded (after structural pruning)',{},V(o.decoded||{state:o.state,notes:o.notes},{d:0})));
+  if(res)s.append(fold(h('span',null,'2b · Validated (accepted proposals and delta) · ',nodeLink(res.id,'open step')),{count:(ro.accepted_ids||[]).length+' accepted'},V({accepted_ids:ro.accepted_ids,state:ro.state},{d:0})));
+  if(lost.length)s.append(fold('Not kept',{count:lost.length},evList(lost)));
+  if(commit)s.append(fold('3 · Persisted (committed)',{count:'watermark '+((commit.details||{}).watermark_after!=null?commit.details.watermark_after:'?')},V(commit.result!==undefined?commit.result:commit.details,{d:0})));
+  else s.append(h('div',{class:'callout'},'Nothing from this run was committed (see the ledger for the reason).'));
+  w.append(s);return w;
 }
 
 /* ============================== drawer & navigation stack ============================== */
@@ -1710,7 +2120,7 @@ function paneHead(e,trail,o){
 /* ---- entry points (links anywhere in the app call these) ---- */
 function openNode(id){if(!S.M||!S.M.byId[id])return;navOpen('node',id,buildNodePane);}
 function openRecord(k){if(!S.mem||!S.mem.R[k])return;navOpen('rec',k,buildRecordPane);}
-function openProposal(p){navOpen('prop',p.id,function(e,t){buildPropPane(e,t,p);});}
+function openProposal(p){navOpen('prop',(p.gen||'')+':'+p.id,function(e,t){buildPropPane(e,t,p);});}
 
 function nodeInner(n){var out=[];(function w(p){(S.M.kids[p.id]||[]).forEach(function(k){out.push(k);w(k);});})(n);return out;}
 function crumbsFor(n){
@@ -1811,6 +2221,9 @@ function nodeSummary(body,n,L,C,all,inner,col){
       tl.append(h('div',{style:{display:'flex',gap:'8px',alignItems:'baseline',padding:'4px 0',borderBottom:'1px solid var(--line2)'}},h('span',{class:'tiny',style:{width:'74px',color:cmix(MCAT[r.cat][0]),flex:'none'}},MCAT[r.cat][1]),h('span',{style:{flex:1,minWidth:0}},recChip(r)),h('span',{class:'small muted',style:{textAlign:'right'}},byRec[k].map(function(t){return t.action;}).filter(function(v,i,a){return a.indexOf(v)===i;}).join(', '))));});
     body.append(fold('Memory records',{count:keys.length},tl));
   }
+  /* ledger: every decision observed in this step or inside it */
+  var nev=M.ledger.filter(function(x){return ids[x.node_id];});
+  if(nev.length){var nl=nev.filter(function(x){return LOST[x.action];}).length;body.append(fold('Ledger',{count:nev.length+(nl?' · '+nl+' not kept':''),open:nl>0&&nev.length<=12},evList(nev)));}
   /* links */
   var inL=[],outL=[];
   M.edges.forEach(function(e){if(e.kind!=='data')return;
@@ -1854,9 +2267,9 @@ function highlights(body,n,all){
     var flags=[];(meta.strategies||[]).forEach(function(x){flags.push(chip(x,'line'));});
     if(meta.degraded)flags.push(chip('degraded','warn'));
     if(meta.ambiguous_reference)flags.push(chip('ambiguous reference','warn'));
-    var qs=(meta.queries||[]).map(function(x){return h('div',{class:'small',style:{padding:'4px 0',display:'flex',gap:'6px',alignItems:'baseline',flexWrap:'wrap'}},chip(x.kind,'acc'),(x.strategies||[]).map(function(st){return chip(st,'line');}),h('span',{class:'muted'},clip(x.text,140)));});
+    var qs=(meta.queries||[]).map(function(x){return h('div',{class:'small',style:{padding:'4px 0',display:'flex',gap:'6px',alignItems:'baseline',flexWrap:'wrap'}},chip(x.kind,'acc'),(x.strategies||[]).map(function(st){return chip(st,'line');}),h('span',{class:'muted',style:{flex:'1 1 220px',minWidth:0,overflowWrap:'anywhere'}},x.text));});
     body.append(sec('Retrieval',s,flags.length?h('div',{style:{marginTop:'10px'}},chips(flags)):null,qs.length?h('div',{style:{marginTop:'8px'}},qs):null));
-    if(items.length)body.append(fold('Retrieved items',{count:items.length},V(items.map(function(it){return {source:it.source,kind:it.kind,score:it.score,status:it.status,text:clip(it.text,140),id:it.id};}),{d:0})));
+    if(items.length)body.append(fold('Retrieved items',{count:items.length},V(items.map(function(it){return {source:it.source,kind:it.kind,score:it.score,status:it.status,text:it.text,id:it.id};}),{d:0})));
   }
   if(/assembler\.(Layers|final)$/.test(op)&&isObj(o)&&isObj(o.layer_tokens)){
     var lt=o.layer_tokens,tot=Object.keys(lt).reduce(function(a,k){return a+lt[k];},0)||1;
@@ -1877,7 +2290,7 @@ function highlights(body,n,all){
         used.length?fold('Context used',{count:used.length},chips(used.map(function(id){return idChip(id);}))):null));
     }
     if(T&&Array.isArray(T.state_proposals)&&T.state_proposals.length){
-      body.append(sec('Proposals · '+T.state_proposals.length,S.mem.props.map(function(p){return h('div',{style:{padding:'6px 0',borderBottom:'1px solid var(--line2)',cursor:'pointer',display:'flex',gap:'8px',alignItems:'center'},onclick:function(){openProposal(p);}},chip(p.kind,'line'),h('span',{class:'mono tiny muted'},sid(p.id)),h('span',{class:'spacer'}),p.dec==='accepted'?chip('accepted','good'):p.dec==='rejected'?chip('rejected','bad'):chip('undecided',''));})));
+      body.append(sec('Proposals · '+T.state_proposals.length,S.mem.props.filter(function(p){return p.gen===n.id;}).map(function(p){return h('div',{style:{padding:'6px 0',borderBottom:'1px solid var(--line2)',cursor:'pointer',display:'flex',gap:'8px',alignItems:'center'},onclick:function(){openProposal(p);}},chip(p.kind,'line'),h('span',{class:'mono tiny muted'},sid(p.id)),h('span',{class:'spacer'}),p.dec==='accepted'?chip('accepted','good'):p.dec==='rejected'?chip('rejected','bad'):chip('undecided',''));})));
     }
   }
   if(/orchestrator\.resolve(Proposals|Output)$/.test(op)&&isObj(o)){
@@ -1886,8 +2299,40 @@ function highlights(body,n,all){
       (rej||[]).length?h('div',{style:{marginTop:'10px'}},fold('Rejected',{count:rej.length},V(rej,{d:0}))):null));
   }
   if(/lifecycle\.Complete$/.test(op)){
-    body.append(sec('Transaction',chips([n.status==='success'?chip('Committed','good'):chip(n.status,'bad'),M.jobs.length?chip(M.jobs.length+' embedding jobs',jobsTone(M.jobs)):null])));
-    if(M.jobs.length)body.append(fold('Embedding jobs',{count:M.jobs.length},V(M.jobs.map(function(j){var p=j.payload||{};return {kind:j.kind,status:j.status,source_kind:p.source_kind,source_id:p.source_id,source_version:p.source_version,attempts:j.attempts+'/'+j.max_attempts};}),{d:0})));
+    body.append(sec('Transaction',chips([n.status==='success'?chip('Committed','good'):chip(n.status,'bad'),M.jobs.length?chip(M.jobs.length+' background jobs',jobsTone(M.jobs)):null])));
+    if(M.jobs.length)body.append(fold('Background jobs',{count:M.jobs.length},M.jobs.map(function(j){var r=h('div',{class:'evr',role:'button',tabindex:'0'},chip(jobStatusLabel(j),jobStatusTone(j)),h('span',{class:'small'},jobKindLabel(j)),h('span',{class:'tiny muted mono'},sid(j.id)+'… · '+j.attempts+'/'+j.max_attempts));r.addEventListener('click',function(){openJob(j);});return r;})));
+  }
+  if(/conversation\.Stream$/.test(op)&&isObj(o)){
+    var cu=o.usage||{};
+    body.append(sec('Conversation reply',h('div',{class:'stats'},stat('First token',o.ttft_ms!=null?fmtMs(o.ttft_ms):'—'),stat('Characters',o.text!=null?fmtN(String(o.text).length):'—'),cu.out_tokens!=null?stat('Output tokens',fmtN(cu.out_tokens)):null),
+      h('div',{class:'small muted',style:{margin:'8px 0'}},'Plain text only: this call proposes no state. Persistent understanding is produced later by the Understanding job.'),
+      fold('Reply text',{count:o.text!=null?fmtN(String(o.text).length)+' chars':null},textBlock(o.text==null?'—':o.text,false))));
+  }
+  if(/understanding\.Infer$/.test(op)){
+    var job=M.jobOf[n.id],res=M.nodes.filter(function(x){return /understanding\.Resolve$/.test(x.operation)&&x.parent_id===n.parent_id&&(x.sequence||0)>(n.sequence||0);})[0];
+    var ce=M.ledger.filter(function(x){return x.code==='UNDERSTANDING-COMMITTED'&&x.node_id===n.parent_id;})[0];
+    var jev=job?M.ledger.filter(function(x){return M.jobOf[x.node_id]===job;}):[];
+    var mine=S.mem.props.filter(function(p){return p.gen===n.id;});
+    if(mine.length)body.append(sec('Proposals · '+mine.length,mine.map(function(p){return h('div',{style:{padding:'6px 0',borderBottom:'1px solid var(--line2)',cursor:'pointer',display:'flex',gap:'8px',alignItems:'center'},onclick:function(){openProposal(p);}},chip(p.kind,'line'),h('span',{class:'mono tiny muted'},p.id),h('span',{class:'spacer'}),p.dec==='accepted'?chip('accepted','good'):p.dec==='rejected'?chip(p.stage==='decode'?'rejected while decoding':'rejected','bad'):chip('undecided',''),p.dec==='accepted'?propPersist(p):null);})));
+    body.append(understandingStages(n,res,ce,jev));
+  }
+  if(/(embedding|understanding)\.RunOnce$/.test(op)&&isObj(n.input)&&n.input.job_id){
+    var jj=M.jobs.find(function(x){return lc(x.id)===lc(n.input.job_id);});
+    var oo=isObj(o)?o:{};
+    var jc=[chip('attempt '+(n.input.attempt||'?')+(oo.max_attempts?' of '+oo.max_attempts:''),'line')];
+    if(oo.outcome)jc.push(chip(oo.outcome,oo.outcome==='failed'?'bad':/^(computed|committed)$/.test(oo.outcome)?'good':'line','Outcome of this attempt'));
+    if(jj)jc.push(chip('queue: '+jobStatusLabel(jj),jobStatusTone(jj),'Last committed queue state'));
+    var why=jj?jobInfo(jj).why:'';
+    body.append(sec(/understanding/.test(op)?'Understanding job':'Embedding job',chips(jc),why?h('div',{class:'callout info',style:{marginTop:'10px',marginBottom:0}},why):null,
+      jj?h('div',{style:{marginTop:'10px'}},h('button',{class:'btn sm',type:'button',onclick:function(){openJob(jj);}},'Open job')):h('div',{class:'small muted',style:{marginTop:'8px'}},'The queue row for this job is not in this file.')));
+  }
+  if(/embedding\.Embed$/.test(op)){
+    var em=n.embedding||{},ei=isObj(n.input)?n.input:{};
+    var reuse=em.cache_outcome==='hit'?'Reused a cached vector — no API call':em.cache_outcome==='inflight'?'Joined an identical in-flight request — no API call of its own':em.cache_outcome==='miss'?'Cache miss — computed by the provider ('+(em.provider_requests!=null?em.provider_requests:'?')+' request'+(em.provider_requests===1?'':'s')+')':'';
+    body.append(sec('Embedding request',kvl([['Consumer',h('span',{class:'mono tiny'},em.consumer||ei.consumer||'—')],ei.purpose?['Purpose',ei.purpose==='query'?'Search query (not indexed)':'Index a source revision']:null,
+      (em.source_kind||ei.source_kind)?['Source',h('span',null,(em.source_kind||ei.source_kind)+' ',idChip(em.source_id||ei.source_id),(em.source_version||ei.source_version)?h('span',{class:'mono tiny muted'},' v'+(em.source_version||ei.source_version)):null)]:null,
+      reuse?['Provider',reuse]:null,em.outcome?['Outcome',statusChip(em.outcome)]:null,em.reason?['Reason',em.reason]:null]),
+      ei.text!=null?fold('Embedded text',{count:fmtN(ei.chars!=null?ei.chars:String(ei.text).length)+' chars'},textBlock(ei.text,false)):null));
   }
 }
 
@@ -1998,19 +2443,28 @@ function flat(o,p,out){out=out||{};p=p||'';
   else if(isObj(o)){Object.keys(o).forEach(function(k){flat(o[k],p?p+'.'+k:k,out);});}
   else out[p]=o===undefined?undefined:String(o);
   return out;}
+function propPersist(p){
+  if(p.dec!=='accepted')return h('span',{class:'tiny muted'},'not persisted');
+  return p.persist==='committed'?chip('committed','good'):p.persist==='failed'?chip('not persisted · job failed','bad'):chip('unconfirmed','','No commit was captured in this file');
+}
 function buildPropPane(e,trail,p){
   var M=S.M,mem=S.mem;
   e.title=p.kind;e.color='#475569';
   var body=h('div',{class:'db'});e.body=body;
-  var persisted=p.dec==='accepted'&&M.committed===true;
-  var flow=[chip('Proposed','line')];
-  flow.push('→',p.dec==='accepted'?chip('Accepted','good'):p.dec==='rejected'?chip('Rejected','bad'):chip('Not decided',''));
-  if(p.dec==='accepted')flow.push('→',persisted?chip('Committed','good'):M.committed===false?chip('Commit failed','bad'):chip('Not confirmed',''));
+  var flow=[chip('Proposed'+(p.role?' by '+p.role:''),'line')];
+  flow.push('→',p.dec==='accepted'?chip('Accepted','good'):p.dec==='rejected'?chip(p.stage==='decode'?'Rejected while decoding':'Rejected','bad'):chip('Not decided',''));
+  if(p.dec==='accepted')flow.push('→',p.persist==='committed'?chip('Committed','good'):p.persist==='failed'?chip('Not persisted','bad'):chip('Not confirmed',''));
   body.append(h('div',{class:'ds'},h('div',{class:'flowchips'},flow)));
   if(p.reason)body.append(h('div',{class:'callout bad'},p.reason));
   if(p.deps.length)body.append(sec('Depends on',chips(p.deps.map(function(d){return chip(d,'line');}))));
   if(p.targets.length)body.append(sec('Records',p.targets.map(function(k){return h('div',{style:{margin:'4px 0'}},recChip(mem.R[k]));})));
-  if(M.propRes.node)body.append(h('div',{class:'small',style:{marginBottom:'14px'}},'Validated in ',nodeLink(M.propRes.node.id)));
+  var where=[];
+  if(p.gen)where.push(['Proposed in',nodeLink(p.gen)]);
+  if(p.res||M.propRes.node)where.push(['Validated in',nodeLink((p.res||M.propRes.node).id)]);
+  if(p.commit&&p.commit.ev)where.push(['Committed',h('a',{href:'#',onclick:function(ev){ev.preventDefault();openEvent(p.commit.ev);}},'ledger #'+p.commit.ev.sequence)]);
+  if(where.length)body.append(sec('Where',kvl(where)));
+  var related=M.ledger.filter(function(x){return (x.details&&x.details.proposal_id===p.id&&(x.node_id===p.gen||(p.res&&x.node_id===p.res.id)))||(p.raw&&p.raw._decode===x);});
+  if(related.length)body.append(fold('Ledger',{open:true,count:related.length},evList(related)));
   body.append(fold('Value',{open:true},V(p.value,{d:0})));
   e.el.append(paneHead(e,trail,{kind:'Proposal',meta:[p.dec==='accepted'?chip('accepted','good'):p.dec==='rejected'?chip('rejected','bad'):chip('undecided',''),h('span',{class:'mono tiny muted'},p.id)]}),body);
 }
