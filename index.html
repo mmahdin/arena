@@ -336,10 +336,31 @@ details.cl>.in{margin:4px 0 4px 14px;padding-left:10px;border-left:2px solid var
 .xh .btn.sm{padding:2px 9px}
 .xh .x{border:0;background:transparent;width:24px;height:24px;border-radius:6px;font-size:15px;line-height:1;color:var(--muted)}
 .xh .x:hover{background:var(--surface);color:var(--ink)}
-.xr.st-idle .sd{background:transparent;box-shadow:inset 0 0 0 1.5px var(--idle)}
-.xr.st-bad .tx{color:var(--bad);font-weight:560}
-.xr.st-warn .tr i,.xr.st-bad .tr i{opacity:1}
 .xfoot{height:12px}
+/* inner steps: a compact tree of rows (name · time-aligned bar · duration); overlapping siblings share a bracket */
+.xbody{position:relative;box-sizing:border-box;padding:6px 8px;overflow:hidden}
+.xr{display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,34%) 58px;gap:12px;align-items:center;box-sizing:border-box;height:26px;padding:0 6px 0 4px;border-radius:6px;cursor:pointer;font-size:12.5px;position:relative}
+.xr:hover,.xr:focus-visible{background:var(--hover);outline:0}
+.xr.sel{background:var(--accent-soft);box-shadow:inset 2px 0 0 var(--accent)}
+.xr .nm{display:flex;align-items:center;min-width:0}
+.xr .cv{width:16px;height:16px;flex:none;color:var(--muted);display:grid;place-items:center;font-size:10px;border-radius:4px;border:0;background:transparent;padding:0}
+.xr .cv.b:hover{background:var(--surface);color:var(--ink)}
+.xr .cv0{width:16px;height:16px;flex:none}
+.xr .sd{width:7px;height:7px;border-radius:50%;flex:none;background:var(--sc,var(--good));margin:0 7px 0 3px}
+.xr.st-idle .sd{background:transparent;box-shadow:inset 0 0 0 1.5px var(--idle)}
+.xr .tx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.xr.has .tx{font-weight:600}
+.xr.st-bad .tx{color:var(--bad);font-weight:600}
+.xr .chip{padding:0 6px;font-size:10.5px;margin-left:6px;flex:none}
+.xr .tr{position:relative;height:6px;border-radius:3px;background:var(--surface)}
+.xr .tr i{position:absolute;top:0;bottom:0;border-radius:3px;background:var(--sc,var(--idle));opacity:.55;min-width:3px}
+.xr.slow .tr i,.xr.st-warn .tr i,.xr.st-bad .tr i{opacity:1}
+.xr .du{text-align:right;font-family:var(--mono);font-size:11.5px;color:var(--ink2);white-space:nowrap}
+.xk{margin-left:11px;padding-left:5px;border-left:1px solid var(--line)}
+.xg{box-shadow:inset 2px 0 0 color-mix(in srgb,var(--accent) 55%,transparent);background:color-mix(in srgb,var(--accent) 5%,transparent);border-radius:0 6px 6px 0}
+.xg>.xgl{box-sizing:border-box;height:18px;display:flex;align-items:center;gap:6px;padding:0 10px 0 8px;font-size:10.5px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:var(--accent)}
+.xg>.xgl span{font-weight:500;letter-spacing:0;text-transform:none;color:var(--muted);font-family:var(--mono)}
+.xg .xk{border-left-color:color-mix(in srgb,var(--accent) 25%,var(--line))}
 .gconn{fill:none;stroke:var(--accent);stroke-width:1.6;opacity:.7}
 @keyframes flashN{0%{box-shadow:0 0 0 4px var(--accent)}100%{box-shadow:var(--shadow)}}
 @keyframes flashR{0%,40%{box-shadow:inset 0 0 0 2px var(--accent);background:var(--accent-soft)}100%{box-shadow:inset 0 0 0 2px transparent}}
@@ -348,8 +369,7 @@ details.cl>.in{margin:4px 0 4px 14px;padding-left:10px;border-left:2px solid var
 .legend .btn.sm{padding:2px 9px}
 
 /* ---------- time-true layout: parallel blocks, dependencies, step cards ---------- */
-.gpar,.xpar{position:absolute;border-radius:18px;background:color-mix(in srgb,var(--accent) 5%,transparent);border:1px solid color-mix(in srgb,var(--accent) 20%,transparent);pointer-events:none}
-.xpar{border-radius:12px}
+.gpar{position:absolute;border-radius:18px;background:color-mix(in srgb,var(--accent) 5%,transparent);border:1px solid color-mix(in srgb,var(--accent) 20%,transparent);pointer-events:none}
 .gbr{position:absolute;left:70px;width:5px;border-radius:4px;background:color-mix(in srgb,var(--accent) 16%,var(--card));border:1px solid color-mix(in srgb,var(--accent) 38%,transparent)}
 .gedge.data{marker-end:url(#garrow)}
 .gedge.data.hl{marker-end:url(#garrowh)}
@@ -360,28 +380,6 @@ details.cl>.in{margin:4px 0 4px 14px;padding-left:10px;border-left:2px solid var
 .lgk{display:inline-flex;gap:6px;align-items:center;color:var(--ink2)}
 .lgk svg{overflow:visible}
 .lgsep{width:1px;height:14px;background:var(--line)}
-.xbody{position:relative}
-.xbody svg{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
-.xr{position:absolute;background:var(--card);border:1px solid var(--line);border-radius:9px;box-shadow:var(--shadow);cursor:pointer;font-size:12.5px;overflow:hidden;transition:box-shadow .12s,background .12s,border-color .12s}
-.xr:hover{box-shadow:var(--shadow-lg)}
-.xr.sel{background:var(--accent-soft);border-color:var(--accent)}
-.xr.xc{background:var(--sunk);border:1px dashed var(--dash);box-shadow:none}
-.xr.xc:hover{background:var(--hover)}
-.xr .xl{display:flex;align-items:center;min-width:0;height:28px;padding:0 10px 0 6px}
-.xr .xl .spacer{flex:1;min-width:6px}
-.xr .cv{width:16px;height:16px;flex:none;color:var(--muted);display:grid;place-items:center;font-size:10px;border-radius:4px;border:0;background:transparent;padding:0}
-.xr .cv.b:hover{background:var(--surface);color:var(--ink)}
-.xr .sd{width:7px;height:7px;border-radius:50%;flex:none;background:var(--sc,var(--good));margin:0 7px 0 3px}
-.xr.st-idle .sd{background:transparent;box-shadow:inset 0 0 0 1.5px var(--idle)}
-.xr.st-bad .tx{color:var(--bad);font-weight:560}
-.xr .tx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-.xr .chip{padding:0 6px;font-size:10.5px;margin-left:6px;flex:none}
-.xr .du{font-family:var(--mono);font-size:11.5px;color:var(--ink2);flex:none;margin-left:8px}
-.xr .xs{position:absolute;left:10px;right:10px;bottom:6px;height:4px;border-radius:2px;background:var(--surface)}
-.xr.xc .xs{bottom:auto;top:29px}
-.xr .xs i{position:absolute;top:0;bottom:0;border-radius:2px;background:var(--sc,var(--idle));opacity:.55;min-width:3px}
-.xr.slow .xs i,.xr.st-warn .xs i,.xr.st-bad .xs i{opacity:1}
-.xr .cv0{width:4px;flex:none}
 /* ---------- execution status colours (outcome, not module category) ---------- */
 :root{--idle:#a3acba}
 [data-theme="dark"]{--idle:#5d687d}
@@ -1377,8 +1375,8 @@ function header(){
 
 /* ============================== graph view ============================== */
 var CW=196,CH=70,VH=56,GX=26,RG=40,GUT=84,PAD=24;
-var BH=38,BTOP=12,BFOOT=12,BGAP=14,BPAD=16;                 /* inner-step band geometry */
-var SWD=244,SHT=40,XHD=38,XPD=10,SGP=24,SST=20,SLG=18;      /* inner-step card geometry */
+var BH=38,BTOP=6,BFOOT=6,BGAP=14,BPAD=16;                 /* inner-step band geometry */
+var XRH=26,GLH=18;                                          /* inner-step row / parallel-label height */
 
 /* ---------------------------------------------------------------------------------------------
    Time-true flow layout (shared by the module diagram and by inner steps)
@@ -1520,19 +1518,24 @@ function seqPairs(items){
 /* --- inner steps: progressive disclosure helpers --- */
 function dc(n){if(n._dc!=null)return n._dc;var c=0;(S.M.kids[n.id]||[]).forEach(function(k){c+=1+dc(k);});n._dc=c;return c;}
 function stepOpen(x,root){var v=S.xo[x.id];if(v!==undefined)return v;return dc(root)<=10||(S.M.kids[x.parent_id]||[]).length===1;}
-/* inner steps use the very same layout; an open step becomes a container around its own children */
+/* inner steps are a plain tree of fixed-height rows in start order. Siblings whose lifetimes overlap form a
+   "parallel" group (one bracket, one label); an open step lists its own steps directly beneath it. */
 function layoutSteps(parent,root){
-  var M=S.M,ks=M.kids[parent.id]||[];
-  var items=ks.map(function(k,i){
-    var has=(M.kids[k.id]||[]).length>0,open=has&&stepOpen(k,root);
-    var it={id:k.id,n:k,s:k._s,e:k._e,ord:i,has:has,open:open,cnt:has?dc(k):0};
-    if(open){var sub=layoutSteps(k,root);it.sub=sub;it.w=Math.max(SWD,sub.W+2*XPD);it.h=XHD+sub.H+XPD;}
-    else{it.w=SWD;it.h=SHT;}
-    return it;
+  var M=S.M,ks=(M.kids[parent.id]||[]).map(function(k,i){return {k:k,i:i};}).sort(function(a,b){return a.k._s-b.k._s||a.i-b.i;});
+  var segs=[],cur=null,maxE=-Infinity,H=0;
+  ks.forEach(function(o){
+    var k=o.k,has=(M.kids[k.id]||[]).length>0,open=has&&stepOpen(k,root);
+    var it={id:k.id,n:k,has:has,open:open,cnt:has?dc(k):0,sub:null,h:XRH};
+    if(open){it.sub=layoutSteps(k,root);it.h+=it.sub.H;}
+    if(!cur||k._s>=maxE-FEPS){cur={items:[],s:Infinity,e:-Infinity};segs.push(cur);maxE=-Infinity;}
+    cur.items.push(it);cur.s=Math.min(cur.s,k._s);cur.e=Math.max(cur.e,k._e);maxE=Math.max(maxE,k._e);
   });
-  var L=flowLayout(items,{gap:SGP,stag:SST,k:.5,cap:50,laneGap:SLG});
-  L.items=items;
-  return L;
+  segs.forEach(function(sg){
+    sg.par=sg.items.length>1;
+    sg.h=(sg.par?GLH:0)+sg.items.reduce(function(a,it){return a+it.h;},0);
+    H+=sg.h;
+  });
+  return {segs:segs,H:H,W:0};
 }
 function withKids(root){var out=[];(function w(p){(S.M.kids[p.id]||[]).forEach(function(k){if((S.M.kids[k.id]||[]).length){out.push(k);w(k);}});})(root);return out;}
 function rerenderGraph(after){
@@ -1791,45 +1794,44 @@ function buildBand(B){
   }
   hd.append(h('button',{class:'x',type:'button',title:'Hide inner steps',onclick:function(){toggleBand(L.id);}},'×'));
   var body=h('div',{class:'xbody',style:{height:(BTOP+IL.H+BFOOT)+'px'}});
-  var svg=sv('svg',{width:B.w,height:BTOP+IL.H+BFOOT});
-  body.append(svg);
-  drawSteps(IL,(B.w-IL.W)/2,BTOP,{host:body,svg:svg},n,span);
+  body.append(stepRows(IL,n,span));
   el.append(hd,body);
   return el;
 }
-function drawSteps(IL,ox,oy,ctx,n,span){
-  var host=ctx.host;
-  IL.clusters.forEach(function(c){
-    if(c.k<2)return;
-    host.append(h('div',{class:'xpar',style:{left:(ox+c.x-8)+'px',top:(oy+c.y1-7)+'px',width:(c.w+16)+'px',height:(c.y2-c.y1+14)+'px'}}));
+function stepRows(IL,n,span){
+  var frag=document.createDocumentFragment();
+  IL.segs.forEach(function(sg){
+    var host=frag;
+    if(sg.par){
+      host=h('div',{class:'xg'},h('div',{class:'xgl',title:'These steps overlap in time (their bars share the same stretch). Overlap shows concurrent lifetimes, not dependencies.'},'∥ '+sg.items.length+' in parallel',h('span',null,fmtMs(sg.e-sg.s))));
+      frag.append(host);
+    }
+    sg.items.forEach(function(it){
+      host.append(stepRow(it,n,span));
+      if(it.open){var kids=h('div',{class:'xk'});kids.append(stepRows(it.sub,n,span));host.append(kids);}
+    });
   });
-  function seqD(A,B){
-    var x1=A.x+A.w/2,y1=A.y+A.h,x2=B.x+B.w/2,y2=B.y,dy=Math.max(10,Math.abs(y2-y1)/2);
-    return 'M'+x1+' '+y1+' C'+x1+' '+(y1+dy)+' '+x2+' '+(y2-dy)+' '+x2+' '+y2;
-  }
-  var P={};
-  IL.items.forEach(function(it){var p=IL.pos[it.id];P[it.id]={x:ox+p.x,y:oy+p.y,w:p.w,h:p.h};});
-  if(S.guides)seqPairs(IL.items).forEach(function(pr){ctx.svg.append(sv('path',{d:seqD(P[pr[0]],P[pr[1]]),class:'gedge flow seq'}));});
-  IL.items.forEach(function(it){
-    var x=it.n,p=P[it.id];
-    var stt=(it.has&&!it.open)?rollState(x):ownState(x);
-    var l=Math.max(0,Math.min(99,(x._s-n._s)/span*100)),w=Math.max(.8,Math.min(100-l,x._d/span*100));
-    var cls='xr st-'+stt+(S.selStep===x.id?' sel':'')+(it.open?' xc':'')+(x._d/span>.25&&stt!=='bad'?' slow':'');
-    var caret;
-    if(it.has){
-      caret=h('button',{class:'cv b',type:'button',title:(it.open?'Hide ':'Show ')+it.cnt+' nested step'+(it.cnt>1?'s':'')},it.open?'▾':'▸');
-      caret.addEventListener('click',function(e){e.stopPropagation();S.xo[x.id]=!it.open;rerenderGraph();});
-    }else caret=h('span',{class:'cv0'});
-    var el=h('div',{class:cls,'data-id':x.id,title:x.operation+'\n+'+fmtMs(x._s-n._s)+' → +'+fmtMs(x._e-n._s)+' · '+Math.round(x._d/span*100)+'% of '+n.operation.split('/').pop(),style:{left:p.x+'px',top:p.y+'px',width:p.w+'px',height:p.h+'px'}},
-      h('div',{class:'xl'},caret,h('span',{class:'sd'}),h('span',{class:'tx'},prettyOp(x.operation)),
-        x._det?h('span',{class:'chip line',title:'Detached: independent lifetime; may outlive its parent'},'detached'):null,
-        (it.has&&!it.open)?h('span',{class:'chip'+(stt==='bad'?' bad':stt==='warn'?' warn':''),title:it.cnt+' nested steps'+(stt==='bad'?' · contains a failure':stt==='warn'?' · contains a warning':'')},'+'+it.cnt):null,
-        h('span',{class:'spacer'}),h('span',{class:'du'},fmtMs(x._d))),
-      h('div',{class:'xs'},h('i',{style:{left:l+'%',width:w+'%'}})));
-    el.addEventListener('click',function(){openNode(x.id);});
-    host.append(el);
-    if(it.open)drawSteps(it.sub,p.x+(p.w-it.sub.W)/2,p.y+XHD,ctx,n,span);
-  });
+  return frag;
+}
+function stepRow(it,n,span){
+  var x=it.n;
+  var stt=(it.has&&!it.open)?rollState(x):ownState(x);
+  var l=Math.max(0,Math.min(99,(x._s-n._s)/span*100)),w=Math.max(.8,Math.min(100-l,x._d/span*100));
+  var cls='xr st-'+stt+(S.selStep===x.id?' sel':'')+(it.has?' has':'')+(x._d/span>.25&&stt!=='bad'?' slow':'');
+  var caret;
+  if(it.has){
+    caret=h('button',{class:'cv b',type:'button','aria-expanded':it.open?'true':'false',title:(it.open?'Hide ':'Show ')+it.cnt+' nested step'+(it.cnt>1?'s':'')},it.open?'▾':'▸');
+    caret.addEventListener('click',function(e){e.stopPropagation();S.xo[x.id]=!it.open;rerenderGraph();});
+  }else caret=h('span',{class:'cv0'});
+  var el=h('div',{class:cls,'data-id':x.id,tabindex:'0',role:'button',title:x.operation+'\n+'+fmtMs(x._s-n._s)+' → +'+fmtMs(x._e-n._s)+' · '+Math.round(x._d/span*100)+'% of '+n.operation.split('/').pop()},
+    h('div',{class:'nm'},caret,h('span',{class:'sd'}),h('span',{class:'tx'},prettyOp(x.operation)),
+      x._det?h('span',{class:'chip line',title:'Detached: independent lifetime; may outlive its parent'},'detached'):null,
+      (it.has&&!it.open)?h('span',{class:'chip'+(stt==='bad'?' bad':stt==='warn'?' warn':''),title:it.cnt+' nested steps'+(stt==='bad'?' · contains a failure':stt==='warn'?' · contains a warning':'')},'+'+it.cnt):null),
+    h('div',{class:'tr',title:'+'+fmtMs(x._s-n._s)+' → +'+fmtMs(x._e-n._s)+' within the module'},h('i',{style:{left:l+'%',width:w+'%'}})),
+    h('span',{class:'du'},fmtMs(x._d)));
+  el.addEventListener('click',function(){openNode(x.id);});
+  el.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target===el)openNode(x.id);});
+  return el;
 }
 
 /* ============================== Trace v2: timing, accounting, provider attempts, storage reuse ============================== */
