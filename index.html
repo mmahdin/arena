@@ -181,7 +181,7 @@ h2.sec{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--
 /* drawer */
 .scrim{position:fixed;inset:0;background:var(--scrim);z-index:40;opacity:0;pointer-events:none;transition:.2s}
 .scrim.on{opacity:1;pointer-events:auto}
-.drawer{position:fixed;top:0;right:0;bottom:0;width:min(700px,100vw);background:var(--card);z-index:50;box-shadow:var(--drawer-shadow);border-left:1px solid var(--line);transform:translateX(104%);transition:transform .22s ease;overflow:hidden}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(860px,100vw);background:var(--card);z-index:50;box-shadow:var(--drawer-shadow);border-left:1px solid var(--line);transform:translateX(104%);transition:transform .22s ease;overflow:hidden}
 .drawer.on{transform:none}
 .dh .t1{display:flex;align-items:center;gap:10px}
 .dh .sw{width:10px;height:10px;border-radius:3px;flex:none}
@@ -227,12 +227,15 @@ h2.sec{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--
 dl.kv{margin:0;display:grid;grid-template-columns:minmax(80px,max-content) 1fr;gap:4px 12px;font-size:12.5px}
 dl.kv>dt{color:var(--muted);font-family:var(--mono);font-size:11.5px;padding-top:1px;word-break:break-word}
 dl.kv>dd{margin:0;min-width:0;word-break:break-word}
+dl.kv>dt.wide{grid-column:1/-1;margin-top:6px}
+dl.kv>dd.wide{grid-column:1/-1}
+.tbl.lt td.rs{white-space:pre-wrap;overflow-wrap:anywhere}
 details.cl>summary{cursor:pointer;color:var(--ink2);list-style:none;font-size:12px}
 details.cl>summary::-webkit-details-marker{display:none}
 details.cl>summary::before{content:"▸";display:inline-block;width:14px;color:var(--muted)}
 details.cl[open]>summary::before{content:"▾"}
 details.cl>.in{margin:4px 0 4px 14px;padding-left:10px;border-left:2px solid var(--line2)}
-.tb{position:relative;background:var(--sunk);border-radius:8px;padding:9px 11px;font-size:12.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;max-height:9.5em;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--edge2) transparent;border:1px solid var(--line2);transition:max-height .22s ease,border-color .12s}
+.tb{position:relative;background:var(--sunk);border-radius:8px;padding:9px 11px;font-size:12.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;max-height:15em;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--edge2) transparent;border:1px solid var(--line2);transition:max-height .22s ease,border-color .12s}
 .tb:hover{border-color:var(--line)}
 .tb:focus-visible{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 .tb.mono{font-family:var(--mono);font-size:11.5px}
@@ -501,6 +504,92 @@ var UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 var ISO=/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?(Z|[+-]\d\d:\d\d)$/;
 function tryJSON(s){try{return JSON.parse(s);}catch(e){return undefined;}}
 
+/* ============================== Trace v2 import: lossless payload_refs expansion ============================== */
+function ptrParts(p){
+  if(typeof p!=='string'||p.charAt(0)!=='/')throw new Error('not an RFC 6901 pointer: '+JSON.stringify(p));
+  if(/~(?![01])/.test(p))throw new Error('invalid escape in pointer '+p);
+  return p.split('/').slice(1).map(function(s){return s.replace(/~1/g,'/').replace(/~0/g,'~');});
+}
+/* {ok:false} when the target is absent; {ok:true,value:null} when it is a legitimate null */
+function ptrGet(root,parts){
+  var c=root,i,k;
+  for(i=0;i<parts.length;i++){
+    k=parts[i];
+    if(Array.isArray(c)){if(!/^(0|[1-9]\d*)$/.test(k)||+k>=c.length)return {ok:false};c=c[+k];}
+    else if(c!==null&&typeof c==='object'){if(!Object.prototype.hasOwnProperty.call(c,k))return {ok:false};c=c[k];}
+    else return {ok:false};
+  }
+  return {ok:true,value:c};
+}
+function deepCopy(v){if(v===null||typeof v!=='object')return v;return typeof structuredClone==='function'?structuredClone(v):JSON.parse(JSON.stringify(v));}
+function isIdx(x){return typeof x==='string'&&/^(0|[1-9]\d*)$/.test(x);}
+function refDestOk(d){
+  if(d[0]==='nodes')return isIdx(d[1])&&(d[2]==='input'||d[2]==='output'||(d[2]==='artifacts'&&isIdx(d[3])&&d[4]==='value'));
+  if(d[0]==='ledger')return isIdx(d[1])&&(d[2]==='original'||d[2]==='result'||d[2]==='details');
+  if(d[0]==='jobs')return isIdx(d[1])&&d[2]==='payload';
+  return false;
+}
+function refSrcOk(s){return s[0]==='input'||s[0]==='output'||(s[0]==='artifacts'&&isIdx(s[1])&&s[2]==='value');}
+/* Expands doc.payload_refs IN ARRAY ORDER, in place, on the working copy. Throws a descriptive Error on any contract violation
+   (malformed entry, duplicate destination, non-null placeholder, unresolved pointer, forward reference / cycle). */
+function expandRefs(doc){
+  var refs=doc.payload_refs;
+  if(refs==null)return [];
+  if(!Array.isArray(refs))throw new Error('payload_refs must be an array.');
+  var nodes=Array.isArray(doc.nodes)?doc.nodes:[],nodeIdx={},seen={},pending={},list=[];
+  nodes.forEach(function(n,i){if(isObj(n)&&n.id!=null&&!(n.id in nodeIdx))nodeIdx[n.id]=i;});
+  refs.forEach(function(r,i){
+    var tag='payload_refs['+i+']';
+    if(!isObj(r)||typeof r.path!=='string'||!isObj(r.source)||typeof r.source.node_id!=='string'||typeof r.source.path!=='string')throw new Error(tag+' is malformed (expected {path, source:{node_id, path}}).');
+    var dp,sp;
+    try{dp=ptrParts(r.path);sp=ptrParts(r.source.path);}catch(e){throw new Error(tag+': '+e.message);}
+    if(seen[r.path])throw new Error(tag+': duplicate destination '+r.path+'.');
+    seen[r.path]=1;pending[r.path]=1;
+    if(!refDestOk(dp))throw new Error(tag+': destination '+r.path+' is not inside a node input/output, artifact value, ledger original/result/details or job payload.');
+    if(!refSrcOk(sp))throw new Error(tag+': source path '+r.source.path+' is not inside a node input, output or artifact value.');
+    if(!(r.source.node_id in nodeIdx))throw new Error(tag+': source node '+r.source.node_id+' does not exist.');
+    var si=nodeIdx[r.source.node_id];
+    list.push({i:i,path:r.path,dp:dp,sp:sp,source:{node_id:r.source.node_id,path:r.source.path},abs:'/nodes/'+si+r.source.path,si:si});
+  });
+  list.forEach(function(r){
+    var tag='payload_refs['+r.i+']',d=ptrGet(doc,r.dp);
+    if(!d.ok)throw new Error(tag+': destination '+r.path+' does not resolve in the document.');
+    if(d.value!==null)throw new Error(tag+': destination '+r.path+' is not a null placeholder.');
+    var s=ptrGet(nodes[r.si],r.sp);
+    if(!s.ok)throw new Error(tag+': source '+r.source.node_id+r.source.path+' does not resolve (absent target).');
+    Object.keys(pending).forEach(function(q){
+      if(q===r.abs||q.indexOf(r.abs+'/')===0||r.abs.indexOf(q+'/')===0)throw new Error(tag+': source '+r.source.node_id+r.source.path+' still depends on the unexpanded reference at '+q+' (forward reference or cycle).');
+    });
+    var parent=ptrGet(doc,r.dp.slice(0,-1)).value,key=r.dp[r.dp.length-1];
+    parent[Array.isArray(parent)?+key:key]=deepCopy(s.value);
+    delete pending[r.path];
+  });
+  return list;
+}
+function indexRefs(M,refs){
+  M.refsByNode={};M.refsBySource={};
+  refs.forEach(function(r){
+    if(r.dp[0]==='nodes'){var dn=M.nodes[+r.dp[1]];if(dn){r.dnode=dn.id;r.rel=r.path.replace(/^\/nodes\/\d+/,'');(M.refsByNode[dn.id]=M.refsByNode[dn.id]||[]).push(r);}}
+    (M.refsBySource[r.source.node_id]=M.refsBySource[r.source.node_id]||[]).push(r);
+  });
+}
+/* union length (ms) of a set of [start,end] intervals: overlapping lifetimes count once */
+function unionMs(iv){
+  var a=iv.filter(function(x){return x[1]>x[0];}).sort(function(x,y){return x[0]-y[0];}),t=0,cs=null,ce=null;
+  a.forEach(function(x){if(cs==null){cs=x[0];ce=x[1];}else if(x[0]<=ce){ce=Math.max(ce,x[1]);}else{t+=ce-cs;cs=x[0];ce=x[1];}});
+  if(cs!=null)t+=ce-cs;return t;
+}
+function diagText(d){
+  if(typeof d==='string')return d;
+  if(!isObj(d))return JSON.stringify(d);
+  var p=[d.type];['code','step','reason'].forEach(function(k){if(d[k])p.push(d[k]);});
+  if(d.provider_status)p.push('HTTP '+d.provider_status);
+  if(d.provider_error_code)p.push(d.provider_error_code);
+  if(d.provider_parameter)p.push('param '+d.provider_parameter);
+  if(d.retryable!=null)p.push(d.retryable?'retryable':'not retryable');
+  return p.filter(Boolean).join(' · ');
+}
+
 /* ============================== meta ============================== */
 var NCAT={input:['#64748b','Input'],read:['#2563eb','State read'],retrieve:['#0d9488','Retrieval'],context:['#7c3aed','Context'],model:['#ea580c','Model'],validate:['#be123c','Validation'],write:['#16a34a','Write'],job:['#64748b','Background job'],other:['#6b7280','Other'],phase:['#94a3b8','Phase'],virt:['#4f46e5','Message']};
 var MCAT={
@@ -561,7 +650,31 @@ var MODS=[
   [/orchestrator\.resolveOutput$/,{label:'Resolve output',cat:'validate',desc:'Summarises accepted and rejected proposals.'}],
   [/committer\.ValidateDelta$/,{label:'Validate delta',cat:'validate',desc:'Checks the delta against current stored versions.'}],
   [/lifecycle\.Complete$/,{label:'Commit transaction',cat:'write',desc:'Atomically commits the assistant message and turn bookkeeping and enqueues background jobs (historical Unified traces also commit state here).'}],
-  [/^provider\.Structured$/,{label:'Provider call',cat:'model',desc:'Provider-level model call.'}]
+  [/^provider\.(Structured|Stream|Embed)$/,{label:'Provider attempt',cat:'model',desc:'Exactly one provider invocation. Its request, transport, wire data and usage stay together; retries, fallbacks and repairs are separate sibling attempts.'}],
+  [/(^|\.)context\.Read$/,{label:'Read state',cat:'read',desc:'Loads authorized session, topic and user state. A turn-to-conversation lookup shares this one node.'}],
+  [/^history\.Read$/,{label:'Read history',cat:'read',desc:'Loads authorized messages.'}],
+  [/^evidence\.Read$/,{label:'Read evidence',cat:'read',desc:'Loads authorized evidence.'}],
+  [/^turn\.Read$/,{label:'Read turn',cat:'read',desc:'Retrieves the durable turn.'}],
+  [/^turn\.Fail$/,{label:'Fail turn',cat:'write',desc:'Failed-turn bookkeeping.'}],
+  [/^turn\.Unobserved$/,{label:'Turn not observed',cat:'input',desc:'Placeholder: only a background worker was observed for this turn. There is no captured response and no response latency.'}],
+  [/(^|\.)context\.Build$/,{label:'Build context',cat:'context',desc:'Builds the base working context: whole-message history selection and budgets.'}],
+  [/^context\.Layers$/,{label:'Working Context',cat:'context',desc:'Merges and bounds active state, persistent and retrieved context.'}],
+  [/^brief\.Render$/,{label:'Render brief',cat:'context',desc:'The actual readable-context transformation, including budget decisions.'}],
+  [/^state\.Validate$/,{label:'Validate state',cat:'validate',desc:'Structural state validation (distinct from persistence).'}],
+  [/^state\.Reconcile$/,{label:'Reconcile state',cat:'validate',desc:'Structural state reconciliation (distinct from persistence).'}],
+  [/^understanding\.Load$/,{label:'Understanding · load',cat:'read',desc:'Loads state and the completed message range for a background attempt.'}],
+  [/^understanding\.Commit$/,{label:'Understanding · commit',cat:'write',desc:'Atomically commits accepted state, notes, watermark and queued work.'}],
+  [/^understanding\.Finish$/,{label:'Understanding · finish',cat:'write',desc:'Checks and closes a covered or empty job without a model call.'}],
+  [/^memory\.Read$/,{label:'Memory · read',cat:'read',desc:'Reads memory.'}],
+  [/^memory\.(Apply|Correct)$/,{label:'Memory · prepare',cat:'validate',desc:'Prepares or changes memory with validation, ownership, consent and versions.'}],
+  [/^memory\.Commit$/,{label:'Memory · commit',cat:'write',desc:'Memory transaction.'}],
+  [/^retrieval\.rank$/,{label:'Rank candidates',cat:'retrieve',desc:'Vector/contextual ranks, fusion, selection and budget/filter evidence.'}],
+  [/^retrieval\.repository\.Scan$/,{label:'Scan repository',cat:'retrieve',desc:'Repository candidate scan.'}],
+  [/^embedding\.Embed$/,{label:'Embedding · consumer',cat:'retrieve',labelFn:function(n){var o=isObj(n.embedding)?n.embedding.cache_outcome:'';return 'Embedding · '+(o==='hit'?'cache hit':o==='inflight'?'joined':o==='miss'?'miss':'wait');},desc:'A consumer: bounded wait / cache decision. It is not an automatic provider request.'}],
+  [/^embedding\.compute$/,{label:'Embedding · compute',cat:'model',desc:'Independently owned shared computation (detached). It can outlive the consumer wait.'}],
+  [/^index\.ReadSource$/,{label:'Index · read source',cat:'read',desc:'Reads and validates the source revision.'}],
+  [/^index\.Publish$/,{label:'Index · publish',cat:'write',desc:'Rechecks and publishes vector/index data.'}],
+  [/^job\.(Complete|Fail)$/,{label:'Job transition',cat:'write',desc:'Queue terminal/retry transition.'}]
 ];
 function classify(n){for(var i=0;i<MODS.length;i++)if(MODS[i][0].test(n.operation||''))return MODS[i][1];return null;}
 /* the source an embedding job indexes: its node output, else the queue payload, else the worker's embedding metadata */
@@ -628,11 +741,13 @@ function replyState(){
 }
 
 /* ============================== model ============================== */
-var S={trace:null,M:null,mem:null,view:'graph',sel:null,selStep:null,xp:{},xo:{},catOff:{},act:{},actAll:false,q:'',implied:false,file:'',lact:{},lphase:'all',lq:'',llost:false};
+var S={raw:null,refs:[],v2:false,guides:true,trace:null,M:null,mem:null,view:'graph',sel:null,selStep:null,xp:{},xo:{},catOff:{},act:{},actAll:false,q:'',implied:false,file:'',lact:{},lphase:'all',lq:'',llost:false};
 
 function usageOf(list){
-  var u={calls:0,inTok:0,outTok:0,cached:0,cost:0,models:new Set(),est:[],adapter:[],calls_:[],any:false};
+  var u={calls:0,inTok:0,outTok:0,cached:0,cost:0,models:new Set(),est:[],adapter:[],calls_:[],any:false,attempts:0,http:0,unknown:0};
   list.forEach(function(n){
+    if(/^provider\./.test(n.operation||'')&&n.status!=='skipped'){u.attempts++;if(!(n.provider_usage||[]).length)u.unknown++;}
+    (n.artifacts||[]).forEach(function(a){if(a&&a.name==='http_dispatch')u.http++;});
     (n.provider_usage||[]).forEach(function(p){u.calls++;u.any=true;u.inTok+=p.input_tokens||0;u.outTok+=p.output_tokens||0;u.cached+=p.cached_tokens||0;u.cost+=p.estimated_cost_micro_usd||0;if(p.model)u.models.add(p.model);u.calls_.push(Object.assign({node:n.id},p));});
     (n.estimates||[]).forEach(function(e){u.est.push(Object.assign({node:n.id},e));});
     var o=n.output,us=o&&(o.Usage||o.usage||(o.result0&&o.result0.Usage));
@@ -653,11 +768,15 @@ function buildModel(tr){
   nodes.forEach(function(n){var s=ts(n.started_at);if(!isNaN(s)&&(isNaN(t0)||s<t0))t0=s;});
   if(isNaN(t0))t0=0;
   M.t0=t0;
+  var obsAt=ts(tr.timing&&tr.timing.observed_at);
   var total=0;
   nodes.forEach(function(n){
     var s=ts(n.started_at),e=ts(n.ended_at);
     n._s=isNaN(s)?0:s-t0;
-    n._d=n.duration_ns!=null?n.duration_ns/1e6:(isNaN(e)||isNaN(s)?0:e-s);
+    n._det=n.execution_mode==='detached';
+    n._open=n.status==='running'&&isNaN(e);
+    if(n._open){var oe=!isNaN(obsAt)?obsAt:ts(tr.ended_at);n._d=(!isNaN(oe)&&!isNaN(s))?Math.max(0,oe-s):0;}   /* a running node is an open interval capped at the checkpoint, never a completed zero-duration step */
+    else n._d=n.duration_ns!=null?n.duration_ns/1e6:(isNaN(e)||isNaN(s)?0:e-s);
     n._e=n._s+n._d;n._notime=isNaN(s);
     if(n._notime)M.warn.push('Node '+n.id+' has no start time; positioned at 0.');
     total=Math.max(total,n._e);
@@ -713,10 +832,14 @@ function buildModel(tr){
   });
   M.ledger=(Array.isArray(tr.ledger)?tr.ledger:[]).slice().sort(function(a,b){return (a.sequence||0)-(b.sequence||0);});
   M.ledger.forEach(function(e){var j=M.jobOf[e.node_id];e._job=j||null;e._phase=j?(/understanding/.test(j.operation)?'understanding':'embedding'):'turn';});
-  M.commit=nodes.find(function(n){return /lifecycle\.Complete$/.test(n.operation);})||null;
-  M.committed=M.commit?(M.commit.status==='success'?true:false):null;
+  M.commit=nodes.find(function(n){return /lifecycle\.Complete$/.test(n.operation);})||nodes.find(function(n){return /finalizer\.Complete$/.test(n.operation);})||null;
+  M.committed=M.commit?(M.commit.status==='success'?true:(M.commit.status==='error'||M.commit.status==='cancelled'||M.commit.status==='failed')?false:null):null;
   var cl=M.commit&&M.leafBy[M.commit.id];
   if(cl)cl.jobs=M.jobs;
+  /* overlapping lifetimes: detached intervals, and the part of them that falls after the backend response was ready */
+  M.respEnd=ts(tr.response_ended_at);M.postMs=null;
+  var detIv=[];nodes.forEach(function(n){if(n._det&&!n._notime)detIv.push([n._s,n._e]);});
+  if(!isNaN(M.respEnd)&&detIv.length){var rEnd=M.respEnd-t0;M.postMs=unionMs(detIv.map(function(i){return [Math.max(i[0],rEnd),i[1]];}));}
   /* links */
   buildLinks(M);
   /* contracts */
@@ -750,6 +873,7 @@ function buildLinks(M){
   }
   M.edges.forEach(function(e){
     if(e.kind!=='data')return;
+    if(e.evidence!=='instrumented_binding')return;   /* exact_json_value_match is equality only (non-causal): never an execution arrow */
     var a=mapEnd(e.from,true,e),b=mapEnd(e.to,false,e);
     if(!a||!b||a===b)return;
     var A=M.leafBy[a],B=M.leafBy[b];
@@ -827,7 +951,7 @@ function buildMemory(M){
   var amid=rootO.assistant_message_id;
   if(amid){var ar=rec('message',amid,{text:M.reply&&M.reply.text,title:'assistant · '+clip(M.reply&&M.reply.text,90)});ar.role='assistant';snap(ar,'Reply',{role:'assistant',text:M.reply&&M.reply.text});
     if(M.committed===true)touch(ar,'written','committed',M.commit.id,'Assistant message committed with the transaction','committed','good');
-    else if(M.committed===false)touch(ar,'written','commit failed',M.commit.id,'lifecycle.Complete did not succeed','commit failed','bad');
+    else if(M.committed===false)touch(ar,'written','commit failed',M.commit.id,M.commit.operation+' did not succeed','commit failed','bad');
     else touch(ar,'written','prepared',M.root.id,'Reply text prepared; no commit node captured','prepared','warn');}
   /* reads: context_reader.Read */
   find(/context_reader\.Read$/).forEach(function(n){
@@ -1055,7 +1179,10 @@ function V(v,o){
 }
 function preview(v){
   if(Array.isArray(v))return '['+v.length+']';
-  if(isObj(v)){var k=Object.keys(v);return '{'+k.slice(0,4).join(', ')+(k.length>4?', …':'')+'}';}
+  if(isObj(v)){
+    var ks=Object.keys(v),tk=['content','Content','text','Text','message','body'].filter(function(k){return typeof v[k]==='string'&&v[k].length>0;})[0];
+    if(tk){var rl=typeof v.role==='string'?v.role:(typeof v.Role==='string'?v.Role:'');return (rl?rl+' · ':'')+clip(v[tk],110);}
+    return '{'+ks.slice(0,4).join(', ')+(ks.length>4?', …':'')+'}';}
   return clip(v,40);
 }
 function arrNode(a,o){
@@ -1066,7 +1193,7 @@ function arrNode(a,o){
   var objs=a.every(isObj);
   if(objs&&a.length>1&&a.length<=300){
     var cols=[];a.forEach(function(x){Object.keys(x).forEach(function(k){if(cols.indexOf(k)<0)cols.push(k);});});
-    var flat=a.every(function(x){return cols.every(function(k){return isScalar(x[k])&&(typeof x[k]!=='string'||x[k].length<=120);});});
+    var flat=a.every(function(x){return cols.every(function(k){return isScalar(x[k])&&(typeof x[k]!=='string'||x[k].length<=48);});});
     if(flat&&cols.length<=9){
       var t=h('table',{class:'vt'},h('thead',null,h('tr',null,cols.map(function(c){return h('th',null,c);}))),
         h('tbody',null,a.map(function(x){return h('tr',null,cols.map(function(c){return h('td',null,(c in x)?blockify(V(x[c],{key:c,d:d+1})):muted('—'));}));})));
@@ -1085,7 +1212,10 @@ function objNode(v,o){
   var dl=h('dl',{class:'kv'});
   keys.forEach(function(k){
     var x=v[k];dl.append(h('dt',null,k));
-    if(isScalar(x)){dl.append(h('dd',null,blockify(V(x,{key:k,d:d+1}))));}
+    if(isScalar(x)){
+      var wide=typeof x==='string'&&(x.length>160||x.indexOf('\n')>=0)&&!UUID.test(x)&&!ISO.test(x);
+      if(wide){dl.lastChild.classList.add('wide');dl.append(h('dd',{class:'wide'},V(x,{key:k,d:d+1})));}   /* long prompts / messages get the full width under their key */
+      else dl.append(h('dd',null,blockify(V(x,{key:k,d:d+1}))));}
     else{
       var empty=Array.isArray(x)?!x.length:!Object.keys(x).length;
       if(empty){dl.append(h('dd',null,V(x,{key:k,d:d+1})));return;}
@@ -1125,13 +1255,18 @@ window.addEventListener('drop',function(e){e.preventDefault();var f=e.dataTransf
 
 function readFile(f){var r=new FileReader();r.onload=function(){loadText(String(r.result),f.name);};r.onerror=function(){alert('Could not read file.');};r.readAsText(f);}
 function loadText(txt,name){
-  var j;try{j=JSON.parse(txt);}catch(e){alert('Not valid JSON: '+e.message);return;}
-  loadTrace(j,name);
+  var j,raw=null;try{j=JSON.parse(txt);}catch(e){alert('Not valid JSON: '+e.message);return;}
+  try{raw=JSON.parse(txt);}catch(e){}              /* untouched copy of the file for raw inspection */
+  loadTrace(j,name,raw);
 }
-function loadTrace(j,name){
-  if(!isObj(j)||!Array.isArray(j.nodes)){alert('This does not look like a local_ai_trace.v1 file (no nodes[]).');return;}
-  S.trace=j;S.file=name||'';S.M=null;S.mem=null;S.sel=null;S.selStep=null;S.xp={};S.xo={};S.lact={};S.lphase='all';S.lq='';S.llost=false;
-  try{S.M=buildModel(j);S.mem=buildMemory(S.M);}catch(e){console.error(e);alert('Failed to analyse trace: '+e.message);}
+function loadTrace(j,name,raw){
+  if(!isObj(j)||!Array.isArray(j.nodes)){alert('This does not look like a local_ai_trace file (no nodes[]).');return;}
+  if(raw==null)raw=deepCopy(j);
+  var v2=j.schema==='local_ai_trace.v2',refs=[];
+  if(v2){try{refs=expandRefs(j);}catch(e){alert('This Trace v2 file could not be imported.\n\n'+e.message);return;}}   /* expansion happens on the working copy; nothing is shown until it succeeds */
+  S.trace=j;S.raw=raw;S.refs=refs;S.v2=v2;S.guides=!v2;S._rawIdx=null;
+  S.file=name||'';S.M=null;S.mem=null;S.sel=null;S.selStep=null;S.xp={};S.xo={};S.lact={};S.lphase='all';S.lq='';S.llost=false;
+  try{S.M=buildModel(j);indexRefs(S.M,refs);if(j.schema&&!/^local_ai_trace\.v[12]$/.test(j.schema))S.M.warn.push('Unrecognised schema “'+j.schema+'”: shown best-effort.');S.mem=buildMemory(S.M);}catch(e){console.error(e);alert('Failed to analyse trace: '+e.message);}
   closeDrawer();render();window.scrollTo(0,0);
 }
 
@@ -1211,19 +1346,23 @@ function header(){
     h('div',{class:'tabs'},[['graph','Execution'],['memory','Database & Memory'],['ledger','Ledger & Jobs']].map(function(t){return h('button',{'data-v':t[0],onclick:function(){S.view=t[0];renderMain();window.scrollTo(0,0);}},t[1]);})),
     h('div',{class:'spacer'}),
     h('span',{class:'muted small mono',title:(tr.trace_id||'')+(M.contracts.length?'\n'+M.contracts.join(' · '):'')},(S.file?S.file+' · ':'')+(tr.trace_id?sid(tr.trace_id):'')),
+    h('button',{class:'btn',title:'The original file exactly as stored, before payload references are expanded',onclick:openRaw},'Raw file'),
     h('button',{class:'btn',onclick:function(){fileIn.click();}},'Open trace…'),
     themeBtn(false));
   var strip=h('div',{class:'strip'});
   var ro=(M.root&&M.root.output)||{};
-  strip.append(statusChip(tr.status),chip(fmtMs(M.root?M.root._d:M.total),'line','Total duration'));
+  strip.append(statusChip(tr.status));timingChips(strip);
   if(ro.route)strip.append(chip(ro.route,'line','Route'));
   if(ro.degraded)strip.append(chip('degraded','warn'));
   var prep=M.nodes.find(function(n){return /orchestrator\.prepare$/.test(n.operation);});
   var obj=prep&&prep.output&&prep.output.preparedResult&&prep.output.preparedResult.objective;if(obj)strip.append(chip(obj,'line','Objective'));
   var t=tr.totals;
-  if(t&&t.provider_calls>0)strip.append(chip(t.provider_calls+' call'+(t.provider_calls>1?'s':'')+' · '+fmtN(t.actual_input_tokens)+' → '+fmtN(t.actual_output_tokens)+' tok'+(t.estimated_cost_micro_usd!=null?' · '+fmtCost(t.estimated_cost_micro_usd):''),'acc'));
-  if(tr.response_complete!=null)strip.append(chip(tr.response_complete?'Reply +'+fmtMs(ts(tr.response_ended_at)-M.t0):'Reply incomplete',tr.response_complete?'good':'bad'));
-  if(tr.background_status&&(tr.background_status!=='complete'||M.jobs.length))strip.append(chip('Background · '+tr.background_status+(M.jobs.length?' · '+M.jobs.length+' job'+(M.jobs.length>1?'s':''):''),jobsTone(M.jobs)||(stTone(tr.background_status)==='bad'?'bad':'line'),'Background jobs correlated to this turn'));
+  if(t&&(t.provider_calls>0||t.http_requests>0)){
+    strip.append(chip(t.provider_calls+' attempt'+(t.provider_calls===1?'':'s')+(t.http_requests!=null?' · '+t.http_requests+' HTTP':'')+' · '+fmtN(t.actual_input_tokens)+' → '+fmtN(t.actual_output_tokens)+' tok'+(t.estimated_cost_micro_usd>0?' · ≈'+fmtCost(t.estimated_cost_micro_usd):''),'acc','Provider attempts = invoked, non-skipped provider nodes. HTTP = dispatches actually observed. Tokens are reported usage only (input includes cached'+(t.actual_cached_tokens?': '+fmtN(t.actual_cached_tokens)+' cached':'')+'). A zero or absent cost is unpriced, not proof of free execution.'));
+    if(t.unknown_usage_calls>0)strip.append(chip(t.unknown_usage_calls+' unknown usage','warn','Attempts without reported usage. Unknown is not zero and not free; token totals are partial.'));
+  }
+  if(tr.response_complete!=null)strip.append(chip(tr.response_complete?'Backend ready +'+fmtMs(ts(tr.response_ended_at)-M.t0):'Response incomplete',tr.response_complete?'good':'bad',tr.response_complete?'Backend response readiness (offset from the envelope start). A completed foreground invocation, which may itself have ended in an error. Not client receipt.':'The foreground invocation has not ended.'));
+  if(tr.background_status&&(tr.background_status!=='complete'||M.jobs.length))strip.append(chip('Background · '+tr.background_status+(M.jobs.length?' · '+M.jobs.length+' job'+(M.jobs.length>1?'s':''):''),jobsTone(M.jobs)||(stTone(tr.background_status)==='bad'?'bad':'line'),'Latest committed queue snapshot. “complete” is a terminal queue state, not “every job succeeded”; absent queue data does not prove there is no background work.'));
   if(M.ledger.length){
     var lost=M.ledger.filter(function(e){return LOST[e.action];}).length,fails=M.ledger.filter(function(e){return e.action==='persist_failed';}).length;
     var lc_=chip('Ledger · '+M.ledger.length+(lost?' · '+lost+' not kept':''),fails?'bad':lost?'warn':'line','Every truncation, omission, rejection, persistence outcome and skipped job. Open the Ledger & Jobs view');
@@ -1231,7 +1370,7 @@ function header(){
     strip.append(lc_);
   }
   top.append(bar,strip);
-  var notes=[].concat(Array.isArray(tr.diagnostics)?tr.diagnostics:[],M.warn.slice(0,3));
+  var notes=[].concat(Array.isArray(tr.diagnostics)?tr.diagnostics.map(diagText):[],M.warn.slice(0,3));
   if(notes.length)top.append(h('div',{class:'notes'},'ℹ︎ '+notes.join(' · ')));
   return top;
 }
@@ -1485,11 +1624,12 @@ function renderGraph(root){
   var stage=h('div',{class:'gstage',style:{width:SW+'px',height:SH+'px'}});
   /* legend: what the diagram's lines and blocks mean, then outcome colours */
   var lg=h('div',{class:'legend'});
-  [['seq','Sequential','Finished, then the next one started: stacked top to bottom, dashed connector'],
+  [['seq','Time order','Optional dashed guide: this started after that finished. It shows time order only and implies no dependency or data flow'],
    ['par','Parallel','Overlapping in time: side by side with a shared time bracket on the left. Each card spans its real start → end'],
-   ['data','Data dependency','Output of one step used as input of another: solid arrow']].forEach(function(k){
+   ['data','Observed data transfer','Recorded (instrumented) binding of one step\'s output into another step\'s input: solid arrow. Equal values alone are never drawn']].forEach(function(k){
     lg.append(h('span',{class:'lgk',title:k[2]},legKey(k[0]),k[1]));
   });
+  if(M.nodes.some(function(n){return n._det;}))lg.append(h('span',{class:'lgk',title:'Detached: an independent lifetime (worker attempt or shared computation). It can start before/after its parent and outlive it. Overlap shows concurrent lifetimes, not CPU parallelism'},chip('detached','line'),'Independent lifetime'));
   lg.append(h('span',{class:'lgsep'}));
   [['ok','Success','Completed successfully'],['warn','Warning · degraded','Completed with a warning, a retried failure or degraded output'],['bad','Failed · error','Failed or reported an error'],['idle','Skipped · pending · unknown','Skipped, not finished, or no status recorded']].forEach(function(k){lg.append(h('span',{title:k[2],style:{display:'inline-flex',gap:'6px',alignItems:'center'}},stDot(k[0]),k[1]));});
   var cb=h('input',{type:'checkbox'});cb.checked=S.implied;cb.addEventListener('change',function(){S.implied=cb.checked;rerenderGraph();});
@@ -1500,6 +1640,8 @@ function renderGraph(root){
     lg.append(h('button',{class:'btn sm',type:'button',title:'Show or hide the internal steps of every module',onclick:function(){withX.forEach(function(l){S.xp[l.id]=!allOpen;});rerenderGraph();}},allOpen?'Hide inner steps':'Show inner steps'));
   }
   lg.append(h('label',{title:'Links already implied by other links'},cb,'Implied links'));
+  var gb=h('input',{type:'checkbox'});gb.checked=S.guides;gb.addEventListener('change',function(){S.guides=gb.checked;rerenderGraph();});
+  lg.append(h('label',{title:'Dashed guides between work that finished and work that started later, and around the user/reply boxes. They show time order only and imply no dependency'},gb,'Time-order guides'));
   /* containers (Prepare, Finalize, …) wrap the modules that belong to them */
   function dep(g){var m=0;groups.forEach(function(g2){if(g2.C.conts[0]===g.C.id)m=Math.max(m,dep(g2)+1);});return m;}
   groups.forEach(function(g){
@@ -1544,13 +1686,14 @@ function renderGraph(root){
   }
   /* execution order (dashed, no arrow) wherever there is no data link already saying the same */
   seqPairs(items).forEach(function(pr){
-    if(dataPair[pr[0]+'>'+pr[1]])return;
+    if(!S.guides||dataPair[pr[0]+'>'+pr[1]])return;
     var A=pos[pr[0]],B=pos[pr[1]];if(!A||!B)return;
     var p=sv('path',{d:edgeD(A,B),class:'gedge flow seq'});
     svg.append(p);edgeEls.push({a:pr[0],b:pr[1],el:p});
   });
   M.links.forEach(function(l){
     if(l.implied&&!S.implied)return;
+    if(l.flow&&!S.guides)return;
     var A=pos[l.a],B=pos[l.b];if(!A||!B)return;
     var d=edgeD(A,B);
     var title=l.flow?'Flow':l.items.length+' data link'+(l.items.length>1?'s':'')+'\n'+l.items.slice(0,6).map(function(e){return (e.from_path||'')+' → '+(e.to_path||'')+(e.relation?' ['+e.relation+']':'');}).join('\n');
@@ -1596,6 +1739,9 @@ function renderGraph(root){
     var u=l.usage;
     if(u.any&&(u.inTok||u.outTok))b.append(chip(fmtN(u.inTok)+'→'+fmtN(u.outTok)+' tok','line',Array.from(u.models).join(', ')));
     if(l.jobs&&l.jobs.length)b.append(chip('⏳ '+l.jobs.length,jobsTone(l.jobs),l.jobs.length+' background job(s) correlated to this turn'));
+    if(n._det)b.append(chip('detached','line','Independent lifetime: may start before/after its parent and outlive it'));
+    if(n._open)b.append(chip('running','warn','Unfinished at the checkpoint; the bar is capped at the observation time'));
+    if(u.attempts>1)b.append(chip(u.attempts+' attempts','line','Provider attempts inside this module. Retries, fallbacks and repairs are separate attempts'));
     var oc=isObj(n.output)&&/RunOnce$/.test(n.operation)?n.output.outcome:'';
     if(oc&&!/^(computed|committed)$/.test(oc))b.append(chip(oc,oc==='failed'?'bad':'line','Job outcome — open for the reason'));
     var hasx=l.inner.length>0,isOpen=hasx&&!!S.xp[l.id];
@@ -1623,11 +1769,12 @@ function renderGraph(root){
   bands.forEach(function(B){stage.append(buildBand(B));});
   var re=S.trace.response_ended_at,bg=M.jobs.length;
   var fc=[];
-  if(re)fc.push(chip('Reply +'+fmtMs(ts(re)-M.t0),'line'));
+  if(re)fc.push(chip('Backend ready +'+fmtMs(ts(re)-M.t0),'line','Backend response readiness; not client receipt'));
   if(bg){var bj=chip(bg+' background job'+(bg>1?'s':'')+' · '+M.jobs.map(jobStatusLabel).filter(function(v,i,a){return a.indexOf(v)===i;}).join(', '),jobsTone(M.jobs),'Open the Ledger & Jobs view');bj.style.cursor='pointer';bj.addEventListener('click',function(){S.view='ledger';renderMain();window.scrollTo(0,0);});fc.push(bj);}
   if(fc.length)stage.append(h('div',{class:'gfoot',style:{top:footY+'px'}},fc));
   stage.addEventListener('click',function(e){if(e.target===stage)closeDrawer();});
   wrap.append(stage);
+  var ap=accountingPanel();if(ap)root.append(ap);
   root.append(lg,wrap);
 }
 
@@ -1662,7 +1809,7 @@ function drawSteps(IL,ox,oy,ctx,n,span){
   }
   var P={};
   IL.items.forEach(function(it){var p=IL.pos[it.id];P[it.id]={x:ox+p.x,y:oy+p.y,w:p.w,h:p.h};});
-  seqPairs(IL.items).forEach(function(pr){ctx.svg.append(sv('path',{d:seqD(P[pr[0]],P[pr[1]]),class:'gedge flow seq'}));});
+  if(S.guides)seqPairs(IL.items).forEach(function(pr){ctx.svg.append(sv('path',{d:seqD(P[pr[0]],P[pr[1]]),class:'gedge flow seq'}));});
   IL.items.forEach(function(it){
     var x=it.n,p=P[it.id];
     var stt=(it.has&&!it.open)?rollState(x):ownState(x);
@@ -1675,6 +1822,7 @@ function drawSteps(IL,ox,oy,ctx,n,span){
     }else caret=h('span',{class:'cv0'});
     var el=h('div',{class:cls,'data-id':x.id,title:x.operation+'\n+'+fmtMs(x._s-n._s)+' → +'+fmtMs(x._e-n._s)+' · '+Math.round(x._d/span*100)+'% of '+n.operation.split('/').pop(),style:{left:p.x+'px',top:p.y+'px',width:p.w+'px',height:p.h+'px'}},
       h('div',{class:'xl'},caret,h('span',{class:'sd'}),h('span',{class:'tx'},prettyOp(x.operation)),
+        x._det?h('span',{class:'chip line',title:'Detached: independent lifetime; may outlive its parent'},'detached'):null,
         (it.has&&!it.open)?h('span',{class:'chip'+(stt==='bad'?' bad':stt==='warn'?' warn':''),title:it.cnt+' nested steps'+(stt==='bad'?' · contains a failure':stt==='warn'?' · contains a warning':'')},'+'+it.cnt):null,
         h('span',{class:'spacer'}),h('span',{class:'du'},fmtMs(x._d))),
       h('div',{class:'xs'},h('i',{style:{left:l+'%',width:w+'%'}})));
@@ -1682,6 +1830,200 @@ function drawSteps(IL,ox,oy,ctx,n,span){
     host.append(el);
     if(it.open)drawSteps(it.sub,p.x+(p.w-it.sub.W)/2,p.y+XHD,ctx,n,span);
   });
+}
+
+/* ============================== Trace v2: timing, accounting, provider attempts, storage reuse ============================== */
+var T_RESP='Backend foreground invocation: response_started_at → response_ended_at. This is when the backend had the response ready (finalized). It does not measure client receipt, HTTP flush or network latency.';
+function timingChips(strip){
+  var M=S.M,tr=S.trace,tm=isObj(tr.timing)?tr.timing:null;
+  if(tr.kind==='job')strip.append(chip('Standalone job','line','A background job document, not a user turn'));
+  if(!tm){strip.append(chip(fmtMs(M.root?M.root._d:M.total),'line','Total duration'));}
+  else{
+    if(tm.response_duration_ns!=null)strip.append(chip('Response ready '+fmtMs(tm.response_duration_ns/1e6),'acc',T_RESP));
+    else if(M.root&&M.root.operation==='turn.Unobserved')strip.append(chip('No response captured','line','Only a background worker was observed (turn.Unobserved). No foreground response exists in this file, so no response latency is shown.'));
+    else strip.append(chip('Response not completed','warn','No completed foreground invocation is recorded in this checkpoint, so there is no response latency yet.'));
+    if(tm.observed_duration_ns!=null)strip.append(chip('Observed '+fmtMs(tm.observed_duration_ns/1e6),'line','Envelope start through the latest observed node end (or the observation time for running nodes). Includes background work and gaps between observations. This is NOT response latency.'));
+    if(tm.background_active_duration_ns!=null){
+      var el=tm.background_elapsed_duration_ns;
+      strip.append(chip('Background '+fmtMs(tm.background_active_duration_ns/1e6)+' active'+(el!=null&&el>tm.background_active_duration_ns?' · '+fmtMs(el/1e6)+' elapsed':''),'line','Union of all detached root intervals (nested or overlapping jobs count once). Includes shared embedding computations that foreground retrieval waited for, so it is not only post-response work. Queue delay is not active processing.'));
+    }
+    if(M.postMs!=null&&M.postMs>0)strip.append(chip('After response '+fmtMs(M.postMs),'line','Union of detached intervals clipped to the time after response_ended_at.'));
+  }
+  if(tr.complete===false)strip.append(chip('Checkpoint · not final','warn','This file is a checkpoint: the response/root has not ended, a node is still running, or queue state is pending/unknown. Later work can reopen or extend it.'));
+}
+/* ---- timing & accounting panel (above the diagram) ---- */
+function accountingPanel(){
+  var M=S.M,tr=S.trace,tm=isObj(tr.timing)?tr.timing:null,t=isObj(tr.totals)?tr.totals:null;
+  if(!tm&&!t)return null;
+  var att=0,http=0,unk=0,rep=0;
+  M.nodes.forEach(function(n){
+    if(/^provider\./.test(n.operation)&&n.status!=='skipped'){att++;var k=(n.provider_usage||[]).length;if(k)rep+=k;else unk++;}
+    (n.artifacts||[]).forEach(function(a){if(a.name==='http_dispatch')http++;});
+  });
+  var b=h('div',null);
+  if(tm){
+    var g=h('div',{class:'stats'});
+    function rel(x){var v=ts(x);return isNaN(v)?null:'+'+fmtMs(v-M.t0);}
+    add(g,[
+      stat('Response ready',tm.response_duration_ns!=null?fmtMs(tm.response_duration_ns/1e6):'—',{title:T_RESP,sub:tm.response_duration_ns==null?'not completed':null}),
+      stat('Observed',tm.observed_duration_ns!=null?fmtMs(tm.observed_duration_ns/1e6):'—',{title:'Envelope start through the latest observed node end. Includes background work and observation gaps; not response latency.'}),
+      stat('Background active',tm.background_active_duration_ns!=null?fmtMs(tm.background_active_duration_ns/1e6):'—',{title:'Union of explicitly detached root intervals. Overlapping/nested detached work counts once.'}),
+      stat('Background elapsed',tm.background_elapsed_duration_ns!=null?fmtMs(tm.background_elapsed_duration_ns/1e6):'—',{title:'First detached start through last detached end/observation, including gaps.'}),
+      M.postMs!=null?stat('After response',fmtMs(M.postMs),{title:'Detached intervals clipped to after response_ended_at, unioned.'}):null]);
+    b.append(g);
+    b.append(kvl([
+      tr.response_started_at?['Response started',h('span',{class:'mono tiny',title:tr.response_started_at},rel(tr.response_started_at)||tr.response_started_at)]:null,
+      tr.response_ended_at?['Backend ready',h('span',{class:'mono tiny',title:tr.response_ended_at},(rel(tr.response_ended_at)||tr.response_ended_at)+' (backend finalization, not client receipt)')]:null,
+      tm.background_started_at?['Background started',h('span',{class:'mono tiny',title:tm.background_started_at},rel(tm.background_started_at)||tm.background_started_at)]:null,
+      tm.background_ended_at?['Background last end',h('span',{class:'mono tiny',title:tm.background_ended_at},rel(tm.background_ended_at)||tm.background_ended_at)]:null,
+      tm.observed_at?['Observed at',h('span',{class:'mono tiny'},tm.observed_at)]:null,
+      tr.background_status?['Background status',h('span',null,statusChip(tr.background_status),' ',h('span',{class:'tiny muted'},'terminal queue state, not “every job succeeded”'))]:null]));
+    b.append(h('div',{class:'small muted',style:{margin:'8px 0'}},'Durations are inclusive and never summed down the tree; overlapping lifetimes show concurrency, not CPU parallelism. Unfinished nodes are capped at the observation time.'));
+  }
+  if(t){
+    var a=h('div',{class:'stats',style:{marginTop:'6px'}});
+    a.append(
+      stat('Provider attempts',fmtN(t.provider_calls),{sub:att!==t.provider_calls?'nodes: '+att:null,title:'Invoked, non-skipped provider.* nodes. Retries, fallbacks and repairs are separate attempts. Not billed requests.'}),
+      stat('HTTP dispatches',fmtN(t.http_requests),{sub:http!==t.http_requests?'artifacts: '+http:null,title:'Observed http_dispatch events. A prepared-but-undispatched request, cache hit or join is not counted.'}),
+      stat('Usage reported',fmtN(t.reported_calls),{title:'Attempts with a recorded usage record'}),
+      stat('Usage unknown',fmtN(t.unknown_usage_calls),{tone:t.unknown_usage_calls>0?'warn':'',title:'Attempts without usage. Unknown usage is not zero and not free.'}),
+      stat('Input tokens',fmtN(t.actual_input_tokens),{title:'Reported usage only. Includes cached tokens (not additional).',sub:t.actual_cached_tokens?fmtN(t.actual_cached_tokens)+' cached':null}),
+      stat('Output tokens',fmtN(t.actual_output_tokens)),
+      stat('Est. cost',t.estimated_cost_micro_usd>0?fmtCost(t.estimated_cost_micro_usd):'—',{title:t.estimated_cost_micro_usd>0?'Estimate from configured rates, not an invoice':'No priced cost recorded: unpriced/unknown, not proof of free execution'}),
+      stat('Heuristic input est.',fmtN(t.estimated_input_tokens),{title:'Unicode code-point heuristic, not a tokenizer or provider billing. /section/ estimates are excluded from totals.'}));
+    b.append(a);
+    var bs=isObj(t.by_stage)?Object.keys(t.by_stage):[];
+    if(bs.length){
+      var tb=h('tbody');
+      bs.forEach(function(k){var x=t.by_stage[k]||{};tb.append(h('tr',null,h('td',{class:'mono tiny'},k),h('td',null,fmtN(x.calls)),h('td',null,fmtN(x.actual_input_tokens)),h('td',null,fmtN(x.actual_output_tokens)),h('td',null,fmtN(x.actual_cached_tokens)),h('td',null,x.estimated_cost_micro_usd>0?fmtCost(x.estimated_cost_micro_usd):'—'),h('td',null,fmtN(x.estimated_input_tokens))));});
+      b.append(h('div',{style:{overflowX:'auto',marginTop:'10px'}},h('table',{class:'vt'},h('thead',null,h('tr',null,['Stage (nearest meaningful parent)','Attempts','In','Out','Cached','Cost','Heuristic in'].map(function(x){return h('th',null,x);}))),tb)),
+        h('div',{class:'small muted',style:{margin:'6px 0'}},'Each attempt is attributed once to its nearest meaningful parent. Rows are not an inclusive hierarchy, so do not add them to the totals above again.'));
+    }
+    if(tr.complete===false||tm&&tm.response_duration_ns==null)b.append(h('div',{class:'small muted'},'Totals can be partial while an attempt is still running.'));
+  }
+  var bits=[];
+  if(tm&&tm.response_duration_ns!=null)bits.push('ready '+fmtMs(tm.response_duration_ns/1e6));
+  if(t)bits.push(t.provider_calls+' attempt'+(t.provider_calls===1?'':'s')+' · '+t.http_requests+' HTTP');
+  var w=h('div',{style:{marginBottom:'10px'}});
+  w.append(fold('Timing & accounting',{count:bits.join(' · ')},b));
+  return w;
+}
+/* ---- provider attempts inside a node ---- */
+function providerSection(all){
+  var P=all.filter(function(x){return /^provider\./.test(x.operation);}),extra=[];
+  all.forEach(function(x){(x.artifacts||[]).forEach(function(a){if(/^(attempt_result|retry_delay|request_failure)$/.test(a.kind)||/^(attempt_result|retry_delay|request_failure)$/.test(a.name))extra.push({n:x,a:a});});});
+  if(!P.length&&!extra.length)return null;
+  var out=h('div',null);
+  if(P.length){
+    var tb=h('tbody');
+    P.forEach(function(x){
+      var A=x.artifacts||[],disp=A.filter(function(a){return a.name==='http_dispatch';}).length;
+      var st=A.find(function(a){return a.name==='http_status';}),hr=A.find(function(a){return a.name==='http_response';}),hv=hr&&isObj(hr.value)?hr.value:null;
+      var us=x.provider_usage||[],i=0,o=0,c=0;us.forEach(function(p){i+=p.input_tokens||0;o+=p.output_tokens||0;c+=p.cached_tokens||0;});
+      var err=isObj(x.error)?[x.error.code||x.error.type,x.error.provider_status?'HTTP '+x.error.provider_status:null].filter(Boolean).join(' · '):'';
+      var tr=h('tr',{style:{cursor:'pointer'},title:'Open '+x.operation});
+      tr.append(h('td',null,h('div',{class:'mono tiny'},x.operation),h('div',{class:'tiny muted'},'+'+fmtMs(x._s)+' · '+fmtMs(x._d))),
+        h('td',null,statusChip(x.status)),
+        h('td',null,disp?disp+(disp>1?' dispatches':' dispatch'):h('span',{class:'muted',title:'No HTTP dispatch was observed for this attempt (it may have failed before dispatch)'},'none'),
+          st?h('div',{class:'tiny muted'},'status '+(isObj(st.value)?JSON.stringify(st.value):st.value)):null,
+          hv?h('div',{class:'tiny muted',title:'Transport time is part of the attempt, not another stage'},[hv.duration_ns!=null?fmtMs(hv.duration_ns/1e6):null,hv.bytes_read!=null?fmtN(hv.bytes_read)+' B':null,hv.body_complete===false?'body incomplete':null].filter(Boolean).join(' · ')):null),
+        h('td',null,us.length?h('span',null,fmtN(i)+' → '+fmtN(o),c?h('div',{class:'tiny muted'},fmtN(c)+' cached (included in input)'):null):(x.status==='skipped'?h('span',{class:'muted'},'skipped'):chip('unknown','warn','Usage was not reported for this attempt. Unknown is not zero or free.'))),
+        h('td',{class:'small'},err||'—'));
+      tr.addEventListener('click',function(){openNode(x.id);});
+      tb.append(tr);
+    });
+    out.append(h('div',{style:{overflowX:'auto'}},h('table',{class:'vt'},h('thead',null,h('tr',null,['Attempt','Status','HTTP','Usage (in → out)','Error'].map(function(x){return h('th',null,x);}))),tb)),
+      h('div',{class:'small muted',style:{margin:'6px 0'}},'One row is one provider invocation; retries, fallbacks and repairs are separate attempts. Usage is attached once, to the attempt. A successful HTTP status does not mean the model output was valid.'));
+  }
+  if(extra.length){
+    var ex=h('div',null);
+    extra.slice(0,40).forEach(function(e){ex.append(lazyFold(h('span',{class:'mono tiny'},e.a.name+' · '+e.a.kind+' · '+prettyOp(e.n.operation)),{flat:true},function(){return V(e.a.value,{d:0});}));});
+    out.append(fold('Attempt, retry & failure records',{count:extra.length},ex),h('div',{class:'small muted',style:{margin:'6px 0'}},'A retry delay is the requested delay, not a measured sleep. “retry_planned/fallback_planned” are intentions; cancellation can prevent them.'));
+  }
+  return fold('Provider attempts',{count:P.length||null,open:P.length>0&&P.length<=4},out);
+}
+function artifactsSection(n){
+  var A=n.artifacts||[];if(!A.length)return null;
+  var b=h('div',null);
+  A.slice(0,60).forEach(function(a){
+    var t=a.value,sz=typeof t==='string'?fmtN(t.length)+' chars':Array.isArray(t)?t.length+' items':isObj(t)?Object.keys(t).length+' fields':String(t);
+    b.append(lazyFold(h('span',{class:'mono tiny'},a.name+' · '+a.kind),{flat:true,count:sz},function(){return h('div',null,V(a.value,{d:0}),h('div',{class:'tiny muted',style:{marginTop:'6px'}},'sha256 '+(a.sha256||'—')+(a.source?' · source '+a.source:'')));}));
+  });
+  if(A.length>60)b.append(muted('+'+(A.length-60)+' more — see the Raw tab'));
+  return fold('Artifacts',{count:A.length},b);
+}
+function nodeNotes(n){
+  var l=[];
+  if(n.status==='skipped')l.push('Skipped — work was deliberately not performed'+(n.reason?': '+n.reason:'.'));
+  else if(n.status==='cancelled')l.push('Cancelled'+(n.reason?': '+n.reason:'.'));
+  else if(n.reason)l.push(n.reason);
+  if(n._open)l.push('Running at the checkpoint: the interval is open and capped at the observation time. It is unfinished/unknown, not a completed zero-duration operation.');
+  if(n._det)l.push('Detached: an independent lifetime (durable worker attempt or service-owned computation). It may start before or after its parent and end after it; its descendants belong to this lane.');
+  if(n.operation==='turn.Unobserved')l.push('Only a background worker was observed for this turn. No foreground response was captured, so no response latency is shown.');
+  if(!l.length)return null;
+  return h('div',{class:'callout info',dir:'auto'},l.map(function(t){return h('div',null,t);}));
+}
+/* ---- storage reuse (payload_refs) ---- */
+function storageSection(n){
+  var M=S.M;if(!S.v2||!S.refs.length)return null;
+  var mine=(M.refsByNode&&M.refsByNode[n.id])||[],out=(M.refsBySource&&M.refsBySource[n.id])||[];
+  if(!mine.length&&!out.length)return null;
+  var b=h('div',null);
+  b.append(h('div',{class:'small muted',style:{marginBottom:'6px'}},'Storage reuse only: the file stores a repeated value once and references it elsewhere. It is not evidence of execution order or data flow, and the values are already expanded in every view.'));
+  if(mine.length){
+    b.append(h('div',{class:'tiny muted'},'REUSED HERE · '+mine.length));
+    mine.slice(0,40).forEach(function(r){b.append(h('div',{class:'small',style:{padding:'3px 0'}},h('span',{class:'mono tiny'},r.rel),' ← ',nodeLink(r.source.node_id),' ',h('span',{class:'mono tiny muted'},r.source.path)));});
+    if(mine.length>40)b.append(muted('+'+(mine.length-40)+' more'));
+  }
+  if(out.length){
+    var by={};out.forEach(function(r){var k=r.dnode||r.path.split('/').slice(1,3).join('/');(by[k]=by[k]||[]).push(r);});
+    b.append(h('div',{class:'tiny muted',style:{marginTop:'8px'}},'STORED HERE, REUSED IN · '+out.length));
+    Object.keys(by).slice(0,30).forEach(function(k){b.append(h('div',{class:'small',style:{padding:'3px 0'}},M.byId[k]?nodeLink(k):h('span',{class:'mono tiny'},k),' ',h('span',{class:'tiny muted'},'× '+by[k].length)));});
+  }
+  return fold('Stored once / reused',{count:mine.length+' in · '+out.length+' out'},b);
+}
+function rawNodeOf(id){
+  if(!S.raw||!Array.isArray(S.raw.nodes))return null;
+  if(!S._rawIdx){S._rawIdx={};S.raw.nodes.forEach(function(n){if(isObj(n)&&n.id!=null)S._rawIdx[n.id]=n;});}
+  return S._rawIdx[id]||null;
+}
+function rawTab(body,n,e,redraw){
+  var rn=rawNodeOf(n.id),mine=(S.M.refsByNode||{})[n.id]||[];
+  if(!(S.v2&&rn&&mine.length)){dataTab(body,n);return;}
+  var view=e.state.rawView||'expanded',bar=h('div',{class:'toolbar'});
+  [['expanded','Expanded (as used)'],['stored','As stored in the file']].forEach(function(o){bar.append(h('button',{class:'btn sm'+(view===o[0]?' pri':''),type:'button',onclick:function(){e.state.rawView=o[0];redraw();}},o[1]));});
+  body.append(bar,h('div',{class:'small muted',style:{margin:'4px 0 8px'}},view==='stored'?'As written in the file: '+mine.length+' repeated value'+(mine.length>1?'s are':' is')+' stored once elsewhere and appear here as null placeholders.':'Placeholders replaced by deep copies of their stored sources.'));
+  dataTab(body,view==='stored'?rn:n);
+}
+/* ---- the original file ---- */
+function openRaw(){navOpen('raw','file',buildRawPane);}
+function buildRawPane(e,trail){
+  var refs=S.refs||[];
+  e.title='Original file';e.color='#64748b';e.state.tab='stored';
+  var tabs=[['stored','As stored']];
+  if(refs.length)tabs.push(['expanded','Expanded (as used)'],['refs','Payload references']);
+  var tabEl=h('div',{class:'dtabs'}),body=h('div',{class:'db'});e.body=body;
+  function draw(){
+    clear(tabEl);
+    tabs.forEach(function(t){tabEl.append(h('button',{class:e.state.tab===t[0]?'on':'',type:'button',onclick:function(){if(e.state.tab===t[0])return;saveScroll(e);e.state.tab=t[0];draw();}},t[1]));});
+    clear(body);
+    var tab=e.state.tab;
+    if(tab==='refs'){
+      body.append(h('div',{class:'small muted',style:{marginBottom:'8px'}},refs.length+' payload references, expanded in array order. This is storage reuse only, not evidence of execution order or causality.'));
+      var tb=h('tbody');
+      refs.slice(0,500).forEach(function(r){tb.append(h('tr',null,h('td',null,h('span',{class:'mono tiny'},r.path)),h('td',null,S.M.byId[r.source.node_id]?nodeLink(r.source.node_id):h('span',{class:'mono tiny'},r.source.node_id),' ',h('span',{class:'mono tiny muted'},r.source.path))));});
+      body.append(h('div',{style:{overflowX:'auto'}},h('table',{class:'vt'},h('thead',null,h('tr',null,['Placeholder (document path)','Stored once at'].map(function(x){return h('th',null,x);}))),tb)));
+      if(refs.length>500)body.append(muted('+'+(refs.length-500)+' more'));
+    }else dataTab(body,tab==='expanded'?S.trace:S.raw);
+    body.scrollTop=e.state.scroll[tab]||0;
+  }
+  e.el.append(paneHead(e,trail,{kind:'File',meta:[chip(S.trace.schema||'unknown schema','line'),S.file?h('span',{class:'mono tiny muted'},S.file):null],tabs:tabEl}),body);
+  draw();
+}
+function diagSection(){
+  var D=Array.isArray(S.trace.diagnostics)?S.trace.diagnostics:[];if(!D.length)return null;
+  return h('div',null,h('h2',{class:'sec',style:{marginTop:'4px'}},'Diagnostics'),
+    h('div',{class:'panel',style:{padding:'8px 12px',marginBottom:'14px'}},D.map(function(d){return h('div',{class:'small',dir:'auto',style:{padding:'3px 0',overflowWrap:'anywhere'}},diagText(d));})));
 }
 
 /* ============================== memory view ============================== */
@@ -1713,7 +2055,7 @@ function jobsPanel(jobs){
 function renderMemory(root){
   var mem=S.mem,M=S.M;
   var R=allRecords();
-  var commit=M.committed===true?chip('Committed','good','lifecycle.Complete succeeded'):M.committed===false?chip('Commit failed','bad','lifecycle.Complete '+M.commit.status):chip('No commit captured','','Writes can only be shown as staged');
+  var commit=M.committed===true?chip('Committed','good',M.commit.operation+' succeeded'):M.committed===false?chip('Commit failed','bad',M.commit.operation+' '+M.commit.status):chip('No commit captured','','Writes can only be shown as staged');
   var cats=h('div',{class:'cats'});
   MORDER.forEach(function(c){
     var rs=R.filter(function(r){return r.cat===c;});
@@ -1860,13 +2202,13 @@ var LOST={truncated:1,omitted:1,filtered:1,rejected:1,pruned:1,skipped:1,persist
 var LPHASE={turn:['Turn','Admission, context, Conversation and the reply commit'],understanding:['Understanding','Background Understanding / consolidation jobs'],embedding:['Embedding','Background indexing jobs']};
 function lactChip(a){var m=LACT[a]||[a||'?','line',''];return chip(m[0],m[1],m[2]);}
 function evNodeLabel(e){var M=S.M;return e.node_id&&M.byId[e.node_id]?modLabel2(e.node_id):(e.operation?prettyOp(e.operation):'—');}
-function evAt(e){var t=ts(e.at);return isNaN(t)?'—':'+'+fmtMs(t-S.M.t0);}
+function evAt(e){var t=ts(e.at);if(isNaN(t))return '—';var d=t-S.M.t0;return (d<0?'−':'+')+fmtMs(Math.abs(d));}
 function eventsIn(ids){return S.M.ledger.filter(function(e){return ids[e.node_id];});}
 /* one compact, clickable ledger row (used in panes) */
 function evRow(e){
   var r=h('div',{class:'evr',tabindex:'0',role:'button',title:e.reason||''},
     h('span',{class:'mono tiny muted'},'#'+e.sequence),lactChip(e.action),
-    h('span',{class:'evs'},h('span',{class:'mono tiny'},clip(e.subject,70)),e.code?h('span',{class:'tiny muted'},' · '+e.code):null,h('div',{class:'tiny muted'},clip(e.reason,180))));
+    h('span',{class:'evs'},h('span',{class:'mono tiny'},clip(e.subject,70)),e.code?h('span',{class:'tiny muted'},' · '+e.code):null,h('div',{class:'tiny muted',dir:'auto'},clip(e.reason,420))));
   r.addEventListener('click',function(){openEvent(e);});
   r.addEventListener('keydown',function(ev){if(ev.key==='Enter')openEvent(e);});
   return r;
@@ -1920,14 +2262,15 @@ function jobInfo(j){
 }
 function jobsTable(){
   var M=S.M;if(!M.jobs.length)return h('div',{class:'panel empty'},'No background jobs correlated to this turn');
-  var t=h('table',{class:'tbl'},h('thead',null,h('tr',null,['Job','Status','Attempts','Result','Why'].map(function(x){return h('th',null,x);}))));
+  var t=h('table',{class:'tbl'},h('thead',null,h('tr',null,['Job','Status','Queue attempts','Queue times','Result','Why'].map(function(x){return h('th',null,x);}))));
   var tb=h('tbody');
   M.jobs.forEach(function(j){
     var I=jobInfo(j),p=j.payload||{};
     var tr=h('tr',{class:'click','data-job':j.id},
       h('td',null,h('div',{style:{fontWeight:600}},jobKindLabel(j)),h('div',{class:'tiny muted'},p.source_id?idChip(p.source_id):idChip(j.id),p.source_version?h('span',{class:'mono'},' v'+String(p.source_version).replace(/^0+(?=.)/,'')):null)),
       h('td',null,chip(jobStatusLabel(j),I.tone,j.status+(j.last_error_code?' · '+j.last_error_code:''))),
-      h('td',{class:'mono small'},(j.attempts||0)+'/'+(j.max_attempts||'—')),
+      h('td',{class:'mono small',title:'Queue attempts are not provider attempts'},(j.attempts||0)+'/'+(j.max_attempts||'—')),
+      h('td',{class:'mono tiny muted',title:'created_at is when the job was queued; run_after is eligibility, not an observed start'},j.created_at?'queued '+evAt({at:j.created_at}):'—',h('div',null,j.run_after?'eligible '+evAt({at:j.run_after}):'')),
       h('td',{class:'small'},I.produced||muted(I.outcome||'—')),
       h('td',{class:'small muted',style:{maxWidth:'420px'}},I.why?clip(I.why,220):'—'));
     tr.addEventListener('click',function(){openJob(j);});
@@ -1937,6 +2280,7 @@ function jobsTable(){
 }
 function renderLedger(root){
   var M=S.M,L=M.ledger;
+  var dg=diagSection();if(dg)root.append(dg);
   root.append(h('h2',{class:'sec',style:{marginTop:'4px'}},'Background jobs'),jobsTable());
   root.append(h('h2',{class:'sec'},'Ledger'));
   if(!L.length){root.append(h('div',{class:'panel empty'},'This trace has no ledger (older traces may predate it).'));return;}
@@ -1972,8 +2316,8 @@ function renderLedger(root){
         h('td',{class:'mono tiny muted'},e.sequence),h('td',{class:'mono tiny muted',title:e.at||''},evAt(e)),
         h('td',{class:'small'},h('div',null,evNodeLabel(e)),h('div',{class:'tiny muted'},LPHASE[e._phase][0]+' · '+e.stage)),
         h('td',null,lactChip(e.action)),
-        h('td',{class:'small'},h('div',{class:'mono tiny',style:{overflowWrap:'anywhere'},title:e.subject},clip(e.subject,64)),e.code?h('div',{class:'tiny muted'},e.code):null),
-        h('td',{class:'small',dir:'auto'},clip(e.reason,240),e.limit?h('div',{class:'tiny muted'},limitText(e.limit)):null));
+        h('td',{class:'small'},h('div',{class:'mono tiny',style:{overflowWrap:'anywhere'},title:e.subject},clip(e.subject,160)),e.code?h('div',{class:'tiny muted'},e.code):null),
+        h('td',{class:'small rs',dir:'auto',style:{minWidth:'300px'}},clip(e.reason,900),e.limit?h('div',{class:'tiny muted'},limitText(e.limit)):null));
       tr.addEventListener('click',function(){openEvent(e);});
       tr.addEventListener('keydown',function(ev){if(ev.key==='Enter')openEvent(e);});
       tb.append(tr);
@@ -2009,7 +2353,7 @@ function buildJobPane(p,trail,j){
   if(I.why)body.append(h('div',{class:'callout'+(j.status==='failed'?' bad':j.status==='cancelled'||j.status==='completed'?' info':'')},I.why));
   body.append(sec('Job',kvl([['Kind',h('span',{class:'mono tiny'},j.kind)],['Status',chip(j.status,I.tone)],j.last_error_code?['Code',h('span',{class:'mono tiny'},j.last_error_code)]:null,['Attempts',(j.attempts||0)+' of '+(j.max_attempts||'—')],
     pl.source_id?['Source',h('span',null,(pl.source_kind||'')+' ',idChip(pl.source_id),pl.source_version?h('span',{class:'mono tiny muted'},' v'+pl.source_version):null)]:null,
-    pl.mode?['Mode',pl.mode]:null,I.calls?['Provider calls',String(I.calls)]:null,I.produced?['Result',I.produced]:null,['Created',h('span',{class:'mono tiny'},j.created_at||'—')],['Job',idChip(j.id)]])));
+    pl.mode?['Mode',pl.mode]:null,I.calls?['Provider calls',String(I.calls)]:null,I.produced?['Result',I.produced]:null,['Created',h('span',{class:'mono tiny'},j.created_at||'—')],j.run_after?['Eligible after',h('span',{class:'mono tiny',title:'run_after is eligibility, not an observed start'},j.run_after)]:null,['Job',idChip(j.id)]])));
   if(I.nodes.length)body.append(sec('Attempts',I.nodes.map(function(n){var o=isObj(n.output)?n.output:{};return h('div',{class:'small',style:{padding:'3px 0',display:'flex',gap:'8px',alignItems:'center'}},nodeLink(n.id,'Attempt '+((n.input||{}).attempt||'?')),statusChip(n.status),o.outcome?chip(o.outcome,'line'):null,h('span',{class:'tiny muted'},fmtMs(n._d)));})));
   /* understanding: raw → validated → persisted */
   var infer=null,res=null;Object.keys(I.ids).forEach(function(id){var n=M.byId[id];if(!n)return;if(/understanding\.Infer$/.test(n.operation))infer=n;if(/understanding\.Resolve$/.test(n.operation))res=n;});
@@ -2157,7 +2501,7 @@ function buildNodePane(e,trail){
     else if(tab==='input')dataTab(body,n.input);
     else if(tab==='output')dataTab(body,n.output);
     else if(tab==='prompt')promptTab(body,all);
-    else dataTab(body,n);
+    else rawTab(body,n,e,draw);
     body.scrollTop=e.state.scroll[tab]||0;
   }
   e.el.append(paneHead(e,trail,{kind:kind,crumbs:crumbsFor(n),meta:meta,tabs:tabEl}),body);
@@ -2189,17 +2533,22 @@ function insideSection(n){
 
 function nodeSummary(body,n,L,C,all,inner,col){
   var M=S.M,u=usageOf(all);
-  var errs=(n.status&&n.status!=='success'?['Status: '+n.status]:[]).concat(errorsOf(all));
+  var errs=(n.status&&!/^(success|skipped|running|cancelled)$/.test(n.status)?['Status: '+n.status]:[]).concat(errorsOf(all));
   var eb=errBox(errs);if(eb)body.append(eb);
+  var nb=nodeNotes(n);if(nb)body.append(nb);
   var pct=n._d/M.total*100;
-  var st=h('div',{class:'stats'},stat('Duration',fmtMs(n._d)),stat('Started','+'+fmtMs(n._s)),stat('Share of turn',pct>=1?Math.round(pct)+'%':'<1%'));
+  var st=h('div',{class:'stats'},stat('Duration',fmtMs(n._d),{sub:n._open?'open at checkpoint':null,title:'Inclusive elapsed wall time: includes waiting, child processing and retries owned by this scope. Not CPU time; never sum it down a tree.'}),
+    n.self_duration_ns!=null?stat('Self time',fmtMs(n.self_duration_ns/1e6),{title:'Uncovered wall time inside this scope: duration minus the union of direct-child intervals (overlapping children subtracted once). May include waiting not represented by a child. Do not sum across overlapping lanes.'}):null,
+    stat('Started','+'+fmtMs(n._s)),stat('Share of observed span',pct>=1?Math.round(pct)+'%':'<1%',{title:'Inclusive duration relative to the whole observed span (including background work)'}));
+  if(u.attempts||u.http)add(st,[stat('Provider attempts',u.attempts),stat('HTTP dispatches',u.http,{title:'Observed http_dispatch events. A prepared-but-undispatched request, cache hit or join is not counted.'}),u.unknown?stat('Usage unknown',u.unknown,{tone:'warn',title:'Attempts without reported usage. Unknown is not zero or free.'}):null]);
   if(u.any){
-    st.append(stat('Tokens',fmtN(u.inTok)+' → '+fmtN(u.outTok),{title:u.cached?fmtN(u.cached)+' cached':null}),stat('Cost',fmtCost(u.cost)));
+    st.append(stat('Tokens',fmtN(u.inTok)+' → '+fmtN(u.outTok),{title:u.cached?fmtN(u.cached)+' cached (included in input, not additional)':null}),stat('Cost',u.cost>0?fmtCost(u.cost):'—',{title:u.cost>0?'Estimate, not an invoice':'No priced cost recorded: unpriced/unknown, not proof of free execution'}));
     if(u.models.size)st.append(stat('Model',Array.from(u.models)[0],{title:Array.from(u.models).join(', ')}));
   }
   body.append(h('div',{class:'ds'},st,h('div',{class:'tl',title:'Position within the turn'},h('i',{style:{left:(n._s/M.total*100)+'%',width:Math.max(.5,n._d/M.total*100)+'%',background:col}}))));
   highlights(body,n,all);
   var ins=insideSection(n);if(ins)body.append(ins);
+  var ps=providerSection(all);if(ps)body.append(ps);
   /* usage */
   if(u.any||u.adapter.length||u.est.length){
     var tb=h('tbody');
@@ -2230,7 +2579,8 @@ function nodeSummary(body,n,L,C,all,inner,col){
     if(ids[e.to]&&!ids[e.from])inL.push(e);else if(ids[e.from]&&!ids[e.to])outL.push(e);});
   function linkList(arr,isIn){
     var m=h('div',null);
-    arr.slice(0,30).forEach(function(e){var o=isIn?e.from:e.to;m.append(h('div',{class:'small',style:{padding:'3px 0'}},isIn?'←':'→',' ',nodeLink(o),' ',h('span',{class:'mono tiny muted'},e.from_path+' → '+e.to_path),e.relation?' ':'',e.relation?chip(e.relation,'line'):null));});
+    arr=arr.slice().sort(function(a,b){return (b.evidence==='instrumented_binding')-(a.evidence==='instrumented_binding');});
+    arr.slice(0,30).forEach(function(e){var o=isIn?e.from:e.to;m.append(h('div',{class:'small',style:{padding:'3px 0'}},isIn?'←':'→',' ',nodeLink(o),' ',h('span',{class:'mono tiny muted'},e.from_path+' → '+e.to_path),' ',e.evidence==='instrumented_binding'?chip('observed '+(e.relation||'binding'),'acc','Instrumented binding: an observed transfer'+(e.relation==='copy'?' (equal expanded JSON)':e.relation==='transform'?' (a transformation)':e.relation==='regeneration'?' (retained historical contract value)':'')):chip('same value · non-causal','line','Exact JSON equality only. It is not evidence of an execution dependency')));});
     if(arr.length>30)m.append(muted('+'+(arr.length-30)+' more'));
     return m;
   }
@@ -2240,12 +2590,17 @@ function nodeSummary(body,n,L,C,all,inner,col){
     if(outL.length)lb.append(h('div',{class:'tiny muted',style:{margin:'8px 0 2px'}},'OUT · '+outL.length),linkList(outL,false));
     body.append(fold('Data links',{count:inL.length+' in · '+outL.length+' out'},lb));
   }
+  var ss=storageSection(n);if(ss)body.append(ss);
+  var as_=artifactsSection(n);if(as_)body.append(as_);
   /* timing */
   var par=L&&L.par.length?L.par:null;
   body.append(fold('Timing & identity',{},kvl([
     ['Started',h('span',{class:'mono tiny'},n.started_at||'—')],
-    ['Ended',h('span',{class:'mono tiny'},n.ended_at||'—')],
-    n.sequence!=null?['Sequence','#'+n.sequence]:null,
+    ['Ended',h('span',{class:'mono tiny'},n.ended_at||(n._open?'not ended (running at checkpoint)':'—'))],
+    ['Execution mode',n.execution_mode==='detached'?'detached — independent lifetime':n.execution_mode==='scoped'?'scoped — attached to the current processing scope':'unknown (not recorded in historical nodes; not implied synchronous)'],
+    n.self_duration_ns!=null?['Self time',fmtMs(n.self_duration_ns/1e6)]:null,
+    n.reason?['Reason',n.reason]:null,
+    n.sequence!=null?['Registration #','#'+n.sequence+' (registration order under the recorder lock; not a dependency chain)']:null,
     par?['Parallel with',chips(par.map(function(p){return chip(p.label,'line');}))]:null,
     ['Operation',h('span',{class:'mono tiny'},n.operation)],
     ['Node',idChip(n.id)]])));
@@ -2261,7 +2616,7 @@ function highlights(body,n,all){
     var meta=o.meta||{},items=o.items||[];
     var cand=all.reduce(function(a,x){return a+(x.artifacts||[]).filter(function(y){return y.kind==='retrieval_candidate';}).length;},0);
     var emb=all.filter(function(x){return /embedding\.Embed$/.test(x.operation);});
-    var misses=all.filter(function(x){return /cache_miss$/.test(x.operation);}).length;
+    var misses=all.filter(function(x){return /cache_miss$/.test(x.operation)||(x.embedding&&x.embedding.record_kind==='consumer'&&x.embedding.cache_outcome==='miss');}).length;
     var s=h('div',{class:'stats'},stat('Candidates',fmtN(cand)),stat('Selected',items.length),stat('Embeddings',emb.length,{sub:misses?misses+' miss'+(misses>1?'es':''):null}),
       meta.hops!=null?stat('Hops',meta.hops):null,o.took!=null?stat('Search',fmtMs(o.took/1e6)):null);
     var flags=[];(meta.strategies||[]).forEach(function(x){flags.push(chip(x,'line'));});
@@ -2271,7 +2626,7 @@ function highlights(body,n,all){
     body.append(sec('Retrieval',s,flags.length?h('div',{style:{marginTop:'10px'}},chips(flags)):null,qs.length?h('div',{style:{marginTop:'8px'}},qs):null));
     if(items.length)body.append(fold('Retrieved items',{count:items.length},V(items.map(function(it){return {source:it.source,kind:it.kind,score:it.score,status:it.status,text:it.text,id:it.id};}),{d:0})));
   }
-  if(/assembler\.(Layers|final)$/.test(op)&&isObj(o)&&isObj(o.layer_tokens)){
+  if(/(assembler\.(Layers|final)|context\.Layers)$/.test(op)&&isObj(o)&&isObj(o.layer_tokens)){
     var lt=o.layer_tokens,tot=Object.keys(lt).reduce(function(a,k){return a+lt[k];},0)||1;
     var cols={active:'#7c3aed',persistent:'#2563eb',recent:'#0d9488',retrieved:'#ea580c'};
     body.append(sec('Context · '+fmtN(o.token_estimate!=null?o.token_estimate:tot)+' tokens',
@@ -2298,13 +2653,15 @@ function highlights(body,n,all){
     body.append(sec('Decisions',chips([chip((acc||[]).length+' accepted','good'),chip((rej||[]).length+' rejected',(rej||[]).length?'bad':'line')]),
       (rej||[]).length?h('div',{style:{marginTop:'10px'}},fold('Rejected',{count:rej.length},V(rej,{d:0}))):null));
   }
-  if(/lifecycle\.Complete$/.test(op)){
+  if(/lifecycle\.Complete$/.test(op)||(/finalizer\.Complete$/.test(op)&&M.commit===n)){
+    if(/finalizer\.Complete$/.test(op))body.append(h('div',{class:'callout info'},'Response persistence. Staged writes in transaction_pending artifacts are proposals, not proof of commit: rely on this step\'s status and the “persisted” entries in the ledger.'));
     body.append(sec('Transaction',chips([n.status==='success'?chip('Committed','good'):chip(n.status,'bad'),M.jobs.length?chip(M.jobs.length+' background jobs',jobsTone(M.jobs)):null])));
     if(M.jobs.length)body.append(fold('Background jobs',{count:M.jobs.length},M.jobs.map(function(j){var r=h('div',{class:'evr',role:'button',tabindex:'0'},chip(jobStatusLabel(j),jobStatusTone(j)),h('span',{class:'small'},jobKindLabel(j)),h('span',{class:'tiny muted mono'},sid(j.id)+'… · '+j.attempts+'/'+j.max_attempts));r.addEventListener('click',function(){openJob(j);});return r;})));
   }
   if(/conversation\.Stream$/.test(op)&&isObj(o)){
     var cu=o.usage||{};
-    body.append(sec('Conversation reply',h('div',{class:'stats'},stat('First token',o.ttft_ms!=null?fmtMs(o.ttft_ms):'—'),stat('Characters',o.text!=null?fmtN(String(o.text).length):'—'),cu.out_tokens!=null?stat('Output tokens',fmtN(cu.out_tokens)):null),
+    body.append(sec('Conversation reply',h('div',{class:'stats'},stat('First token',o.ttft_ms!=null?fmtMs(o.ttft_ms):'—',{title:'Measured from the start of the Conversation role to its first text chunk — not from request admission'}),
+      (function(){var b0=S.trace.response_started_at||S.trace.started_at,d=o.first_token_at?ts(o.first_token_at)-ts(b0):NaN;return isNaN(d)?null:stat('First token · from request',fmtMs(d),{title:'first_token_at minus response_started_at (backend clock); not client receipt'});})(),stat('Characters',o.text!=null?fmtN(String(o.text).length):'—'),cu.out_tokens!=null?stat('Output tokens',fmtN(cu.out_tokens)):null),
       h('div',{class:'small muted',style:{margin:'8px 0'}},'Plain text only: this call proposes no state. Persistent understanding is produced later by the Understanding job.'),
       fold('Reply text',{count:o.text!=null?fmtN(String(o.text).length)+' chars':null},textBlock(o.text==null?'—':o.text,false))));
   }
@@ -2322,17 +2679,40 @@ function highlights(body,n,all){
     var jc=[chip('attempt '+(n.input.attempt||'?')+(oo.max_attempts?' of '+oo.max_attempts:''),'line')];
     if(oo.outcome)jc.push(chip(oo.outcome,oo.outcome==='failed'?'bad':/^(computed|committed)$/.test(oo.outcome)?'good':'line','Outcome of this attempt'));
     if(jj)jc.push(chip('queue: '+jobStatusLabel(jj),jobStatusTone(jj),'Last committed queue state'));
+    if(n.input.job_kind&&n.input.job_kind!==n.input.kind)jc.push(chip(n.input.job_kind,'line','Durable job kind'));
+    if(n.input.parent_job_id)jc.push(chip('spawned by job '+sid(n.input.parent_job_id)+(n.input.parent_job_attempt!=null?' · attempt '+n.input.parent_job_attempt:''),'line','Known durable parent correlation'));
+    else if(n.input.correlation_known===false)jc.push(chip('parent unknown','line','No durable parent correlation is known. A parent is never inferred from chronology.'));
+    if(n._det)jc.push(chip('detached','line','Independent lifetime; the turn root is an ownership parent, not something the response waited for'));
     var why=jj?jobInfo(jj).why:'';
     body.append(sec(/understanding/.test(op)?'Understanding job':'Embedding job',chips(jc),why?h('div',{class:'callout info',style:{marginTop:'10px',marginBottom:0}},why):null,
       jj?h('div',{style:{marginTop:'10px'}},h('button',{class:'btn sm',type:'button',onclick:function(){openJob(jj);}},'Open job')):h('div',{class:'small muted',style:{marginTop:'8px'}},'The queue row for this job is not in this file.')));
   }
-  if(/embedding\.Embed$/.test(op)){
-    var em=n.embedding||{},ei=isObj(n.input)?n.input:{};
-    var reuse=em.cache_outcome==='hit'?'Reused a cached vector — no API call':em.cache_outcome==='inflight'?'Joined an identical in-flight request — no API call of its own':em.cache_outcome==='miss'?'Cache miss — computed by the provider ('+(em.provider_requests!=null?em.provider_requests:'?')+' request'+(em.provider_requests===1?'':'s')+')':'';
-    body.append(sec('Embedding request',kvl([['Consumer',h('span',{class:'mono tiny'},em.consumer||ei.consumer||'—')],ei.purpose?['Purpose',ei.purpose==='query'?'Search query (not indexed)':'Index a source revision']:null,
+  if(/embedding\.(Embed|compute)$/.test(op)){
+    var em=n.embedding||{},ei=isObj(n.input)?n.input:{},isComp=em.record_kind==='computation'||/compute$/.test(op);
+    var reuse=em.cache_outcome==='hit'?'Reused a cached vector — no computation, no provider call':em.cache_outcome==='inflight'?'Joined another computation in flight — this consumer made no request or attempt of its own and is not charged again':em.cache_outcome==='miss'?'Cache miss — started one independent shared computation ('+(em.provider_requests!=null?em.provider_requests:'?')+' request'+(em.provider_requests===1?'':'s')+', '+(em.provider_attempts!=null?em.provider_attempts:'?')+' attempt'+(em.provider_attempts===1?'':'s')+')':'';
+    var ns=function(v){return v!=null?fmtMs(v/1e6):null;};
+    body.append(sec(isComp?'Embedding computation (shared, detached)':'Embedding consumer',kvl([
+      ['Record',em.record_kind||(isComp?'computation':'consumer')],
+      ['Consumer',h('span',{class:'mono tiny'},em.consumer||ei.consumer||'—')],
+      ei.purpose?['Purpose',ei.purpose==='query'?'Search query (not indexed)':'Index a source revision']:null,
       (em.source_kind||ei.source_kind)?['Source',h('span',null,(em.source_kind||ei.source_kind)+' ',idChip(em.source_id||ei.source_id),(em.source_version||ei.source_version)?h('span',{class:'mono tiny muted'},' v'+(em.source_version||ei.source_version)):null)]:null,
-      reuse?['Provider',reuse]:null,em.outcome?['Outcome',statusChip(em.outcome)]:null,em.reason?['Reason',em.reason]:null]),
+      em.cache_outcome?['Cache',chip(em.cache_outcome,em.cache_outcome==='miss'?'warn':'line')]:null,
+      reuse?['Provider',reuse]:null,
+      em.outcome?['Outcome',statusChip(em.outcome)]:null,em.reason?['Reason',em.reason]:null,
+      em.provider?['Model',(em.provider||'')+' · '+(em.model||'—')+(em.dimensions?' · '+em.dimensions+'d':'')]:null,
+      ns(em.wait_duration_ns)?['Consumer wait',ns(em.wait_duration_ns)]:null,
+      ns(em.compute_duration_ns)?['Compute',ns(em.compute_duration_ns)+' (service observation — not another node to add to the timeline)']:null,
+      em.computation_id?['Computation',idChip(em.computation_id)]:null,
+      em.input_hash?['Input hash',h('span',{class:'mono tiny',title:em.input_hash},em.input_hash.slice(0,16)+'…')]:null,
+      em.origin_node_id?['Origin (metadata)',h('span',{class:'mono tiny'},(em.origin_trace_id?sid(em.origin_trace_id)+' · ':'')+em.origin_node_id+(em.origin_turn_id?' · turn '+sid(em.origin_turn_id):''))]:null]),
+      em.cache_outcome==='miss'&&!isComp?h('div',{class:'small muted',style:{marginTop:'8px'}},'The consumer wait and the shared computation have separate lifetimes and outcomes: the wait can time out or be cancelled while the computation completes and serves another consumer. Consumer and computation counters describe the same work; do not add them.'):null,
+      em.origin_node_id?h('div',{class:'small muted',style:{marginTop:'6px'}},'Origin IDs identify the original consumer, which may be in another file. They are metadata, not a local edge.'):null,
       ei.text!=null?fold('Embedded text',{count:fmtN(ei.chars!=null?ei.chars:String(ei.text).length)+' chars'},textBlock(ei.text,false)):null));
+    var evs=(n.artifacts||[]).filter(function(a){return a.kind==='embedding_cache'||a.name==='cache_event';});
+    if(evs.length)body.append(fold('Cache events',{count:evs.length},h('div',null,evs.map(function(a){var v=isObj(a.value)?a.value:{},t=ts(v.at);return h('div',{class:'small',style:{padding:'3px 0',display:'flex',gap:'8px',flexWrap:'wrap',alignItems:'baseline'}},h('span',{class:'mono tiny muted'},isNaN(t)?'—':'+'+fmtMs(t-S.M.t0)),h('b',null,v.event||a.name),v.cache_outcome?chip(v.cache_outcome,'line'):null,v.outcome?chip(v.outcome,v.outcome==='success'?'good':'warn'):null,v.reason?h('span',{class:'muted'},v.reason):null,v.error?h('span',{style:{color:'var(--bad)'}},typeof v.error==='string'?v.error:JSON.stringify(v.error)):null);}))));
+  }
+  if(op==='turn.Unobserved'){
+    body.append(h('div',{class:'callout info'},'No foreground response was captured for this turn. The background work below is attached to this placeholder for navigation only — it does not imply the response waited for it, and no user-response latency exists.'));
   }
 }
 
