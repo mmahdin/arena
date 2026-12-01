@@ -1,0 +1,3959 @@
+{
+  "schema": "user_execution.v1",
+  "user_id": "fcfbde5b-04a2-595a-94e8-eb6f8173413a",
+  "observation_started_at": "2026-11-30T11:00:00.000Z",
+  "observation_ended_at": "2026-11-30T11:00:00.400Z",
+  "consistency": "read_committed_observation_window",
+  "identity": [
+    {
+      "id": "fcfbde5b-04a2-595a-94e8-eb6f8173413a",
+      "created_at": "2026-11-30T09:50:00.000Z",
+      "display_name": "کاربر آزمایشی",
+      "conversation_style": "balanced",
+      "onboarding_completed_at": "2026-11-30T09:55:00.000Z",
+      "phone": null
+    }
+  ],
+  "conversations": [
+    {
+      "id": "ac483f9f-2587-5a7c-b50d-33e26fdbe954",
+      "title": "آمادگی برای ارائه",
+      "created_at": "2026-11-30T10:00:00.000Z",
+      "updated_at": "2026-11-30T10:20:01.100Z"
+    },
+    {
+      "id": "8f2ccf13-8e00-592c-b86c-4e46255410e0",
+      "title": "گفت‌وگو درباره ارائه",
+      "created_at": "2026-11-30T10:10:00.000Z",
+      "updated_at": "2026-11-30T10:10:00.500Z"
+    }
+  ],
+  "messages": [
+    {
+      "id": "10000000-0000-4000-8000-000000000005",
+      "conversation_id": "ac483f9f-2587-5a7c-b50d-33e26fdbe954",
+      "turn_id": "10000000-0000-4000-8000-000000000002",
+      "role": "user",
+      "content": "Synthetic scenario: I am preparing for a fictional team presentation and would like to talk through what feels difficult. Synthetic scenario: I am preparing for a fictional team presentation and would like to talk through what feels difficult. Synthetic scenario: I am preparing for a fictional team presentation and would like to talk through what feels difficult. ",
+      "message_order": 1,
+      "created_at": "2026-11-30T10:00:00.000Z"
+    },
+    {
+      "id": "0550636f-da8f-5cb0-9c7b-16d65dd119bd",
+      "conversation_id": "ac483f9f-2587-5a7c-b50d-33e26fdbe954",
+      "turn_id": "10000000-0000-4000-8000-000000000002",
+      "role": "assistant",
+      "content": "We can explore what makes that presentation feel difficult.",
+      "message_order": 2,
+      "created_at": "2026-11-30T10:00:00.500Z"
+    },
+    {
+      "id": "16020334-039c-5adb-b9bc-70546ee2023a",
+      "conversation_id": "8f2ccf13-8e00-592c-b86c-4e46255410e0",
+      "turn_id": "375e145e-6220-5d52-bea9-005953f2de8a",
+      "role": "user",
+      "content": "Synthetic scenario: I am preparing for a fictional team presentation and would like to talk through what feels difficult. Synthetic scenario: I am preparing for a fictional team presentation and would like to talk through what feels difficult. Synthetic scenario: I am preparing for a fictional team presentation and would like to talk through what feels difficult. ",
+      "message_order": 1,
+      "created_at": "2026-11-30T10:10:00.000Z"
+    },
+    {
+      "id": "c40946c3-33e0-5efd-ab0c-c9302c660548",
+      "conversation_id": "8f2ccf13-8e00-592c-b86c-4e46255410e0",
+      "turn_id": "375e145e-6220-5d52-bea9-005953f2de8a",
+      "role": "assistant",
+      "content": "We can explore what makes that presentation feel difficult.",
+      "message_order": 2,
+      "created_at": "2026-11-30T10:10:00.500Z"
+    },
+    {
+      "id": "8b4d5672-b2a1-57cf-bf54-a60c8f0f91bf",
+      "conversation_id": "ac483f9f-2587-5a7c-b50d-33e26fdbe954",
+      "turn_id": "95b31509-2fb4-557a-a5dd-855e5a63416d",
+      "role": "user",
+      "content": "برای ارائه فردا چه‌طور آماده بشم؟",
+      "message_order": 3,
+      "created_at": "2026-11-30T10:20:00.000Z"
+    },
+    {
+      "id": "ca429f9a-450a-5f0d-a7db-f73236ba0db9",
+      "conversation_id": "ac483f9f-2587-5a7c-b50d-33e26fdbe954",
+      "turn_id": "95b31509-2fb4-557a-a5dd-855e5a63416d",
+      "role": "assistant",
+      "content": "می‌خوای اول درباره چیزی که بیشتر نگرانش هستی صحبت کنیم؟",
+      "message_order": 4,
+      "created_at": "2026-11-30T10:20:01.100Z"
+    }
+  ],
+  "turns": [
+    {
+      "id": "10000000-0000-4000-8000-000000000002",
+      "conversation_id": "ac483f9f-2587-5a7c-b50d-33e26fdbe954",
+      "user_message_id": "10000000-0000-4000-8000-000000000005",
+      "assistant_message_id": "0550636f-da8f-5cb0-9c7b-16d65dd119bd",
+      "status": "completed",
+      "created_at": "2026-11-30T10:00:00.000Z",
+      "completed_at": "2026-11-30T10:00:00.500Z",
+      "session_id": "c11f7f7c-ca55-5c8b-91c0-15be05a4520d"
+    },
+    {
+      "id": "375e145e-6220-5d52-bea9-005953f2de8a",
+      "conversation_id": "8f2ccf13-8e00-592c-b86c-4e46255410e0",
+      "user_message_id": "16020334-039c-5adb-b9bc-70546ee2023a",
+      "assistant_message_id": "c40946c3-33e0-5efd-ab0c-c9302c660548",
+      "status": "completed",
+      "created_at": "2026-11-30T10:10:00.000Z",
+      "completed_at": "2026-11-30T10:10:00.500Z",
+      "session_id": "5545b10b-0e83-56dc-9402-fb063fe7ec06"
+    },
+    {
+      "id": "95b31509-2fb4-557a-a5dd-855e5a63416d",
+      "conversation_id": "ac483f9f-2587-5a7c-b50d-33e26fdbe954",
+      "user_message_id": "8b4d5672-b2a1-57cf-bf54-a60c8f0f91bf",
+      "assistant_message_id": "ca429f9a-450a-5f0d-a7db-f73236ba0db9",
+      "status": "completed",
+      "created_at": "2026-11-30T10:20:00.000Z",
+      "completed_at": "2026-11-30T10:20:01.100Z",
+      "session_id": "c11f7f7c-ca55-5c8b-91c0-15be05a4520d"
+    }
+  ],
+  "current_memory": {
+    "profile": [
+      {
+        "user_id": "fcfbde5b-04a2-595a-94e8-eb6f8173413a",
+        "display_name": "کاربر آزمایشی",
+        "conversation_style": "balanced",
+        "onboarding_completed_at": "2026-11-30T09:55:00.000Z",
+        "updated_at": "2026-11-30T10:20:01.100Z"
+      }
+    ],
+    "operational_state": [
+      {
+        "user_id": "fcfbde5b-04a2-595a-94e8-eb6f8173413a",
+        "locale": "fa",
+        "tz": "UTC",
+        "risk_level": "none",
+        "memory_paused": false,
+        "prefs_json": "{}",
+        "version": 2
+      }
+    ],
+    "sessions": [
+      {
+        "id": "c11f7f7c-ca55-5c8b-91c0-15be05a4520d",
+        "user_id": "fcfbde5b-04a2-595a-94e8-eb6f8173413a",
+        "conversation_id": "ac483f9f-2587-5a7c-b50d-33e26fdbe954",
+        "started_at": "2026-11-30T10:00:00.000Z",
+        "last_activity_at": "2026-11-30T10:20:01.100Z",
+        "closed_at": null,
+        "close_reason": null,
+        "mode": "exploring",
+        "summary": "",
+        "turn_count": 2,
+        "version": 2
+      },
+      {
+        "id": "5545b10b-0e83-56dc-9402-fb063fe7ec06",
+        "user_id": "fcfbde5b-04a2-595a-94e8-eb6f8173413a",
+        "conversation_id": "8f2ccf13-8e00-592c-b86c-4e46255410e0",
+        "started_at": "2026-11-30T10:10:00.000Z",
+        "last_activity_at": "2026-11-30T10:10:00.500Z",
+        "closed_at": null,
+        "close_reason": null,
+        "mode": "exploring",
+        "summary": "",
+        "turn_count": 1,
+        "version": 2
+      }
+    ],
+    "topics": [
+      {
+        "id": "b79c93e0-86a0-5819-9526-734f81e0cfb3",
+        "user_id": "fcfbde5b-04a2-595a-94e8-eb6f8173413a",
+        "title": "آمادگی برای ارائه",
+        "status": "active",
+        "created_at": "2026-11-30T10:20:01.100Z",
+        "updated_at": "2026-11-30T10:20:01.100Z",
+        "version": 1
+      }
+    ],
+    "memory_items": [
+      {
+        "id": "4f7f6ddb-21e7-5357-bcac-479f31054a6a",
+        "kind": "goal",
+        "content": "آماده شدن برای یک ارائه آزمایشی",
+        "content_enc": null,
+        "status": "active",
+        "topic_ids_json": "[\"b79c93e0-86a0-5819-9526-734f81e0cfb3\"]",
+        "source_json": "{\"turn_id\":\"95b31509-2fb4-557a-a5dd-855e5a63416d\",\"message_id\":\"8b4d5672-b2a1-57cf-bf54-a60c8f0f91bf\"}",
+        "version": 1,
+        "created_at": "2026-11-30T10:20:01.100Z",
+        "updated_at": "2026-11-30T10:20:01.100Z",
+        "valid_from": "2026-11-30T10:20:01.100Z",
+        "valid_to": null,
+        "pinned": false,
+        "epistemic": "reported",
+        "confidence": "high",
+        "entities_json": "[]",
+        "tags_json": "[\"presentation\"]",
+        "sensitivity": "normal",
+        "importance": 0.7,
+        "supersedes_id": null,
+        "superseded_by_id": null,
+        "cluster_id": null,
+        "support_n": 1,
+        "contradict_n": 0,
+        "sessions_n": 1,
+        "last_confirmed_at": "2026-11-30T10:20:01.100Z",
+        "last_used_at": null
+      }
+    ],
+    "memory_evidence": [],
+    "follow_ups": []
+  },
+  "historical_evidence": {
+    "memory_versions": [
+      {
+        "item_id": "4f7f6ddb-21e7-5357-bcac-479f31054a6a",
+        "version": 1,
+        "snapshot_json": "{\"id\":\"4f7f6ddb-21e7-5357-bcac-479f31054a6a\",\"kind\":\"goal\",\"content\":\"آماده شدن برای یک ارائه آزمایشی\",\"content_enc\":null,\"status\":\"active\",\"topic_ids_json\":\"[\\\"b79c93e0-86a0-5819-9526-734f81e0cfb3\\\"]\",\"source_json\":\"{\\\"turn_id\\\":\\\"95b31509-2fb4-557a-a5dd-855e5a63416d\\\",\\\"message_id\\\":\\\"8b4d5672-b2a1-57cf-bf54-a60c8f0f91bf\\\"}\",\"version\":1,\"created_at\":\"2026-11-30T10:20:01.100Z\",\"updated_at\":\"2026-11-30T10:20:01.100Z\",\"valid_from\":\"2026-11-30T10:20:01.100Z\",\"valid_to\":null,\"pinned\":false,\"epistemic\":\"reported\",\"confidence\":\"high\",\"entities_json\":\"[]\",\"tags_json\":\"[\\\"presentation\\\"]\",\"sensitivity\":\"normal\",\"importance\":0.7,\"supersedes_id\":null,\"superseded_by_id\":null,\"cluster_id\":null,\"support_n\":1,\"contradict_n\":0,\"sessions_n\":1,\"last_confirmed_at\":\"2026-11-30T10:20:01.100Z\",\"last_used_at\":null}",
+        "content_enc": null,
+        "created_at": "2026-11-30T10:20:01.100Z"
+      }
+    ],
+    "topic_versions": [],
+    "memory_operations": [],
+    "memory_batches": [],
+    "turn_decisions": [],
+    "memory_feedback": [],
+    "turn_traces": []
+  },
+  "executions": {
+    "attempts": [
+      {
+        "id": "da1439a6-61ee-5096-b64d-4aedfe472078",
+        "turn_id": "10000000-0000-4000-8000-000000000002",
+        "job_id": null,
+        "job_attempt": null,
+        "execution_kind": "turn",
+        "kind": "embed",
+        "component": "embedding",
+        "provider": "synthetic",
+        "model": "synthetic-embedding",
+        "started_at": "2026-11-30T10:00:00.023Z",
+        "finished_at": "2026-11-30T10:00:00.119Z",
+        "status": "succeeded",
+        "failure_kind": null,
+        "input_tokens": 15,
+        "output_tokens": 0,
+        "cached_tokens": 0,
+        "reasoning_tokens": null,
+        "cost_status": "unknown",
+        "cost_micro_usd": null
+      },
+      {
+        "id": "dc06ee7c-1550-5e5a-a1ab-491c667ce57b",
+        "turn_id": "10000000-0000-4000-8000-000000000002",
+        "job_id": null,
+        "job_attempt": null,
+        "execution_kind": "turn",
+        "kind": "llm",
+        "component": "conversation",
+        "provider": "synthetic",
+        "model": "synthetic-conversation",
+        "started_at": "2026-11-30T10:00:00.211Z",
+        "finished_at": "2026-11-30T10:00:00.469Z",
+        "status": "succeeded",
+        "failure_kind": null,
+        "input_tokens": 100,
+        "output_tokens": 16,
+        "cached_tokens": 20,
+        "reasoning_tokens": null,
+        "cost_status": "unknown",
+        "cost_micro_usd": null
+      },
+      {
+        "id": "5be73fe3-5c50-523b-9758-c9b306748074",
+        "turn_id": "10000000-0000-4000-8000-000000000002",
+        "job_id": "10000000-0000-4000-8000-000000000003",
+        "job_attempt": 1,
+        "execution_kind": "job",
+        "kind": "llm",
+        "component": "understanding",
+        "provider": "synthetic",
+        "model": "synthetic-understanding",
+        "started_at": "2026-11-30T10:00:01.110Z",
+        "finished_at": "2026-11-30T10:00:01.590Z",
+        "status": "succeeded",
+        "failure_kind": null,
+        "input_tokens": 130,
+        "output_tokens": 30,
+        "cached_tokens": 20,
+        "reasoning_tokens": null,
+        "cost_status": "unknown",
+        "cost_micro_usd": null
+      },
+      {
+        "id": "be32fe4e-4cd0-5196-98d8-63f4f1825966",
+        "turn_id": "375e145e-6220-5d52-bea9-005953f2de8a",
+        "job_id": null,
+        "job_attempt": null,
+        "execution_kind": "turn",
+        "kind": "embed",
+        "component": "embedding",
+        "provider": "synthetic",
+        "model": "synthetic-embedding",
+        "started_at": "2026-11-30T10:10:00.023Z",
+        "finished_at": "2026-11-30T10:10:00.119Z",
+        "status": "succeeded",
+        "failure_kind": null,
+        "input_tokens": 15,
+        "output_tokens": 0,
+        "cached_tokens": 0,
+        "reasoning_tokens": null,
+        "cost_status": "unknown",
+        "cost_micro_usd": null
+      },
+      {
+        "id": "3df15603-72ec-504e-bb47-d25edcf36957",
+        "turn_id": "375e145e-6220-5d52-bea9-005953f2de8a",
+        "job_id": null,
+        "job_attempt": null,
+        "execution_kind": "turn",
+        "kind": "llm",
+        "component": "conversation",
+        "provider": "synthetic",
+        "model": "synthetic-conversation",
+        "started_at": "2026-11-30T10:10:00.211Z",
+        "finished_at": "2026-11-30T10:10:00.469Z",
+        "status": "succeeded",
+        "failure_kind": null,
+        "input_tokens": 100,
+        "output_tokens": 16,
+        "cached_tokens": 20,
+        "reasoning_tokens": 0,
+        "cost_status": "unknown",
+        "cost_micro_usd": null
+      },
+      {
+        "id": "ac51fca0-d191-5cf6-bf23-10e39a833249",
+        "turn_id": "375e145e-6220-5d52-bea9-005953f2de8a",
+        "job_id": "6ccfc969-946b-58ec-abcb-be25e0fbdba5",
+        "job_attempt": 1,
+        "execution_kind": "job",
+        "kind": "llm",
+        "component": "understanding",
+        "provider": "synthetic",
+        "model": "synthetic-understanding",
+        "started_at": "2026-11-30T10:10:01.110Z",
+        "finished_at": "2026-11-30T10:10:01.590Z",
+        "status": "succeeded",
+        "failure_kind": null,
+        "input_tokens": 130,
+        "output_tokens": 30,
+        "cached_tokens": 20,
+        "reasoning_tokens": 0,
+        "cost_status": "unknown",
+        "cost_micro_usd": null
+      },
+      {
+        "id": "8b3c425e-1337-50f0-b98a-f5f8f2838211",
+        "turn_id": "95b31509-2fb4-557a-a5dd-855e5a63416d",
+        "job_id": null,
+        "job_attempt": null,
+        "execution_kind": "turn",
+        "kind": "chat",
+        "component": "conversation",
+        "provider": "openai",
+        "model": "gpt-6.1-terra",
+        "started_at": "2026-11-30T10:20:00.000Z",
+        "finished_at": "2026-11-30T10:20:01.100Z",
+        "status": "succeeded",
+        "failure_kind": null,
+        "input_tokens": 450,
+        "output_tokens": 42,
+        "cached_tokens": null,
+        "reasoning_tokens": null,
+        "cost_status": "estimated",
+        "cost_micro_usd": 660
+      }
+    ],
+    "jobs": [
+      {
+        "id": "10000000-0000-4000-8000-000000000003",
+        "turn_id": "10000000-0000-4000-8000-000000000002",
+        "kind": "understanding",
+        "status": "completed",
+        "attempts": 1,
+        "max_attempts": 3,
+        "parent_job_id": null,
+        "parent_job_attempt": null,
+        "created_at": "2026-11-30T10:00:00.495Z",
+        "run_after": "2026-11-30T10:00:00.800Z"
+      },
+      {
+        "id": "6ccfc969-946b-58ec-abcb-be25e0fbdba5",
+        "turn_id": "375e145e-6220-5d52-bea9-005953f2de8a",
+        "kind": "understanding",
+        "status": "completed",
+        "attempts": 1,
+        "max_attempts": 3,
+        "parent_job_id": null,
+        "parent_job_attempt": null,
+        "created_at": "2026-11-30T10:10:00.495Z",
+        "run_after": "2026-11-30T10:10:00.800Z"
+      }
+    ],
+    "job_turns": [
+      {
+        "job_id": "10000000-0000-4000-8000-000000000003",
+        "turn_id": "10000000-0000-4000-8000-000000000002",
+        "user_id": "fcfbde5b-04a2-595a-94e8-eb6f8173413a"
+      },
+      {
+        "job_id": "6ccfc969-946b-58ec-abcb-be25e0fbdba5",
+        "turn_id": "375e145e-6220-5d52-bea9-005953f2de8a",
+        "user_id": "fcfbde5b-04a2-595a-94e8-eb6f8173413a"
+      }
+    ],
+    "job_attempts": [
+      {
+        "job_id": "10000000-0000-4000-8000-000000000003",
+        "user_id": "fcfbde5b-04a2-595a-94e8-eb6f8173413a",
+        "attempt": 1,
+        "claimed_at": "2026-11-30T10:00:01.000Z"
+      },
+      {
+        "job_id": "6ccfc969-946b-58ec-abcb-be25e0fbdba5",
+        "user_id": "fcfbde5b-04a2-595a-94e8-eb6f8173413a",
+        "attempt": 1,
+        "claimed_at": "2026-11-30T10:10:01.000Z"
+      }
+    ],
+    "job_coverage": [
+      {
+        "job_id": "10000000-0000-4000-8000-000000000003",
+        "user_id": "fcfbde5b-04a2-595a-94e8-eb6f8173413a",
+        "message_id": "10000000-0000-4000-8000-000000000005",
+        "turn_id": "10000000-0000-4000-8000-000000000002",
+        "source_version": "AAAAAAAAAAE=",
+        "relationship": "reviewed",
+        "recorded_at": "2026-11-30T10:00:01.700Z"
+      },
+      {
+        "job_id": "10000000-0000-4000-8000-000000000003",
+        "user_id": "fcfbde5b-04a2-595a-94e8-eb6f8173413a",
+        "message_id": "0550636f-da8f-5cb0-9c7b-16d65dd119bd",
+        "turn_id": "10000000-0000-4000-8000-000000000002",
+        "source_version": "AAAAAAAAAAE=",
+        "relationship": "reviewed",
+        "recorded_at": "2026-11-30T10:00:01.700Z"
+      },
+      {
+        "job_id": "6ccfc969-946b-58ec-abcb-be25e0fbdba5",
+        "user_id": "fcfbde5b-04a2-595a-94e8-eb6f8173413a",
+        "message_id": "16020334-039c-5adb-b9bc-70546ee2023a",
+        "turn_id": "375e145e-6220-5d52-bea9-005953f2de8a",
+        "source_version": "AAAAAAAAAAE=",
+        "relationship": "reviewed",
+        "recorded_at": "2026-11-30T10:10:01.700Z"
+      },
+      {
+        "job_id": "6ccfc969-946b-58ec-abcb-be25e0fbdba5",
+        "user_id": "fcfbde5b-04a2-595a-94e8-eb6f8173413a",
+        "message_id": "c40946c3-33e0-5efd-ab0c-c9302c660548",
+        "turn_id": "375e145e-6220-5d52-bea9-005953f2de8a",
+        "source_version": "AAAAAAAAAAE=",
+        "relationship": "reviewed",
+        "recorded_at": "2026-11-30T10:10:01.700Z"
+      }
+    ],
+    "trace_references": [],
+    "stages": [
+      {
+        "id": "b4311474-54a9-59a3-8b7a-ac8906384478",
+        "turn_id": "10000000-0000-4000-8000-000000000002",
+        "stage": "embedding",
+        "status": "success",
+        "duration_ms": 96,
+        "attempt": 1,
+        "event_count": null,
+        "fallback_used": false,
+        "rule_id": null,
+        "recorded_at": "2026-11-30T10:00:00.119Z"
+      },
+      {
+        "id": "894d9e81-b8c1-534a-a8c0-7139fc748a15",
+        "turn_id": "10000000-0000-4000-8000-000000000002",
+        "stage": "conversation",
+        "status": "success",
+        "duration_ms": 258,
+        "attempt": 1,
+        "event_count": null,
+        "fallback_used": false,
+        "rule_id": null,
+        "recorded_at": "2026-11-30T10:00:00.469Z"
+      },
+      {
+        "id": "cb9adf7f-bdea-5670-861b-cdd3348ea2a3",
+        "turn_id": "10000000-0000-4000-8000-000000000002",
+        "stage": "understanding",
+        "status": "success",
+        "duration_ms": 480,
+        "attempt": 1,
+        "event_count": null,
+        "fallback_used": false,
+        "rule_id": null,
+        "recorded_at": "2026-11-30T10:00:01.590Z"
+      },
+      {
+        "id": "f2b40bb8-72af-5175-841d-7679e5d9f16a",
+        "turn_id": "375e145e-6220-5d52-bea9-005953f2de8a",
+        "stage": "embedding",
+        "status": "success",
+        "duration_ms": 96,
+        "attempt": 1,
+        "event_count": null,
+        "fallback_used": false,
+        "rule_id": null,
+        "recorded_at": "2026-11-30T10:10:00.119Z"
+      },
+      {
+        "id": "04632ed2-7434-5bd4-a8c4-76704a4c6dff",
+        "turn_id": "375e145e-6220-5d52-bea9-005953f2de8a",
+        "stage": "conversation",
+        "status": "success",
+        "duration_ms": 258,
+        "attempt": 1,
+        "event_count": null,
+        "fallback_used": false,
+        "rule_id": null,
+        "recorded_at": "2026-11-30T10:10:00.469Z"
+      },
+      {
+        "id": "a2a79a59-1c6f-5dbf-bfbe-4cfe4991fe2e",
+        "turn_id": "375e145e-6220-5d52-bea9-005953f2de8a",
+        "stage": "understanding",
+        "status": "success",
+        "duration_ms": 480,
+        "attempt": 1,
+        "event_count": null,
+        "fallback_used": false,
+        "rule_id": null,
+        "recorded_at": "2026-11-30T10:10:01.590Z"
+      }
+    ]
+  },
+  "usage": [
+    {
+      "grouping_id": 127,
+      "provider": null,
+      "model": null,
+      "component": null,
+      "execution_kind": null,
+      "conversation_id": null,
+      "turn_id": null,
+      "assistant_message_id": null,
+      "calls": 7,
+      "embedding_calls": 2,
+      "llm_calls": 5,
+      "input_tokens": 940,
+      "input_reported_calls": 7,
+      "output_tokens": 134,
+      "output_reported_calls": 7,
+      "cached_tokens": 80,
+      "cached_reported_calls": 6,
+      "reasoning_tokens": 0,
+      "reasoning_reported_calls": 2,
+      "estimated_cost_micro_usd": 660,
+      "priced_calls": 1
+    },
+    {
+      "grouping_id": 31,
+      "provider": "synthetic",
+      "model": "synthetic-embedding",
+      "component": null,
+      "execution_kind": null,
+      "conversation_id": null,
+      "turn_id": null,
+      "assistant_message_id": null,
+      "calls": 2,
+      "embedding_calls": 2,
+      "llm_calls": 0,
+      "input_tokens": 30,
+      "input_reported_calls": 2,
+      "output_tokens": 0,
+      "output_reported_calls": 2,
+      "cached_tokens": 0,
+      "cached_reported_calls": 2,
+      "reasoning_tokens": null,
+      "reasoning_reported_calls": 0,
+      "estimated_cost_micro_usd": null,
+      "priced_calls": 0
+    },
+    {
+      "grouping_id": 31,
+      "provider": "synthetic",
+      "model": "synthetic-conversation",
+      "component": null,
+      "execution_kind": null,
+      "conversation_id": null,
+      "turn_id": null,
+      "assistant_message_id": null,
+      "calls": 2,
+      "embedding_calls": 0,
+      "llm_calls": 2,
+      "input_tokens": 200,
+      "input_reported_calls": 2,
+      "output_tokens": 32,
+      "output_reported_calls": 2,
+      "cached_tokens": 40,
+      "cached_reported_calls": 2,
+      "reasoning_tokens": 0,
+      "reasoning_reported_calls": 1,
+      "estimated_cost_micro_usd": null,
+      "priced_calls": 0
+    },
+    {
+      "grouping_id": 31,
+      "provider": "synthetic",
+      "model": "synthetic-understanding",
+      "component": null,
+      "execution_kind": null,
+      "conversation_id": null,
+      "turn_id": null,
+      "assistant_message_id": null,
+      "calls": 2,
+      "embedding_calls": 0,
+      "llm_calls": 2,
+      "input_tokens": 260,
+      "input_reported_calls": 2,
+      "output_tokens": 60,
+      "output_reported_calls": 2,
+      "cached_tokens": 40,
+      "cached_reported_calls": 2,
+      "reasoning_tokens": 0,
+      "reasoning_reported_calls": 1,
+      "estimated_cost_micro_usd": null,
+      "priced_calls": 0
+    },
+    {
+      "grouping_id": 31,
+      "provider": "openai",
+      "model": "gpt-6.1-terra",
+      "component": null,
+      "execution_kind": null,
+      "conversation_id": null,
+      "turn_id": null,
+      "assistant_message_id": null,
+      "calls": 1,
+      "embedding_calls": 0,
+      "llm_calls": 1,
+      "input_tokens": 450,
+      "input_reported_calls": 1,
+      "output_tokens": 42,
+      "output_reported_calls": 1,
+      "cached_tokens": null,
+      "cached_reported_calls": 0,
+      "reasoning_tokens": null,
+      "reasoning_reported_calls": 0,
+      "estimated_cost_micro_usd": 660,
+      "priced_calls": 1
+    },
+    {
+      "grouping_id": 111,
+      "provider": null,
+      "model": null,
+      "component": "embedding",
+      "execution_kind": null,
+      "conversation_id": null,
+      "turn_id": null,
+      "assistant_message_id": null,
+      "calls": 2,
+      "embedding_calls": 2,
+      "llm_calls": 0,
+      "input_tokens": 30,
+      "input_reported_calls": 2,
+      "output_tokens": 0,
+      "output_reported_calls": 2,
+      "cached_tokens": 0,
+      "cached_reported_calls": 2,
+      "reasoning_tokens": null,
+      "reasoning_reported_calls": 0,
+      "estimated_cost_micro_usd": null,
+      "priced_calls": 0
+    },
+    {
+      "grouping_id": 111,
+      "provider": null,
+      "model": null,
+      "component": "conversation",
+      "execution_kind": null,
+      "conversation_id": null,
+      "turn_id": null,
+      "assistant_message_id": null,
+      "calls": 3,
+      "embedding_calls": 0,
+      "llm_calls": 3,
+      "input_tokens": 650,
+      "input_reported_calls": 3,
+      "output_tokens": 74,
+      "output_reported_calls": 3,
+      "cached_tokens": 40,
+      "cached_reported_calls": 2,
+      "reasoning_tokens": 0,
+      "reasoning_reported_calls": 1,
+      "estimated_cost_micro_usd": 660,
+      "priced_calls": 1
+    },
+    {
+      "grouping_id": 111,
+      "provider": null,
+      "model": null,
+      "component": "understanding",
+      "execution_kind": null,
+      "conversation_id": null,
+      "turn_id": null,
+      "assistant_message_id": null,
+      "calls": 2,
+      "embedding_calls": 0,
+      "llm_calls": 2,
+      "input_tokens": 260,
+      "input_reported_calls": 2,
+      "output_tokens": 60,
+      "output_reported_calls": 2,
+      "cached_tokens": 40,
+      "cached_reported_calls": 2,
+      "reasoning_tokens": 0,
+      "reasoning_reported_calls": 1,
+      "estimated_cost_micro_usd": null,
+      "priced_calls": 0
+    },
+    {
+      "grouping_id": 119,
+      "provider": null,
+      "model": null,
+      "component": null,
+      "execution_kind": "turn",
+      "conversation_id": null,
+      "turn_id": null,
+      "assistant_message_id": null,
+      "calls": 5,
+      "embedding_calls": 2,
+      "llm_calls": 3,
+      "input_tokens": 680,
+      "input_reported_calls": 5,
+      "output_tokens": 74,
+      "output_reported_calls": 5,
+      "cached_tokens": 40,
+      "cached_reported_calls": 4,
+      "reasoning_tokens": 0,
+      "reasoning_reported_calls": 1,
+      "estimated_cost_micro_usd": 660,
+      "priced_calls": 1
+    },
+    {
+      "grouping_id": 119,
+      "provider": null,
+      "model": null,
+      "component": null,
+      "execution_kind": "job",
+      "conversation_id": null,
+      "turn_id": null,
+      "assistant_message_id": null,
+      "calls": 2,
+      "embedding_calls": 0,
+      "llm_calls": 2,
+      "input_tokens": 260,
+      "input_reported_calls": 2,
+      "output_tokens": 60,
+      "output_reported_calls": 2,
+      "cached_tokens": 40,
+      "cached_reported_calls": 2,
+      "reasoning_tokens": 0,
+      "reasoning_reported_calls": 1,
+      "estimated_cost_micro_usd": null,
+      "priced_calls": 0
+    },
+    {
+      "grouping_id": 123,
+      "provider": null,
+      "model": null,
+      "component": null,
+      "execution_kind": null,
+      "conversation_id": "ac483f9f-2587-5a7c-b50d-33e26fdbe954",
+      "turn_id": null,
+      "assistant_message_id": null,
+      "calls": 4,
+      "embedding_calls": 1,
+      "llm_calls": 3,
+      "input_tokens": 695,
+      "input_reported_calls": 4,
+      "output_tokens": 88,
+      "output_reported_calls": 4,
+      "cached_tokens": 40,
+      "cached_reported_calls": 3,
+      "reasoning_tokens": null,
+      "reasoning_reported_calls": 0,
+      "estimated_cost_micro_usd": 660,
+      "priced_calls": 1
+    },
+    {
+      "grouping_id": 123,
+      "provider": null,
+      "model": null,
+      "component": null,
+      "execution_kind": null,
+      "conversation_id": "8f2ccf13-8e00-592c-b86c-4e46255410e0",
+      "turn_id": null,
+      "assistant_message_id": null,
+      "calls": 3,
+      "embedding_calls": 1,
+      "llm_calls": 2,
+      "input_tokens": 245,
+      "input_reported_calls": 3,
+      "output_tokens": 46,
+      "output_reported_calls": 3,
+      "cached_tokens": 40,
+      "cached_reported_calls": 3,
+      "reasoning_tokens": 0,
+      "reasoning_reported_calls": 2,
+      "estimated_cost_micro_usd": null,
+      "priced_calls": 0
+    },
+    {
+      "grouping_id": 124,
+      "provider": null,
+      "model": null,
+      "component": null,
+      "execution_kind": null,
+      "conversation_id": null,
+      "turn_id": "10000000-0000-4000-8000-000000000002",
+      "assistant_message_id": "0550636f-da8f-5cb0-9c7b-16d65dd119bd",
+      "calls": 3,
+      "embedding_calls": 1,
+      "llm_calls": 2,
+      "input_tokens": 245,
+      "input_reported_calls": 3,
+      "output_tokens": 46,
+      "output_reported_calls": 3,
+      "cached_tokens": 40,
+      "cached_reported_calls": 3,
+      "reasoning_tokens": null,
+      "reasoning_reported_calls": 0,
+      "estimated_cost_micro_usd": null,
+      "priced_calls": 0
+    },
+    {
+      "grouping_id": 124,
+      "provider": null,
+      "model": null,
+      "component": null,
+      "execution_kind": null,
+      "conversation_id": null,
+      "turn_id": "375e145e-6220-5d52-bea9-005953f2de8a",
+      "assistant_message_id": "c40946c3-33e0-5efd-ab0c-c9302c660548",
+      "calls": 3,
+      "embedding_calls": 1,
+      "llm_calls": 2,
+      "input_tokens": 245,
+      "input_reported_calls": 3,
+      "output_tokens": 46,
+      "output_reported_calls": 3,
+      "cached_tokens": 40,
+      "cached_reported_calls": 3,
+      "reasoning_tokens": 0,
+      "reasoning_reported_calls": 2,
+      "estimated_cost_micro_usd": null,
+      "priced_calls": 0
+    },
+    {
+      "grouping_id": 124,
+      "provider": null,
+      "model": null,
+      "component": null,
+      "execution_kind": null,
+      "conversation_id": null,
+      "turn_id": "95b31509-2fb4-557a-a5dd-855e5a63416d",
+      "assistant_message_id": "ca429f9a-450a-5f0d-a7db-f73236ba0db9",
+      "calls": 1,
+      "embedding_calls": 0,
+      "llm_calls": 1,
+      "input_tokens": 450,
+      "input_reported_calls": 1,
+      "output_tokens": 42,
+      "output_reported_calls": 1,
+      "cached_tokens": null,
+      "cached_reported_calls": 0,
+      "reasoning_tokens": null,
+      "reasoning_reported_calls": 0,
+      "estimated_cost_micro_usd": 660,
+      "priced_calls": 1
+    },
+    {
+      "grouping_id": 0,
+      "provider": "synthetic",
+      "model": "synthetic-embedding",
+      "component": "embedding",
+      "execution_kind": "turn",
+      "conversation_id": "ac483f9f-2587-5a7c-b50d-33e26fdbe954",
+      "turn_id": "10000000-0000-4000-8000-000000000002",
+      "assistant_message_id": "0550636f-da8f-5cb0-9c7b-16d65dd119bd",
+      "calls": 1,
+      "embedding_calls": 1,
+      "llm_calls": 0,
+      "input_tokens": 15,
+      "input_reported_calls": 1,
+      "output_tokens": 0,
+      "output_reported_calls": 1,
+      "cached_tokens": 0,
+      "cached_reported_calls": 1,
+      "reasoning_tokens": null,
+      "reasoning_reported_calls": 0,
+      "estimated_cost_micro_usd": null,
+      "priced_calls": 0
+    },
+    {
+      "grouping_id": 0,
+      "provider": "synthetic",
+      "model": "synthetic-conversation",
+      "component": "conversation",
+      "execution_kind": "turn",
+      "conversation_id": "ac483f9f-2587-5a7c-b50d-33e26fdbe954",
+      "turn_id": "10000000-0000-4000-8000-000000000002",
+      "assistant_message_id": "0550636f-da8f-5cb0-9c7b-16d65dd119bd",
+      "calls": 1,
+      "embedding_calls": 0,
+      "llm_calls": 1,
+      "input_tokens": 100,
+      "input_reported_calls": 1,
+      "output_tokens": 16,
+      "output_reported_calls": 1,
+      "cached_tokens": 20,
+      "cached_reported_calls": 1,
+      "reasoning_tokens": null,
+      "reasoning_reported_calls": 0,
+      "estimated_cost_micro_usd": null,
+      "priced_calls": 0
+    },
+    {
+      "grouping_id": 0,
+      "provider": "synthetic",
+      "model": "synthetic-understanding",
+      "component": "understanding",
+      "execution_kind": "job",
+      "conversation_id": "ac483f9f-2587-5a7c-b50d-33e26fdbe954",
+      "turn_id": "10000000-0000-4000-8000-000000000002",
+      "assistant_message_id": "0550636f-da8f-5cb0-9c7b-16d65dd119bd",
+      "calls": 1,
+      "embedding_calls": 0,
+      "llm_calls": 1,
+      "input_tokens": 130,
+      "input_reported_calls": 1,
+      "output_tokens": 30,
+      "output_reported_calls": 1,
+      "cached_tokens": 20,
+      "cached_reported_calls": 1,
+      "reasoning_tokens": null,
+      "reasoning_reported_calls": 0,
+      "estimated_cost_micro_usd": null,
+      "priced_calls": 0
+    },
+    {
+      "grouping_id": 0,
+      "provider": "synthetic",
+      "model": "synthetic-embedding",
+      "component": "embedding",
+      "execution_kind": "turn",
+      "conversation_id": "8f2ccf13-8e00-592c-b86c-4e46255410e0",
+      "turn_id": "375e145e-6220-5d52-bea9-005953f2de8a",
+      "assistant_message_id": "c40946c3-33e0-5efd-ab0c-c9302c660548",
+      "calls": 1,
+      "embedding_calls": 1,
+      "llm_calls": 0,
+      "input_tokens": 15,
+      "input_reported_calls": 1,
+      "output_tokens": 0,
+      "output_reported_calls": 1,
+      "cached_tokens": 0,
+      "cached_reported_calls": 1,
+      "reasoning_tokens": null,
+      "reasoning_reported_calls": 0,
+      "estimated_cost_micro_usd": null,
+      "priced_calls": 0
+    },
+    {
+      "grouping_id": 0,
+      "provider": "synthetic",
+      "model": "synthetic-conversation",
+      "component": "conversation",
+      "execution_kind": "turn",
+      "conversation_id": "8f2ccf13-8e00-592c-b86c-4e46255410e0",
+      "turn_id": "375e145e-6220-5d52-bea9-005953f2de8a",
+      "assistant_message_id": "c40946c3-33e0-5efd-ab0c-c9302c660548",
+      "calls": 1,
+      "embedding_calls": 0,
+      "llm_calls": 1,
+      "input_tokens": 100,
+      "input_reported_calls": 1,
+      "output_tokens": 16,
+      "output_reported_calls": 1,
+      "cached_tokens": 20,
+      "cached_reported_calls": 1,
+      "reasoning_tokens": 0,
+      "reasoning_reported_calls": 1,
+      "estimated_cost_micro_usd": null,
+      "priced_calls": 0
+    },
+    {
+      "grouping_id": 0,
+      "provider": "synthetic",
+      "model": "synthetic-understanding",
+      "component": "understanding",
+      "execution_kind": "job",
+      "conversation_id": "8f2ccf13-8e00-592c-b86c-4e46255410e0",
+      "turn_id": "375e145e-6220-5d52-bea9-005953f2de8a",
+      "assistant_message_id": "c40946c3-33e0-5efd-ab0c-c9302c660548",
+      "calls": 1,
+      "embedding_calls": 0,
+      "llm_calls": 1,
+      "input_tokens": 130,
+      "input_reported_calls": 1,
+      "output_tokens": 30,
+      "output_reported_calls": 1,
+      "cached_tokens": 20,
+      "cached_reported_calls": 1,
+      "reasoning_tokens": 0,
+      "reasoning_reported_calls": 1,
+      "estimated_cost_micro_usd": null,
+      "priced_calls": 0
+    },
+    {
+      "grouping_id": 0,
+      "provider": "openai",
+      "model": "gpt-6.1-terra",
+      "component": "conversation",
+      "execution_kind": "turn",
+      "conversation_id": "ac483f9f-2587-5a7c-b50d-33e26fdbe954",
+      "turn_id": "95b31509-2fb4-557a-a5dd-855e5a63416d",
+      "assistant_message_id": "ca429f9a-450a-5f0d-a7db-f73236ba0db9",
+      "calls": 1,
+      "embedding_calls": 0,
+      "llm_calls": 1,
+      "input_tokens": 450,
+      "input_reported_calls": 1,
+      "output_tokens": 42,
+      "output_reported_calls": 1,
+      "cached_tokens": null,
+      "cached_reported_calls": 0,
+      "reasoning_tokens": null,
+      "reasoning_reported_calls": 0,
+      "estimated_cost_micro_usd": 660,
+      "priced_calls": 1
+    }
+  ],
+  "traces": {
+    "10000000-0000-4000-8000-000000000001": {
+      "schema": "local_ai_trace.v2",
+      "trace_id": "10000000-0000-4000-8000-000000000001",
+      "kind": "turn",
+      "turn_id": "10000000-0000-4000-8000-000000000002",
+      "started_at": "2026-11-30T10:00:00.000Z",
+      "ended_at": "2026-11-30T10:00:01.700Z",
+      "status": "success",
+      "complete": true,
+      "response_complete": true,
+      "response_started_at": "2026-11-30T10:00:00.000Z",
+      "response_ended_at": "2026-11-30T10:00:00.500Z",
+      "background_status": "complete",
+      "timing": {
+        "response_duration_ns": 500000000,
+        "observed_duration_ns": 1700000000,
+        "background_active_duration_ns": 798000000,
+        "background_elapsed_duration_ns": 1677900000,
+        "background_started_at": "2026-11-30T10:00:00.022Z",
+        "background_ended_at": "2026-11-30T10:00:01.700Z",
+        "observed_at": "2026-11-30T10:00:01.700Z"
+      },
+      "nodes": [
+        {
+          "operation": "orchestrator.ProcessTurn",
+          "input": {
+            "request": {
+              "text": "Synthetic scenario: I am preparing for a fictional team presentation and would like to talk through what feels difficult. Synthetic scenario: I am preparing for a fictional team presentation and would like to talk through what feels difficult. Synthetic scenario: I am preparing for a fictional team presentation and would like to talk through what feels difficult. "
+            }
+          },
+          "output": {
+            "turn_id": "10000000-0000-4000-8000-000000000002",
+            "user_message_id": "10000000-0000-4000-8000-000000000005",
+            "text": "We can explore what makes that presentation feel difficult.",
+            "status": "completed",
+            "route": "normal",
+            "degraded": false
+          },
+          "execution_mode": "scoped",
+          "status": "success",
+          "artifacts": [],
+          "provider_usage": [],
+          "estimates": [],
+          "id": "n000001",
+          "sequence": 1,
+          "started_at": "2026-11-30T10:00:00.000Z",
+          "ended_at": "2026-11-30T10:00:00.500Z",
+          "duration_ns": 500000000,
+          "self_duration_ns": 38000000
+        },
+        {
+          "operation": "gateway.Admit",
+          "input": {
+            "text": null
+          },
+          "output": {
+            "turn_id": "10000000-0000-4000-8000-000000000002"
+          },
+          "execution_mode": "scoped",
+          "status": "success",
+          "artifacts": [],
+          "provider_usage": [],
+          "estimates": [],
+          "id": "n000002",
+          "sequence": 2,
+          "started_at": "2026-11-30T10:00:00.010Z",
+          "ended_at": "2026-11-30T10:00:00.020Z",
+          "duration_ns": 10000000,
+          "self_duration_ns": 10000000,
+          "parent_id": "n000001"
+        },
+        {
+          "operation": "retrieval.Retrieve",
+          "input": {
+            "Turn": {
+              "Text": null
+            }
+          },
+          "output": {
+            "items": [],
+            "meta": {
+              "queries": [
+                null
+              ]
+            }
+          },
+          "execution_mode": "scoped",
+          "status": "success",
+          "artifacts": [],
+          "provider_usage": [],
+          "estimates": [],
+          "id": "n000003",
+          "sequence": 3,
+          "started_at": "2026-11-30T10:00:00.021Z",
+          "ended_at": "2026-11-30T10:00:00.150Z",
+          "duration_ns": 129000000,
+          "self_duration_ns": 4000000,
+          "parent_id": "n000001"
+        },
+        {
+          "operation": "persistent.Load",
+          "input": {
+            "trigger": "10000000-0000-4000-8000-000000000002"
+          },
+          "output": {
+            "profile": [],
+            "memories": []
+          },
+          "execution_mode": "scoped",
+          "status": "success",
+          "artifacts": [],
+          "provider_usage": [],
+          "estimates": [],
+          "id": "n000004",
+          "sequence": 4,
+          "started_at": "2026-11-30T10:00:00.021Z",
+          "ended_at": "2026-11-30T10:00:00.065Z",
+          "duration_ns": 43800000,
+          "self_duration_ns": 43800000,
+          "parent_id": "n000001"
+        },
+        {
+          "operation": "context.Read",
+          "input": {
+            "turnID": "10000000-0000-4000-8000-000000000002"
+          },
+          "output": {
+            "result0": {
+              "user_version": 1,
+              "session_version": 1
+            }
+          },
+          "execution_mode": "scoped",
+          "status": "success",
+          "artifacts": [],
+          "provider_usage": [],
+          "estimates": [],
+          "id": "n000005",
+          "sequence": 5,
+          "started_at": "2026-11-30T10:00:00.021Z",
+          "ended_at": "2026-11-30T10:00:00.070Z",
+          "duration_ns": 48500000,
+          "self_duration_ns": 48500000,
+          "parent_id": "n000001"
+        },
+        {
+          "operation": "embedding.Embed",
+          "input": {
+            "text": null,
+            "consumer": "retrieval.current",
+            "purpose": "query"
+          },
+          "output": null,
+          "execution_mode": "scoped",
+          "status": "success",
+          "artifacts": [
+            {
+              "name": "cache_event",
+              "kind": "embedding_cache",
+              "value": {
+                "at": "2026-11-30T10:00:00.022Z",
+                "event": "embedding.cache_miss",
+                "computation_id": "10000000-0000-4000-8000-000000000004",
+                "cache_outcome": "miss",
+                "outcome": "",
+                "reason": "",
+                "error": null
+              },
+              "sha256": "f8d317b982fe482cae419081bffb64938832b48460db9608c0555cf0aceb841b",
+              "source": "embedding.cache_miss"
+            }
+          ],
+          "provider_usage": [],
+          "estimates": [],
+          "embedding": {
+            "record_kind": "consumer",
+            "computation_id": "10000000-0000-4000-8000-000000000004",
+            "provider": "synthetic",
+            "model": "synthetic-embedding",
+            "dimensions": 3,
+            "input_hash": "19df62d06506d88a4bc64c259997a54cc09c877df9cbcae48fb3f44ebfe63011",
+            "consumer": "retrieval.current",
+            "cache_outcome": "miss",
+            "outcome": "success",
+            "origin_trace_id": "10000000-0000-4000-8000-000000000001",
+            "origin_node_id": "n000006",
+            "origin_turn_id": "10000000-0000-4000-8000-000000000002",
+            "wait_duration_ns": 100000000,
+            "compute_duration_ns": 98000000,
+            "provider_requests": 1,
+            "provider_attempts": 1
+          },
+          "id": "n000006",
+          "sequence": 6,
+          "started_at": "2026-11-30T10:00:00.022Z",
+          "ended_at": "2026-11-30T10:00:00.122Z",
+          "duration_ns": 100000000,
+          "self_duration_ns": 2000000,
+          "parent_id": "n000003"
+        },
+        {
+          "operation": "embedding.compute",
+          "input": null,
+          "output": null,
+          "execution_mode": "detached",
+          "status": "success",
+          "artifacts": [
+            {
+              "name": "cache_event",
+              "kind": "embedding_cache",
+              "value": {
+                "at": "2026-11-30T10:00:00.120Z",
+                "event": "embedding.cache_store",
+                "computation_id": "10000000-0000-4000-8000-000000000004",
+                "cache_outcome": "miss",
+                "outcome": "success",
+                "reason": "",
+                "error": null
+              },
+              "sha256": "60d2850252934c2f29dd0fcc54b59de85bae5366f385c69c04cc24fd3a98a7cb",
+              "source": "embedding.cache_store"
+            }
+          ],
+          "provider_usage": [],
+          "estimates": [],
+          "embedding": {
+            "record_kind": "computation",
+            "computation_id": "10000000-0000-4000-8000-000000000004",
+            "provider": "synthetic",
+            "model": "synthetic-embedding",
+            "dimensions": 3,
+            "input_hash": "19df62d06506d88a4bc64c259997a54cc09c877df9cbcae48fb3f44ebfe63011",
+            "consumer": "retrieval.current",
+            "cache_outcome": "miss",
+            "outcome": "success",
+            "origin_trace_id": "10000000-0000-4000-8000-000000000001",
+            "origin_node_id": "n000006",
+            "origin_turn_id": "10000000-0000-4000-8000-000000000002",
+            "wait_duration_ns": 100000000,
+            "compute_duration_ns": 98000000,
+            "provider_requests": 1,
+            "provider_attempts": 1
+          },
+          "id": "n000007",
+          "sequence": 7,
+          "started_at": "2026-11-30T10:00:00.022Z",
+          "ended_at": "2026-11-30T10:00:00.120Z",
+          "duration_ns": 98000000,
+          "self_duration_ns": 2000000,
+          "parent_id": "n000006"
+        },
+        {
+          "operation": "provider.Embed",
+          "input": {
+            "model": {
+              "Name": "synthetic-embedding"
+            },
+            "request": {
+              "Input": null
+            }
+          },
+          "output": {
+            "Vector": [
+              0.1,
+              0.2,
+              0.3
+            ]
+          },
+          "execution_mode": "scoped",
+          "status": "success",
+          "artifacts": [
+            {
+              "name": "http_request",
+              "kind": "wire_request",
+              "value": {
+                "method": "POST",
+                "resource": "/embeddings",
+                "body": "{\"dimensions\":3,\"input\":\"Synthetic scenario: I am preparing for a fictional team presentation and would like to talk through what feels difficult. Synthetic scenario: I am preparing for a fictional team presentation and would like to talk through what feels difficult. Synthetic scenario: I am preparing for a fictional team presentation and would like to talk through what feels difficult. \",\"model\":\"synthetic-embedding\"}",
+                "started_at": "2026-11-30T10:00:00.024Z"
+              },
+              "sha256": "4113e8841d280d5a9ecf188822d11fdd14f07d4d02bb9d80c15c3baa241f0321",
+              "source": "http"
+            },
+            {
+              "name": "http_dispatch",
+              "kind": "http_metadata",
+              "value": {
+                "at": "2026-11-30T10:00:00.024Z",
+                "resource": "/embeddings"
+              },
+              "sha256": "63f511310a0752d5ff24273c840c5ecc1fc1aed485db2bfb92015cb88d87deaa",
+              "source": "http"
+            },
+            {
+              "name": "http_status",
+              "kind": "http_metadata",
+              "value": 200,
+              "sha256": "27badc983df1780b60c2b3fa9d3a19a00e46aac798451f0febdca52920faaddf",
+              "source": "synthetic_example"
+            },
+            {
+              "name": "raw_response_body",
+              "kind": "wire_response",
+              "value": "{\"data\":[{\"embedding\":[0.1,0.2,0.3],\"index\":0}],\"usage\":{\"prompt_tokens\":15,\"total_tokens\":15}}",
+              "sha256": "7afc89c91e1cad3bef8ff4ad20613246bc43372945fe3b36790a619da1dd7967",
+              "source": "http_response_body"
+            },
+            {
+              "name": "http_response",
+              "kind": "http_metadata",
+              "value": {
+                "body_complete": true,
+                "bytes_read": 95,
+                "ended_at": "2026-11-30T10:00:00.119Z",
+                "duration_ns": 95000000,
+                "error": null
+              },
+              "sha256": "76e788e66f3fdf4d04643e1227d14be891cb766156cf69e387dd579f58143e22",
+              "source": "http"
+            }
+          ],
+          "provider_usage": [
+            {
+              "provider": "synthetic",
+              "model": "synthetic-embedding",
+              "input_tokens": 15,
+              "output_tokens": 0,
+              "cached_tokens": 0,
+              "latency_ns": 96000000
+            }
+          ],
+          "estimates": [
+            {
+              "source": "embedding_input",
+              "tokens": 122,
+              "bytes": 366,
+              "method": "ceil_unicode_codepoints_div_3; excludes provider framing; not a tokenizer"
+            }
+          ],
+          "id": "n000008",
+          "sequence": 8,
+          "started_at": "2026-11-30T10:00:00.023Z",
+          "ended_at": "2026-11-30T10:00:00.119Z",
+          "duration_ns": 96000000,
+          "self_duration_ns": 96000000,
+          "parent_id": "n000007"
+        },
+        {
+          "operation": "retrieval.repository.Scan",
+          "input": {
+            "query": null
+          },
+          "output": true,
+          "execution_mode": "scoped",
+          "status": "success",
+          "artifacts": [],
+          "provider_usage": [],
+          "estimates": [],
+          "id": "n000009",
+          "sequence": 9,
+          "started_at": "2026-11-30T10:00:00.123Z",
+          "ended_at": "2026-11-30T10:00:00.135Z",
+          "duration_ns": 12000000,
+          "self_duration_ns": 12000000,
+          "parent_id": "n000003"
+        },
+        {
+          "operation": "retrieval.rank",
+          "input": {
+            "candidates": [],
+            "query": null
+          },
+          "output": {
+            "items": []
+          },
+          "execution_mode": "scoped",
+          "status": "success",
+          "artifacts": [],
+          "provider_usage": [],
+          "estimates": [],
+          "id": "n000010",
+          "sequence": 10,
+          "started_at": "2026-11-30T10:00:00.136Z",
+          "ended_at": "2026-11-30T10:00:00.149Z",
+          "duration_ns": 13000000,
+          "self_duration_ns": 13000000,
+          "parent_id": "n000003"
+        },
+        {
+          "operation": "context.Build",
+          "input": {
+            "retr": {
+              "items": [],
+              "meta": {
+                "queries": [
+                  null
+                ]
+              }
+            }
+          },
+          "output": {
+            "contextResult": {
+              "turn": {
+                "text": null
+              },
+              "recent": []
+            }
+          },
+          "execution_mode": "scoped",
+          "status": "success",
+          "artifacts": [],
+          "provider_usage": [],
+          "estimates": [],
+          "id": "n000011",
+          "sequence": 11,
+          "started_at": "2026-11-30T10:00:00.151Z",
+          "ended_at": "2026-11-30T10:00:00.180Z",
+          "duration_ns": 29000000,
+          "self_duration_ns": 29000000,
+          "parent_id": "n000001"
+        },
+        {
+          "operation": "context.Layers",
+          "input": {
+            "context": {
+              "turn": {
+                "text": null
+              },
+              "recent": []
+            }
+          },
+          "output": {
+            "turn": {
+              "text": null
+            },
+            "recent": [],
+            "profile": []
+          },
+          "execution_mode": "scoped",
+          "status": "success",
+          "artifacts": [],
+          "provider_usage": [],
+          "estimates": [],
+          "id": "n000012",
+          "sequence": 12,
+          "started_at": "2026-11-30T10:00:00.181Z",
+          "ended_at": "2026-11-30T10:00:00.190Z",
+          "duration_ns": 9000000,
+          "self_duration_ns": 9000000,
+          "parent_id": "n000001"
+        },
+        {
+          "operation": "conversation.Stream",
+          "input": {
+            "context": {
+              "turn": {
+                "text": null
+              },
+              "recent": [],
+              "profile": []
+            },
+            "prompt_version": "conversation-first-v2"
+          },
+          "output": {
+            "text": "We can explore what makes that presentation feel difficult.",
+            "first_token_at": "2026-11-30T10:00:00.250Z",
+            "ttft_ms": 50,
+            "completed_at": "2026-11-30T10:00:00.470Z"
+          },
+          "execution_mode": "scoped",
+          "status": "success",
+          "artifacts": [],
+          "provider_usage": [],
+          "estimates": [],
+          "id": "n000013",
+          "sequence": 13,
+          "started_at": "2026-11-30T10:00:00.200Z",
+          "ended_at": "2026-11-30T10:00:00.470Z",
+          "duration_ns": 270000000,
+          "self_duration_ns": 3000000,
+          "parent_id": "n000001"
+        },
+        {
+          "operation": "brief.Render",
+          "input": {
+            "turn": {
+              "text": null
+            },
+            "recent": [],
+            "profile": []
+          },
+          "output": "Synthetic empty prior context.",
+          "execution_mode": "scoped",
+          "status": "success",
+          "artifacts": [],
+          "provider_usage": [],
+          "estimates": [],
+          "id": "n000014",
+          "sequence": 14,
+          "started_at": "2026-11-30T10:00:00.201Z",
+          "ended_at": "2026-11-30T10:00:00.210Z",
+          "duration_ns": 9000000,
+          "self_duration_ns": 9000000,
+          "parent_id": "n000013"
+        },
+        {
+          "operation": "provider.Stream",
+          "input": {
+            "model": {
+              "Name": "synthetic-conversation"
+            },
+            "request": {
+              "Messages": [
+                {
+                  "Role": "user",
+                  "Content": null
+                }
+              ]
+            }
+          },
+          "output": {
+            "eof": true
+          },
+          "execution_mode": "scoped",
+          "status": "success",
+          "artifacts": [
+            {
+              "name": "http_request",
+              "kind": "wire_request",
+              "value": {
+                "method": "POST",
+                "resource": "/chat/completions",
+                "body": "{\"messages\":[{\"content\":\"Synthetic scenario: I am preparing for a fictional team presentation and would like to talk through what feels difficult. Synthetic scenario: I am preparing for a fictional team presentation and would like to talk through what feels difficult. Synthetic scenario: I am preparing for a fictional team presentation and would like to talk through what feels difficult. \",\"role\":\"user\"}],\"model\":\"synthetic-conversation\",\"stream\":true}",
+                "started_at": "2026-11-30T10:00:00.212Z"
+              },
+              "sha256": "a59546824ce576fd808619f9c57693005ffb0654006f7acf217abd54360b19d9",
+              "source": "http"
+            },
+            {
+              "name": "http_dispatch",
+              "kind": "http_metadata",
+              "value": {
+                "at": "2026-11-30T10:00:00.212Z",
+                "resource": "/chat/completions"
+              },
+              "sha256": "64c715ecc08e80c0d2b776ff6d062a04bf8de44e4d5b01e76e0d7120d75ea826",
+              "source": "http"
+            },
+            {
+              "name": "http_status",
+              "kind": "http_metadata",
+              "value": 200,
+              "sha256": "27badc983df1780b60c2b3fa9d3a19a00e46aac798451f0febdca52920faaddf",
+              "source": "synthetic_example"
+            },
+            {
+              "name": "raw_response_body",
+              "kind": "wire_response",
+              "value": "data: {\"choices\":[{\"delta\":{\"content\":\"We can explore what makes that presentation feel difficult.\"}}]}\n\ndata: [DONE]\n\n",
+              "sha256": "57028ae82f688fb2381f157a2168c3413e75e8d72db3f6765effe38bff9e64a4",
+              "source": "http_response_body"
+            },
+            {
+              "name": "http_response",
+              "kind": "http_metadata",
+              "value": {
+                "body_complete": true,
+                "bytes_read": 119,
+                "ended_at": "2026-11-30T10:00:00.469Z",
+                "duration_ns": 257000000,
+                "error": null
+              },
+              "sha256": "09910660a2065b9aa85a8201108824b64d251c0788c48c823e3f3af877b0865c",
+              "source": "http"
+            },
+            {
+              "name": "chunk",
+              "kind": "stream_chunk",
+              "value": {
+                "at": "2026-11-30T10:00:00.250Z",
+                "chunk": {
+                  "Text": "We can explore what makes that presentation feel difficult.",
+                  "Usage": null,
+                  "FinishReason": ""
+                }
+              },
+              "sha256": "1852d177cc0d1c0f1caa964b6b0f00f89f4a1d200c5f13267c2bf4e66a1347c8",
+              "source": "provider"
+            }
+          ],
+          "provider_usage": [
+            {
+              "provider": "synthetic",
+              "model": "synthetic-conversation",
+              "input_tokens": 100,
+              "output_tokens": 16,
+              "cached_tokens": 20,
+              "latency_ns": 258000000
+            }
+          ],
+          "estimates": [
+            {
+              "source": "message/user",
+              "tokens": 122,
+              "bytes": 366,
+              "method": "ceil_unicode_codepoints_div_3; excludes provider framing; not a tokenizer"
+            }
+          ],
+          "id": "n000015",
+          "sequence": 15,
+          "started_at": "2026-11-30T10:00:00.211Z",
+          "ended_at": "2026-11-30T10:00:00.469Z",
+          "duration_ns": 258000000,
+          "self_duration_ns": 258000000,
+          "parent_id": "n000013"
+        },
+        {
+          "operation": "finalizer.Complete",
+          "input": {
+            "prepared": {
+              "text": "We can explore what makes that presentation feel difficult.",
+              "bookkeeping_only": true,
+              "jobs": [
+                {
+                  "kind": "understanding",
+                  "payload": {
+                    "schema": "understanding_job.v1",
+                    "mode": "turn"
+                  }
+                }
+              ]
+            }
+          },
+          "output": {
+            "turn_id": "10000000-0000-4000-8000-000000000002",
+            "user_message_id": "10000000-0000-4000-8000-000000000005",
+            "text": "We can explore what makes that presentation feel difficult.",
+            "status": "completed",
+            "route": "normal",
+            "degraded": false
+          },
+          "execution_mode": "scoped",
+          "status": "success",
+          "artifacts": [],
+          "provider_usage": [],
+          "estimates": [],
+          "id": "n000016",
+          "sequence": 16,
+          "started_at": "2026-11-30T10:00:00.480Z",
+          "ended_at": "2026-11-30T10:00:00.495Z",
+          "duration_ns": 15000000,
+          "self_duration_ns": 15000000,
+          "parent_id": "n000001"
+        },
+        {
+          "operation": "understanding.RunOnce",
+          "input": {
+            "kind": "understanding",
+            "job_kind": "understanding",
+            "turn_id": "10000000-0000-4000-8000-000000000002",
+            "job_id": "10000000-0000-4000-8000-000000000003",
+            "attempt": 1,
+            "correlation_known": false
+          },
+          "output": {
+            "claimed": true,
+            "job_kind": "understanding",
+            "attempt": 1,
+            "max_attempts": 3,
+            "outcome": "committed"
+          },
+          "execution_mode": "detached",
+          "status": "success",
+          "artifacts": [],
+          "provider_usage": [],
+          "estimates": [],
+          "id": "n000017",
+          "sequence": 17,
+          "started_at": "2026-11-30T10:00:01.000Z",
+          "ended_at": "2026-11-30T10:00:01.700Z",
+          "duration_ns": 700000000,
+          "self_duration_ns": 25000000,
+          "parent_id": "n000001"
+        },
+        {
+          "operation": "understanding.Load",
+          "input": {
+            "job_id": "10000000-0000-4000-8000-000000000003",
+            "attempt": 1
+          },
+          "output": {
+            "Bound": 2,
+            "Snapshot": {
+              "user_version": 1,
+              "session_version": 1
+            }
+          },
+          "execution_mode": "scoped",
+          "status": "success",
+          "artifacts": [],
+          "provider_usage": [],
+          "estimates": [],
+          "id": "n000018",
+          "sequence": 18,
+          "started_at": "2026-11-30T10:00:01.001Z",
+          "ended_at": "2026-11-30T10:00:01.040Z",
+          "duration_ns": 39000000,
+          "self_duration_ns": 39000000,
+          "parent_id": "n000017"
+        },
+        {
+          "operation": "persistent.Load",
+          "input": {
+            "trigger": "10000000-0000-4000-8000-000000000002"
+          },
+          "output": {
+            "profile": [],
+            "memories": []
+          },
+          "execution_mode": "scoped",
+          "status": "success",
+          "artifacts": [],
+          "provider_usage": [],
+          "estimates": [],
+          "id": "n000019",
+          "sequence": 19,
+          "started_at": "2026-11-30T10:00:01.041Z",
+          "ended_at": "2026-11-30T10:00:01.060Z",
+          "duration_ns": 19000000,
+          "self_duration_ns": 19000000,
+          "parent_id": "n000017"
+        },
+        {
+          "operation": "retrieval.Retrieve",
+          "input": {
+            "Turn": {
+              "Text": null
+            }
+          },
+          "output": {
+            "items": []
+          },
+          "execution_mode": "scoped",
+          "status": "success",
+          "artifacts": [],
+          "provider_usage": [],
+          "estimates": [],
+          "id": "n000020",
+          "sequence": 20,
+          "started_at": "2026-11-30T10:00:01.061Z",
+          "ended_at": "2026-11-30T10:00:01.090Z",
+          "duration_ns": 29000000,
+          "self_duration_ns": 4000000,
+          "parent_id": "n000017"
+        },
+        {
+          "operation": "embedding.Embed",
+          "input": {
+            "text": null,
+            "consumer": "retrieval.current",
+            "purpose": "query"
+          },
+          "output": null,
+          "execution_mode": "scoped",
+          "status": "success",
+          "artifacts": [
+            {
+              "name": "cache_event",
+              "kind": "embedding_cache",
+              "value": {
+                "at": "2026-11-30T10:00:01.062Z",
+                "event": "embedding.cache_hit",
+                "computation_id": "10000000-0000-4000-8000-000000000004",
+                "cache_outcome": "hit",
+                "outcome": "success",
+                "reason": "",
+                "error": null
+              },
+              "sha256": "4dd2f6b7a3069840a19341f66c3343d320befc6947a1e7100d16ac02d425f652",
+              "source": "embedding.cache_hit"
+            }
+          ],
+          "provider_usage": [],
+          "estimates": [],
+          "embedding": {
+            "record_kind": "consumer",
+            "computation_id": "10000000-0000-4000-8000-000000000004",
+            "provider": "synthetic",
+            "model": "synthetic-embedding",
+            "dimensions": 3,
+            "input_hash": "19df62d06506d88a4bc64c259997a54cc09c877df9cbcae48fb3f44ebfe63011",
+            "consumer": "retrieval.current",
+            "cache_outcome": "hit",
+            "outcome": "success",
+            "origin_trace_id": "10000000-0000-4000-8000-000000000001",
+            "origin_node_id": "n000006",
+            "origin_turn_id": "10000000-0000-4000-8000-000000000002",
+            "wait_duration_ns": 1000000,
+            "compute_duration_ns": 98000000,
+            "provider_requests": 0,
+            "provider_attempts": 0
+          },
+          "id": "n000021",
+          "sequence": 21,
+          "started_at": "2026-11-30T10:00:01.062Z",
+          "ended_at": "2026-11-30T10:00:01.063Z",
+          "duration_ns": 1000000,
+          "self_duration_ns": 1000000,
+          "parent_id": "n000020"
+        },
+        {
+          "operation": "retrieval.repository.Scan",
+          "input": {
+            "query": null
+          },
+          "output": true,
+          "execution_mode": "scoped",
+          "status": "success",
+          "artifacts": [],
+          "provider_usage": [],
+          "estimates": [],
+          "id": "n000022",
+          "sequence": 22,
+          "started_at": "2026-11-30T10:00:01.064Z",
+          "ended_at": "2026-11-30T10:00:01.070Z",
+          "duration_ns": 6000000,
+          "self_duration_ns": 6000000,
+          "parent_id": "n000020"
+        },
+        {
+          "operation": "retrieval.rank",
+          "input": {
+            "candidates": [],
+            "query": null
+          },
+          "output": {
+            "items": []
+          },
+          "execution_mode": "scoped",
+          "status": "success",
+          "artifacts": [],
+          "provider_usage": [],
+          "estimates": [],
+          "id": "n000023",
+          "sequence": 23,
+          "started_at": "2026-11-30T10:00:01.071Z",
+          "ended_at": "2026-11-30T10:00:01.089Z",
+          "duration_ns": 18000000,
+          "self_duration_ns": 18000000,
+          "parent_id": "n000020"
+        },
+        {
+          "operation": "understanding.Infer",
+          "input": {
+            "mode": "turn",
+            "through_order": 2,
+            "watermark_before": 0,
+            "transcript": [
+              {
+                "content": null
+              }
+            ]
+          },
+          "output": {
+            "raw": {
+              "state": {
+                "proposals": []
+              }
+            },
+            "decoded": {
+              "state": {
+                "proposals": []
+              }
+            },
+            "usage": {
+              "InTokens": 130,
+              "OutTokens": 30
+            }
+          },
+          "execution_mode": "scoped",
+          "status": "success",
+          "artifacts": [],
+          "provider_usage": [],
+          "estimates": [],
+          "id": "n000024",
+          "sequence": 24,
+          "started_at": "2026-11-30T10:00:01.100Z",
+          "ended_at": "2026-11-30T10:00:01.600Z",
+          "duration_ns": 500000000,
+          "self_duration_ns": 20000000,
+          "parent_id": "n000017"
+        },
+        {
+          "operation": "provider.Structured",
+          "input": {
+            "model": {
+              "Name": "synthetic-understanding"
+            },
+            "request": {
+              "Messages": [
+                {
+                  "Role": "user",
+                  "Content": null
+                }
+              ]
+            },
+            "mode": "native_schema"
+          },
+          "output": {
+            "json": "{\"state\":{\"proposals\":[]}}"
+          },
+          "execution_mode": "scoped",
+          "status": "success",
+          "artifacts": [
+            {
+              "name": "http_request",
+              "kind": "wire_request",
+              "value": {
+                "method": "POST",
+                "resource": "/chat/completions",
+                "body": "{\"messages\":[{\"content\":\"Synthetic scenario: I am preparing for a fictional team presentation and would like to talk through what feels difficult. Synthetic scenario: I am preparing for a fictional team presentation and would like to talk through what feels difficult. Synthetic scenario: I am preparing for a fictional team presentation and would like to talk through what feels difficult. \",\"role\":\"user\"}],\"model\":\"synthetic-understanding\"}",
+                "started_at": "2026-11-30T10:00:01.111Z"
+              },
+              "sha256": "6e9f32eba16fc4ddf3554c663c5800e2c88bb186a3f565c6611a415f621950c2",
+              "source": "http"
+            },
+            {
+              "name": "http_dispatch",
+              "kind": "http_metadata",
+              "value": {
+                "at": "2026-11-30T10:00:01.111Z",
+                "resource": "/chat/completions"
+              },
+              "sha256": "ef6d1f2e63c51c98a923631b77a7047bfc2bdedf948fe671cc914b7a3e6a4444",
+              "source": "http"
+            },
+            {
+              "name": "http_status",
+              "kind": "http_metadata",
+              "value": 200,
+              "sha256": "27badc983df1780b60c2b3fa9d3a19a00e46aac798451f0febdca52920faaddf",
+              "source": "synthetic_example"
+            },
+            {
+              "name": "raw_response_body",
+              "kind": "wire_response",
+              "value": "{\"choices\":[{\"finish_reason\":\"stop\",\"message\":{\"content\":\"{\\\"state\\\":{\\\"proposals\\\":[]}}\"}}]}",
+              "sha256": "e9267a0ee4aa55c4098e0765723542821250c04b8f6edc3e3dcf0f4e464cb2fb",
+              "source": "http_response_body"
+            },
+            {
+              "name": "http_response",
+              "kind": "http_metadata",
+              "value": {
+                "body_complete": true,
+                "bytes_read": 93,
+                "ended_at": "2026-11-30T10:00:01.590Z",
+                "duration_ns": 479000000,
+                "error": null
+              },
+              "sha256": "207724e9553f526245d2bfdec40bdc8167f24ddc832bac5047a22048671c4d8b",
+              "source": "http"
+            }
+          ],
+          "provider_usage": [
+            {
+              "provider": "synthetic",
+              "model": "synthetic-understanding",
+              "input_tokens": 130,
+              "output_tokens": 30,
+              "cached_tokens": 20,
+              "latency_ns": 480000000
+            }
+          ],
+          "estimates": [
+            {
+              "source": "message/user",
+              "tokens": 122,
+              "bytes": 366,
+              "method": "ceil_unicode_codepoints_div_3; excludes provider framing; not a tokenizer"
+            }
+          ],
+          "id": "n000025",
+          "sequence": 25,
+          "started_at": "2026-11-30T10:00:01.110Z",
+          "ended_at": "2026-11-30T10:00:01.590Z",
+          "duration_ns": 480000000,
+          "self_duration_ns": 480000000,
+          "parent_id": "n000024"
+        },
+        {
+          "operation": "understanding.Resolve",
+          "input": {
+            "proposals": []
+          },
+          "output": {
+            "accepted": [],
+            "rejected": []
+          },
+          "execution_mode": "scoped",
+          "status": "success",
+          "artifacts": [],
+          "provider_usage": [],
+          "estimates": [],
+          "id": "n000026",
+          "sequence": 26,
+          "started_at": "2026-11-30T10:00:01.601Z",
+          "ended_at": "2026-11-30T10:00:01.650Z",
+          "duration_ns": 49000000,
+          "self_duration_ns": 49000000,
+          "parent_id": "n000017"
+        },
+        {
+          "operation": "understanding.Commit",
+          "input": {
+            "job_id": "10000000-0000-4000-8000-000000000003",
+            "through_order": 2,
+            "state": {
+              "proposals": []
+            },
+            "notes": {
+              "open_threads": []
+            }
+          },
+          "output": {
+            "more": false
+          },
+          "execution_mode": "scoped",
+          "status": "success",
+          "artifacts": [],
+          "provider_usage": [],
+          "estimates": [],
+          "id": "n000027",
+          "sequence": 27,
+          "started_at": "2026-11-30T10:00:01.651Z",
+          "ended_at": "2026-11-30T10:00:01.690Z",
+          "duration_ns": 39000000,
+          "self_duration_ns": 39000000,
+          "parent_id": "n000017"
+        }
+      ],
+      "edges": [
+        {
+          "to": "n000002",
+          "kind": "execution",
+          "from": "n000001"
+        },
+        {
+          "to": "n000003",
+          "kind": "execution",
+          "from": "n000001"
+        },
+        {
+          "to": "n000004",
+          "kind": "execution",
+          "from": "n000001"
+        },
+        {
+          "to": "n000005",
+          "kind": "execution",
+          "from": "n000001"
+        },
+        {
+          "to": "n000006",
+          "kind": "execution",
+          "from": "n000003"
+        },
+        {
+          "to": "n000007",
+          "kind": "execution",
+          "from": "n000006"
+        },
+        {
+          "to": "n000008",
+          "kind": "execution",
+          "from": "n000007"
+        },
+        {
+          "to": "n000009",
+          "kind": "execution",
+          "from": "n000003"
+        },
+        {
+          "to": "n000010",
+          "kind": "execution",
+          "from": "n000003"
+        },
+        {
+          "to": "n000011",
+          "kind": "execution",
+          "from": "n000001"
+        },
+        {
+          "to": "n000012",
+          "kind": "execution",
+          "from": "n000001"
+        },
+        {
+          "to": "n000013",
+          "kind": "execution",
+          "from": "n000001"
+        },
+        {
+          "to": "n000014",
+          "kind": "execution",
+          "from": "n000013"
+        },
+        {
+          "to": "n000015",
+          "kind": "execution",
+          "from": "n000013"
+        },
+        {
+          "to": "n000016",
+          "kind": "execution",
+          "from": "n000001"
+        },
+        {
+          "to": "n000017",
+          "kind": "execution",
+          "from": "n000001"
+        },
+        {
+          "to": "n000018",
+          "kind": "execution",
+          "from": "n000017"
+        },
+        {
+          "to": "n000019",
+          "kind": "execution",
+          "from": "n000017"
+        },
+        {
+          "to": "n000020",
+          "kind": "execution",
+          "from": "n000017"
+        },
+        {
+          "to": "n000021",
+          "kind": "execution",
+          "from": "n000020"
+        },
+        {
+          "to": "n000022",
+          "kind": "execution",
+          "from": "n000020"
+        },
+        {
+          "to": "n000023",
+          "kind": "execution",
+          "from": "n000020"
+        },
+        {
+          "to": "n000024",
+          "kind": "execution",
+          "from": "n000017"
+        },
+        {
+          "to": "n000025",
+          "kind": "execution",
+          "from": "n000024"
+        },
+        {
+          "to": "n000026",
+          "kind": "execution",
+          "from": "n000017"
+        },
+        {
+          "to": "n000027",
+          "kind": "execution",
+          "from": "n000017"
+        },
+        {
+          "from": "n000013",
+          "to": "n000016",
+          "kind": "data",
+          "from_path": "/output/text",
+          "to_path": "/input/prepared/text",
+          "evidence": "instrumented_binding",
+          "relation": "copy"
+        }
+      ],
+      "totals": {
+        "estimated_input_tokens": 366,
+        "provider_calls": 3,
+        "http_requests": 3,
+        "reported_calls": 3,
+        "unknown_usage_calls": 0,
+        "actual_input_tokens": 245,
+        "actual_output_tokens": 46,
+        "actual_cached_tokens": 40,
+        "estimated_cost_micro_usd": 0,
+        "by_stage": {
+          "embedding.compute": {
+            "estimated_input_tokens": 122,
+            "calls": 1,
+            "actual_input_tokens": 15,
+            "actual_output_tokens": 0,
+            "actual_cached_tokens": 0,
+            "estimated_cost_micro_usd": 0
+          },
+          "conversation.Stream": {
+            "estimated_input_tokens": 122,
+            "calls": 1,
+            "actual_input_tokens": 100,
+            "actual_output_tokens": 16,
+            "actual_cached_tokens": 20,
+            "estimated_cost_micro_usd": 0
+          },
+          "understanding.Infer": {
+            "estimated_input_tokens": 122,
+            "calls": 1,
+            "actual_input_tokens": 130,
+            "actual_output_tokens": 30,
+            "actual_cached_tokens": 20,
+            "estimated_cost_micro_usd": 0
+          }
+        }
+      },
+      "diagnostics": [
+        "hand_authored_synthetic_contract_example; payloads abbreviated; not a captured execution"
+      ],
+      "ledger": [
+        {
+          "sequence": 1,
+          "at": "2026-11-30T10:00:00.250Z",
+          "node_id": "n000013",
+          "operation": "conversation.Stream",
+          "stage": "conversation.stream",
+          "action": "accepted",
+          "subject": "first_token",
+          "code": "TTFT",
+          "reason": "first text chunk received",
+          "details": {
+            "first_token_at": "2026-11-30T10:00:00.250Z",
+            "ttft_ms": 50
+          }
+        },
+        {
+          "sequence": 2,
+          "at": "2026-11-30T10:00:01.095Z",
+          "node_id": "n000017",
+          "operation": "understanding.RunOnce",
+          "stage": "understanding.input",
+          "action": "accepted",
+          "subject": "range",
+          "code": "UNDERSTANDING-RANGE",
+          "reason": "completed message range and candidates offered to Understanding",
+          "details": {
+            "mode": "turn",
+            "watermark_before": 0,
+            "through_order": 2,
+            "messages": 2,
+            "candidates": []
+          }
+        },
+        {
+          "sequence": 3,
+          "at": "2026-11-30T10:00:01.692Z",
+          "node_id": "n000017",
+          "operation": "understanding.RunOnce",
+          "stage": "notes.commit",
+          "action": "persisted",
+          "subject": "session.notes",
+          "code": "NOTES-REPLACED",
+          "reason": "bounded rolling notes replaced atomically with the watermark",
+          "result": {
+            "open_threads": []
+          }
+        },
+        {
+          "sequence": 4,
+          "at": "2026-11-30T10:00:01.693Z",
+          "node_id": "n000017",
+          "operation": "understanding.RunOnce",
+          "stage": "understanding.commit",
+          "action": "persisted",
+          "subject": "session",
+          "code": "UNDERSTANDING-COMMITTED",
+          "reason": "accepted state, rolling notes and watermark committed atomically",
+          "details": {
+            "watermark_before": 0,
+            "watermark_after": 2,
+            "more": false
+          }
+        }
+      ],
+      "jobs": [
+        {
+          "id": "10000000-0000-4000-8000-000000000003",
+          "kind": "understanding",
+          "status": "completed",
+          "attempts": 1,
+          "max_attempts": 3,
+          "run_after": "2026-11-30T10:00:00.800Z",
+          "created_at": "2026-11-30T10:00:00.495Z",
+          "payload": {
+            "schema": "understanding_job.v1",
+            "mode": "turn"
+          }
+        }
+      ],
+      "payload_refs": [
+        {
+          "path": "/nodes/1/input/text",
+          "source": {
+            "node_id": "n000001",
+            "path": "/input/request/text"
+          }
+        },
+        {
+          "path": "/nodes/2/input/Turn/Text",
+          "source": {
+            "node_id": "n000001",
+            "path": "/input/request/text"
+          }
+        },
+        {
+          "path": "/nodes/2/output/meta/queries/0",
+          "source": {
+            "node_id": "n000001",
+            "path": "/input/request/text"
+          }
+        },
+        {
+          "path": "/nodes/5/input/text",
+          "source": {
+            "node_id": "n000001",
+            "path": "/input/request/text"
+          }
+        },
+        {
+          "path": "/nodes/7/input/request/Input",
+          "source": {
+            "node_id": "n000001",
+            "path": "/input/request/text"
+          }
+        },
+        {
+          "path": "/nodes/8/input/query",
+          "source": {
+            "node_id": "n000001",
+            "path": "/input/request/text"
+          }
+        },
+        {
+          "path": "/nodes/9/input/query",
+          "source": {
+            "node_id": "n000001",
+            "path": "/input/request/text"
+          }
+        },
+        {
+          "path": "/nodes/10/input/retr/meta/queries/0",
+          "source": {
+            "node_id": "n000001",
+            "path": "/input/request/text"
+          }
+        },
+        {
+          "path": "/nodes/10/output/contextResult/turn/text",
+          "source": {
+            "node_id": "n000001",
+            "path": "/input/request/text"
+          }
+        },
+        {
+          "path": "/nodes/11/input/context/turn/text",
+          "source": {
+            "node_id": "n000001",
+            "path": "/input/request/text"
+          }
+        },
+        {
+          "path": "/nodes/11/output/turn/text",
+          "source": {
+            "node_id": "n000001",
+            "path": "/input/request/text"
+          }
+        },
+        {
+          "path": "/nodes/12/input/context/turn/text",
+          "source": {
+            "node_id": "n000001",
+            "path": "/input/request/text"
+          }
+        },
+        {
+          "path": "/nodes/13/input/turn/text",
+          "source": {
+            "node_id": "n000001",
+            "path": "/input/request/text"
+          }
+        },
+        {
+          "path": "/nodes/14/input/request/Messages/0/Content",
+          "source": {
+            "node_id": "n000001",
+            "path": "/input/request/text"
+          }
+        },
+        {
+          "path": "/nodes/19/input/Turn/Text",
+          "source": {
+            "node_id": "n000001",
+            "path": "/input/request/text"
+          }
+        },
+        {
+          "path": "/nodes/20/input/text",
+          "source": {
+            "node_id": "n000001",
+            "path": "/input/request/text"
+          }
+        },
+        {
+          "path": "/nodes/21/input/query",
+          "source": {
+            "node_id": "n000001",
+            "path": "/input/request/text"
+          }
+        },
+        {
+          "path": "/nodes/22/input/query",
+          "source": {
+            "node_id": "n000001",
+            "path": "/input/request/text"
+          }
+        },
+        {
+          "path": "/nodes/23/input/transcript/0/content",
+          "source": {
+            "node_id": "n000001",
+            "path": "/input/request/text"
+          }
+        },
+        {
+          "path": "/nodes/24/input/request/Messages/0/Content",
+          "source": {
+            "node_id": "n000001",
+            "path": "/input/request/text"
+          }
+        }
+      ]
+    },
+    "bceab166-558e-5d27-ab42-085178a95ae6": {
+      "schema": "local_ai_trace.v2",
+      "trace_id": "bceab166-558e-5d27-ab42-085178a95ae6",
+      "kind": "turn",
+      "turn_id": "375e145e-6220-5d52-bea9-005953f2de8a",
+      "started_at": "2026-11-30T10:10:00.000Z",
+      "ended_at": "2026-11-30T10:10:01.700Z",
+      "status": "success",
+      "complete": true,
+      "response_complete": true,
+      "response_started_at": "2026-11-30T10:10:00.000Z",
+      "response_ended_at": "2026-11-30T10:10:00.500Z",
+      "background_status": "complete",
+      "timing": {
+        "response_duration_ns": 500000000,
+        "observed_duration_ns": 1700000000,
+        "background_active_duration_ns": 798000000,
+        "background_elapsed_duration_ns": 1677900000,
+        "background_started_at": "2026-11-30T10:10:00.022Z",
+        "background_ended_at": "2026-11-30T10:10:01.700Z",
+        "observed_at": "2026-11-30T10:10:01.700Z"
+      },
+      "nodes": [
+        {
+          "operation": "orchestrator.ProcessTurn",
+          "input": {
+            "request": {
+              "text": "Synthetic scenario: I am preparing for a fictional team presentation and would like to talk through what feels difficult. Synthetic scenario: I am preparing for a fictional team presentation and would like to talk through what feels difficult. Synthetic scenario: I am preparing for a fictional team presentation and would like to talk through what feels difficult. "
+            }
+          },
+          "output": {
+            "turn_id": "375e145e-6220-5d52-bea9-005953f2de8a",
+            "user_message_id": "16020334-039c-5adb-b9bc-70546ee2023a",
+            "text": "We can explore what makes that presentation feel difficult.",
+            "status": "completed",
+            "route": "normal",
+            "degraded": false
+          },
+          "execution_mode": "scoped",
+          "status": "success",
+          "artifacts": [],
+          "provider_usage": [],
+          "estimates": [],
+          "id": "n000001",
+          "sequence": 1,
+          "started_at": "2026-11-30T10:10:00.000Z",
+          "ended_at": "2026-11-30T10:10:00.500Z",
+          "duration_ns": 500000000,
+          "self_duration_ns": 38000000
+        },
+        {
+          "operation": "gateway.Admit",
+          "input": {
+            "text": null
+          },
+          "output": {
+            "turn_id": "375e145e-6220-5d52-bea9-005953f2de8a"
+          },
+          "execution_mode": "scoped",
+          "status": "success",
+          "artifacts": [],
+          "provider_usage": [],
+          "estimates": [],
+          "id": "n000002",
+          "sequence": 2,
+          "started_at": "2026-11-30T10:10:00.010Z",
+          "ended_at": "2026-11-30T10:10:00.020Z",
+          "duration_ns": 10000000,
+          "self_duration_ns": 10000000,
+          "parent_id": "n000001"
+        },
+        {
+          "operation": "retrieval.Retrieve",
+          "input": {
+            "Turn": {
+              "Text": null
+            }
+          },
+          "output": {
+            "items": [],
+            "meta": {
+              "queries": [
+                null
+              ]
+            }
+          },
+          "execution_mode": "scoped",
+          "status": "success",
+          "artifacts": [],
+          "provider_usage": [],
+          "estimates": [],
+          "id": "n000003",
+          "sequence": 3,
+          "started_at": "2026-11-30T10:10:00.021Z",
+          "ended_at": "2026-11-30T10:10:00.150Z",
+          "duration_ns": 129000000,
+          "self_duration_ns": 4000000,
+          "parent_id": "n000001"
+        },
+        {
+          "operation": "persistent.Load",
+          "input": {
+            "trigger": "375e145e-6220-5d52-bea9-005953f2de8a"
+          },
+          "output": {
+            "profile": [],
+            "memories": []
+          },
+          "execution_mode": "scoped",
+          "status": "success",
+          "artifacts": [],
+          "provider_usage": [],
+          "estimates": [],
+          "id": "n000004",
+          "sequence": 4,
+          "started_at": "2026-11-30T10:10:00.021Z",
+          "ended_at": "2026-11-30T10:10:00.065Z",
+          "duration_ns": 43800000,
+          "self_duration_ns": 43800000,
+          "parent_id": "n000001"
+        },
+        {
+          "operation": "context.Read",
+          "input": {
+            "turnID": "375e145e-6220-5d52-bea9-005953f2de8a"
+          },
+          "output": {
+            "result0": {
+              "user_version": 1,
+              "session_version": 1
+            }
+          },
+          "execution_mode": "scoped",
+          "status": "success",
+          "artifacts": [],
+          "provider_usage": [],
+          "estimates": [],
+          "id": "n000005",
+          "sequence": 5,
+          "started_at": "2026-11-30T10:10:00.021Z",
+          "ended_at": "2026-11-30T10:10:00.070Z",
+          "duration_ns": 48500000,
+          "self_duration_ns": 48500000,
+          "parent_id": "n000001"
+        },
+        {
+          "operation": "embedding.Embed",
+          "input": {
+            "text": null,
+            "consumer": "retrieval.current",
+            "purpose": "query"
+          },
+          "output": null,
+          "execution_mode": "scoped",
+          "status": "success",
+          "artifacts": [
+            {
+              "name": "cache_event",
+              "kind": "embedding_cache",
+              "value": {
+                "at": "2026-11-30T10:10:00.022Z",
+                "event": "embedding.cache_miss",
+                "computation_id": "c37c4870-7fff-51ad-a604-1a9cf26d21a2",
+                "cache_outcome": "miss",
+                "outcome": "",
+                "reason": "",
+                "error": null
+              },
+              "sha256": "a8776a315a84508acb44d02f5bcd5d1b70f2e47be9a7d58b589b76a720ff55bb",
+              "source": "embedding.cache_miss"
+            }
+          ],
+          "provider_usage": [],
+          "estimates": [],
+          "embedding": {
+            "record_kind": "consumer",
+            "computation_id": "c37c4870-7fff-51ad-a604-1a9cf26d21a2",
+            "provider": "synthetic",
+            "model": "synthetic-embedding",
+            "dimensions": 3,
+            "input_hash": "19df62d06506d88a4bc64c259997a54cc09c877df9cbcae48fb3f44ebfe63011",
+            "consumer": "retrieval.current",
+            "cache_outcome": "miss",
+            "outcome": "success",
+            "origin_trace_id": "bceab166-558e-5d27-ab42-085178a95ae6",
+            "origin_node_id": "n000006",
+            "origin_turn_id": "375e145e-6220-5d52-bea9-005953f2de8a",
+            "wait_duration_ns": 100000000,
+            "compute_duration_ns": 98000000,
+            "provider_requests": 1,
+            "provider_attempts": 1
+          },
+          "id": "n000006",
+          "sequence": 6,
+          "started_at": "2026-11-30T10:10:00.022Z",
+          "ended_at": "2026-11-30T10:10:00.122Z",
+          "duration_ns": 100000000,
+          "self_duration_ns": 2000000,
+          "parent_id": "n000003"
+        },
+        {
+          "operation": "embedding.compute",
+          "input": null,
+          "output": null,
+          "execution_mode": "detached",
+          "status": "success",
+          "artifacts": [
+            {
+              "name": "cache_event",
+              "kind": "embedding_cache",
+              "value": {
+                "at": "2026-11-30T10:10:00.120Z",
+                "event": "embedding.cache_store",
+                "computation_id": "c37c4870-7fff-51ad-a604-1a9cf26d21a2",
+                "cache_outcome": "miss",
+                "outcome": "success",
+                "reason": "",
+                "error": null
+              },
+              "sha256": "a3ed7c7ebdf352a7315c38317a7b518097bad394e525d5b1686fbf5cfdb022a7",
+              "source": "embedding.cache_store"
+            }
+          ],
+          "provider_usage": [],
+          "estimates": [],
+          "embedding": {
+            "record_kind": "computation",
+            "computation_id": "c37c4870-7fff-51ad-a604-1a9cf26d21a2",
+            "provider": "synthetic",
+            "model": "synthetic-embedding",
+            "dimensions": 3,
+            "input_hash": "19df62d06506d88a4bc64c259997a54cc09c877df9cbcae48fb3f44ebfe63011",
+            "consumer": "retrieval.current",
+            "cache_outcome": "miss",
+            "outcome": "success",
+            "origin_trace_id": "bceab166-558e-5d27-ab42-085178a95ae6",
+            "origin_node_id": "n000006",
+            "origin_turn_id": "375e145e-6220-5d52-bea9-005953f2de8a",
+            "wait_duration_ns": 100000000,
+            "compute_duration_ns": 98000000,
+            "provider_requests": 1,
+            "provider_attempts": 1
+          },
+          "id": "n000007",
+          "sequence": 7,
+          "started_at": "2026-11-30T10:10:00.022Z",
+          "ended_at": "2026-11-30T10:10:00.120Z",
+          "duration_ns": 98000000,
+          "self_duration_ns": 2000000,
+          "parent_id": "n000006"
+        },
+        {
+          "operation": "provider.Embed",
+          "input": {
+            "model": {
+              "Name": "synthetic-embedding"
+            },
+            "request": {
+              "Input": null
+            }
+          },
+          "output": {
+            "Vector": [
+              0.1,
+              0.2,
+              0.3
+            ]
+          },
+          "execution_mode": "scoped",
+          "status": "success",
+          "artifacts": [
+            {
+              "name": "http_request",
+              "kind": "wire_request",
+              "value": {
+                "method": "POST",
+                "resource": "/embeddings",
+                "body": "{\"dimensions\":3,\"input\":\"Synthetic scenario: I am preparing for a fictional team presentation and would like to talk through what feels difficult. Synthetic scenario: I am preparing for a fictional team presentation and would like to talk through what feels difficult. Synthetic scenario: I am preparing for a fictional team presentation and would like to talk through what feels difficult. \",\"model\":\"synthetic-embedding\"}",
+                "started_at": "2026-11-30T10:10:00.024Z"
+              },
+              "sha256": "2ba5c21a88025a49aa5b8f1ed40a99a2f3e6e03e2faf98f62f7edc32a68e903c",
+              "source": "http"
+            },
+            {
+              "name": "http_dispatch",
+              "kind": "http_metadata",
+              "value": {
+                "at": "2026-11-30T10:10:00.024Z",
+                "resource": "/embeddings"
+              },
+              "sha256": "6867a4fe2cb2c0bec2c70877ca24537f0ac247f235e9ac7e5c39cbf6a6c8836f",
+              "source": "http"
+            },
+            {
+              "name": "http_status",
+              "kind": "http_metadata",
+              "value": 200,
+              "sha256": "27badc983df1780b60c2b3fa9d3a19a00e46aac798451f0febdca52920faaddf",
+              "source": "synthetic_example"
+            },
+            {
+              "name": "raw_response_body",
+              "kind": "wire_response",
+              "value": "{\"data\":[{\"embedding\":[0.1,0.2,0.3],\"index\":0}],\"usage\":{\"prompt_tokens\":15,\"total_tokens\":15}}",
+              "sha256": "7afc89c91e1cad3bef8ff4ad20613246bc43372945fe3b36790a619da1dd7967",
+              "source": "http_response_body"
+            },
+            {
+              "name": "http_response",
+              "kind": "http_metadata",
+              "value": {
+                "body_complete": true,
+                "bytes_read": 95,
+                "ended_at": "2026-11-30T10:10:00.119Z",
+                "duration_ns": 95000000,
+                "error": null
+              },
+              "sha256": "f2b1e68dbcfa7071681c121d395442d0f61c8e154f5cb30d782ede5a75e9c13e",
+              "source": "http"
+            }
+          ],
+          "provider_usage": [
+            {
+              "provider": "synthetic",
+              "model": "synthetic-embedding",
+              "input_tokens": 15,
+              "output_tokens": 0,
+              "cached_tokens": 0,
+              "latency_ns": 96000000
+            }
+          ],
+          "estimates": [
+            {
+              "source": "embedding_input",
+              "tokens": 122,
+              "bytes": 366,
+              "method": "ceil_unicode_codepoints_div_3; excludes provider framing; not a tokenizer"
+            }
+          ],
+          "id": "n000008",
+          "sequence": 8,
+          "started_at": "2026-11-30T10:10:00.023Z",
+          "ended_at": "2026-11-30T10:10:00.119Z",
+          "duration_ns": 96000000,
+          "self_duration_ns": 96000000,
+          "parent_id": "n000007"
+        },
+        {
+          "operation": "retrieval.repository.Scan",
+          "input": {
+            "query": null
+          },
+          "output": true,
+          "execution_mode": "scoped",
+          "status": "success",
+          "artifacts": [],
+          "provider_usage": [],
+          "estimates": [],
+          "id": "n000009",
+          "sequence": 9,
+          "started_at": "2026-11-30T10:10:00.123Z",
+          "ended_at": "2026-11-30T10:10:00.135Z",
+          "duration_ns": 12000000,
+          "self_duration_ns": 12000000,
+          "parent_id": "n000003"
+        },
+        {
+          "operation": "retrieval.rank",
+          "input": {
+            "candidates": [],
+            "query": null
+          },
+          "output": {
+            "items": []
+          },
+          "execution_mode": "scoped",
+          "status": "success",
+          "artifacts": [],
+          "provider_usage": [],
+          "estimates": [],
+          "id": "n000010",
+          "sequence": 10,
+          "started_at": "2026-11-30T10:10:00.136Z",
+          "ended_at": "2026-11-30T10:10:00.149Z",
+          "duration_ns": 13000000,
+          "self_duration_ns": 13000000,
+          "parent_id": "n000003"
+        },
+        {
+          "operation": "context.Build",
+          "input": {
+            "retr": {
+              "items": [],
+              "meta": {
+                "queries": [
+                  null
+                ]
+              }
+            }
+          },
+          "output": {
+            "contextResult": {
+              "turn": {
+                "text": null
+              },
+              "recent": []
+            }
+          },
+          "execution_mode": "scoped",
+          "status": "success",
+          "artifacts": [],
+          "provider_usage": [],
+          "estimates": [],
+          "id": "n000011",
+          "sequence": 11,
+          "started_at": "2026-11-30T10:10:00.151Z",
+          "ended_at": "2026-11-30T10:10:00.180Z",
+          "duration_ns": 29000000,
+          "self_duration_ns": 29000000,
+          "parent_id": "n000001"
+        },
+        {
+          "operation": "context.Layers",
+          "input": {
+            "context": {
+              "turn": {
+                "text": null
+              },
+              "recent": []
+            }
+          },
+          "output": {
+            "turn": {
+              "text": null
+            },
+            "recent": [],
+            "profile": []
+          },
+          "execution_mode": "scoped",
+          "status": "success",
+          "artifacts": [],
+          "provider_usage": [],
+          "estimates": [],
+          "id": "n000012",
+          "sequence": 12,
+          "started_at": "2026-11-30T10:10:00.181Z",
+          "ended_at": "2026-11-30T10:10:00.190Z",
+          "duration_ns": 9000000,
+          "self_duration_ns": 9000000,
+          "parent_id": "n000001"
+        },
+        {
+          "operation": "conversation.Stream",
+          "input": {
+            "context": {
+              "turn": {
+                "text": null
+              },
+              "recent": [],
+              "profile": []
+            },
+            "prompt_version": "conversation-first-v2"
+          },
+          "output": {
+            "text": "We can explore what makes that presentation feel difficult.",
+            "first_token_at": "2026-11-30T10:10:00.250Z",
+            "ttft_ms": 50,
+            "completed_at": "2026-11-30T10:10:00.470Z"
+          },
+          "execution_mode": "scoped",
+          "status": "success",
+          "artifacts": [],
+          "provider_usage": [],
+          "estimates": [],
+          "id": "n000013",
+          "sequence": 13,
+          "started_at": "2026-11-30T10:10:00.200Z",
+          "ended_at": "2026-11-30T10:10:00.470Z",
+          "duration_ns": 270000000,
+          "self_duration_ns": 3000000,
+          "parent_id": "n000001"
+        },
+        {
+          "operation": "brief.Render",
+          "input": {
+            "turn": {
+              "text": null
+            },
+            "recent": [],
+            "profile": []
+          },
+          "output": "Synthetic empty prior context.",
+          "execution_mode": "scoped",
+          "status": "success",
+          "artifacts": [],
+          "provider_usage": [],
+          "estimates": [],
+          "id": "n000014",
+          "sequence": 14,
+          "started_at": "2026-11-30T10:10:00.201Z",
+          "ended_at": "2026-11-30T10:10:00.210Z",
+          "duration_ns": 9000000,
+          "self_duration_ns": 9000000,
+          "parent_id": "n000013"
+        },
+        {
+          "operation": "provider.Stream",
+          "input": {
+            "model": {
+              "Name": "synthetic-conversation"
+            },
+            "request": {
+              "Messages": [
+                {
+                  "Role": "user",
+                  "Content": null
+                }
+              ]
+            }
+          },
+          "output": {
+            "eof": true
+          },
+          "execution_mode": "scoped",
+          "status": "success",
+          "artifacts": [
+            {
+              "name": "http_request",
+              "kind": "wire_request",
+              "value": {
+                "method": "POST",
+                "resource": "/chat/completions",
+                "body": "{\"messages\":[{\"content\":\"Synthetic scenario: I am preparing for a fictional team presentation and would like to talk through what feels difficult. Synthetic scenario: I am preparing for a fictional team presentation and would like to talk through what feels difficult. Synthetic scenario: I am preparing for a fictional team presentation and would like to talk through what feels difficult. \",\"role\":\"user\"}],\"model\":\"synthetic-conversation\",\"stream\":true}",
+                "started_at": "2026-11-30T10:10:00.212Z"
+              },
+              "sha256": "e22fa05a52767077aefeab117600a24ea7dd51cbbd8d607bf6951edc851b5f5b",
+              "source": "http"
+            },
+            {
+              "name": "http_dispatch",
+              "kind": "http_metadata",
+              "value": {
+                "at": "2026-11-30T10:10:00.212Z",
+                "resource": "/chat/completions"
+              },
+              "sha256": "df89e872e1b260d399b1487205788180174088367379065cb73caa6029e32b2e",
+              "source": "http"
+            },
+            {
+              "name": "http_status",
+              "kind": "http_metadata",
+              "value": 200,
+              "sha256": "27badc983df1780b60c2b3fa9d3a19a00e46aac798451f0febdca52920faaddf",
+              "source": "synthetic_example"
+            },
+            {
+              "name": "raw_response_body",
+              "kind": "wire_response",
+              "value": "data: {\"choices\":[{\"delta\":{\"content\":\"We can explore what makes that presentation feel difficult.\"}}]}\n\ndata: [DONE]\n\n",
+              "sha256": "57028ae82f688fb2381f157a2168c3413e75e8d72db3f6765effe38bff9e64a4",
+              "source": "http_response_body"
+            },
+            {
+              "name": "http_response",
+              "kind": "http_metadata",
+              "value": {
+                "body_complete": true,
+                "bytes_read": 119,
+                "ended_at": "2026-11-30T10:10:00.469Z",
+                "duration_ns": 257000000,
+                "error": null
+              },
+              "sha256": "2f9565c4fe145094e35754cd14c724f228cf080c80475e4b8236f5f230c6e136",
+              "source": "http"
+            },
+            {
+              "name": "chunk",
+              "kind": "stream_chunk",
+              "value": {
+                "at": "2026-11-30T10:10:00.250Z",
+                "chunk": {
+                  "Text": "We can explore what makes that presentation feel difficult.",
+                  "Usage": null,
+                  "FinishReason": ""
+                }
+              },
+              "sha256": "0f8b0862121c55d1e3e7376605e370b689c98617d271f269d98c3f21550233de",
+              "source": "provider"
+            }
+          ],
+          "provider_usage": [
+            {
+              "provider": "synthetic",
+              "model": "synthetic-conversation",
+              "input_tokens": 100,
+              "output_tokens": 16,
+              "cached_tokens": 20,
+              "latency_ns": 258000000
+            }
+          ],
+          "estimates": [
+            {
+              "source": "message/user",
+              "tokens": 122,
+              "bytes": 366,
+              "method": "ceil_unicode_codepoints_div_3; excludes provider framing; not a tokenizer"
+            }
+          ],
+          "id": "n000015",
+          "sequence": 15,
+          "started_at": "2026-11-30T10:10:00.211Z",
+          "ended_at": "2026-11-30T10:10:00.469Z",
+          "duration_ns": 258000000,
+          "self_duration_ns": 258000000,
+          "parent_id": "n000013"
+        },
+        {
+          "operation": "finalizer.Complete",
+          "input": {
+            "prepared": {
+              "text": "We can explore what makes that presentation feel difficult.",
+              "bookkeeping_only": true,
+              "jobs": [
+                {
+                  "kind": "understanding",
+                  "payload": {
+                    "schema": "understanding_job.v1",
+                    "mode": "turn"
+                  }
+                }
+              ]
+            }
+          },
+          "output": {
+            "turn_id": "375e145e-6220-5d52-bea9-005953f2de8a",
+            "user_message_id": "16020334-039c-5adb-b9bc-70546ee2023a",
+            "text": "We can explore what makes that presentation feel difficult.",
+            "status": "completed",
+            "route": "normal",
+            "degraded": false
+          },
+          "execution_mode": "scoped",
+          "status": "success",
+          "artifacts": [],
+          "provider_usage": [],
+          "estimates": [],
+          "id": "n000016",
+          "sequence": 16,
+          "started_at": "2026-11-30T10:10:00.480Z",
+          "ended_at": "2026-11-30T10:10:00.495Z",
+          "duration_ns": 15000000,
+          "self_duration_ns": 15000000,
+          "parent_id": "n000001"
+        },
+        {
+          "operation": "understanding.RunOnce",
+          "input": {
+            "kind": "understanding",
+            "job_kind": "understanding",
+            "turn_id": "375e145e-6220-5d52-bea9-005953f2de8a",
+            "job_id": "6ccfc969-946b-58ec-abcb-be25e0fbdba5",
+            "attempt": 1,
+            "correlation_known": false
+          },
+          "output": {
+            "claimed": true,
+            "job_kind": "understanding",
+            "attempt": 1,
+            "max_attempts": 3,
+            "outcome": "committed"
+          },
+          "execution_mode": "detached",
+          "status": "success",
+          "artifacts": [],
+          "provider_usage": [],
+          "estimates": [],
+          "id": "n000017",
+          "sequence": 17,
+          "started_at": "2026-11-30T10:10:01.000Z",
+          "ended_at": "2026-11-30T10:10:01.700Z",
+          "duration_ns": 700000000,
+          "self_duration_ns": 25000000,
+          "parent_id": "n000001"
+        },
+        {
+          "operation": "understanding.Load",
+          "input": {
+            "job_id": "6ccfc969-946b-58ec-abcb-be25e0fbdba5",
+            "attempt": 1
+          },
+          "output": {
+            "Bound": 2,
+            "Snapshot": {
+              "user_version": 1,
+              "session_version": 1
+            }
+          },
+          "execution_mode": "scoped",
+          "status": "success",
+          "artifacts": [],
+          "provider_usage": [],
+          "estimates": [],
+          "id": "n000018",
+          "sequence": 18,
+          "started_at": "2026-11-30T10:10:01.001Z",
+          "ended_at": "2026-11-30T10:10:01.040Z",
+          "duration_ns": 39000000,
+          "self_duration_ns": 39000000,
+          "parent_id": "n000017"
+        },
+        {
+          "operation": "persistent.Load",
+          "input": {
+            "trigger": "375e145e-6220-5d52-bea9-005953f2de8a"
+          },
+          "output": {
+            "profile": [],
+            "memories": []
+          },
+          "execution_mode": "scoped",
+          "status": "success",
+          "artifacts": [],
+          "provider_usage": [],
+          "estimates": [],
+          "id": "n000019",
+          "sequence": 19,
+          "started_at": "2026-11-30T10:10:01.041Z",
+          "ended_at": "2026-11-30T10:10:01.060Z",
+          "duration_ns": 19000000,
+          "self_duration_ns": 19000000,
+          "parent_id": "n000017"
+        },
+        {
+          "operation": "retrieval.Retrieve",
+          "input": {
+            "Turn": {
+              "Text": null
+            }
+          },
+          "output": {
+            "items": []
+          },
+          "execution_mode": "scoped",
+          "status": "success",
+          "artifacts": [],
+          "provider_usage": [],
+          "estimates": [],
+          "id": "n000020",
+          "sequence": 20,
+          "started_at": "2026-11-30T10:10:01.061Z",
+          "ended_at": "2026-11-30T10:10:01.090Z",
+          "duration_ns": 29000000,
+          "self_duration_ns": 4000000,
+          "parent_id": "n000017"
+        },
+        {
+          "operation": "embedding.Embed",
+          "input": {
+            "text": null,
+            "consumer": "retrieval.current",
+            "purpose": "query"
+          },
+          "output": null,
+          "execution_mode": "scoped",
+          "status": "success",
+          "artifacts": [
+            {
+              "name": "cache_event",
+              "kind": "embedding_cache",
+              "value": {
+                "at": "2026-11-30T10:10:01.062Z",
+                "event": "embedding.cache_hit",
+                "computation_id": "c37c4870-7fff-51ad-a604-1a9cf26d21a2",
+                "cache_outcome": "hit",
+                "outcome": "success",
+                "reason": "",
+                "error": null
+              },
+              "sha256": "928e5ce3d0373475dde72d4b3c34f01598baf13406038ad7dfc6063d47e81777",
+              "source": "embedding.cache_hit"
+            }
+          ],
+          "provider_usage": [],
+          "estimates": [],
+          "embedding": {
+            "record_kind": "consumer",
+            "computation_id": "c37c4870-7fff-51ad-a604-1a9cf26d21a2",
+            "provider": "synthetic",
+            "model": "synthetic-embedding",
+            "dimensions": 3,
+            "input_hash": "19df62d06506d88a4bc64c259997a54cc09c877df9cbcae48fb3f44ebfe63011",
+            "consumer": "retrieval.current",
+            "cache_outcome": "hit",
+            "outcome": "success",
+            "origin_trace_id": "bceab166-558e-5d27-ab42-085178a95ae6",
+            "origin_node_id": "n000006",
+            "origin_turn_id": "375e145e-6220-5d52-bea9-005953f2de8a",
+            "wait_duration_ns": 1000000,
+            "compute_duration_ns": 98000000,
+            "provider_requests": 0,
+            "provider_attempts": 0
+          },
+          "id": "n000021",
+          "sequence": 21,
+          "started_at": "2026-11-30T10:10:01.062Z",
+          "ended_at": "2026-11-30T10:10:01.063Z",
+          "duration_ns": 1000000,
+          "self_duration_ns": 1000000,
+          "parent_id": "n000020"
+        },
+        {
+          "operation": "retrieval.repository.Scan",
+          "input": {
+            "query": null
+          },
+          "output": true,
+          "execution_mode": "scoped",
+          "status": "success",
+          "artifacts": [],
+          "provider_usage": [],
+          "estimates": [],
+          "id": "n000022",
+          "sequence": 22,
+          "started_at": "2026-11-30T10:10:01.064Z",
+          "ended_at": "2026-11-30T10:10:01.070Z",
+          "duration_ns": 6000000,
+          "self_duration_ns": 6000000,
+          "parent_id": "n000020"
+        },
+        {
+          "operation": "retrieval.rank",
+          "input": {
+            "candidates": [],
+            "query": null
+          },
+          "output": {
+            "items": []
+          },
+          "execution_mode": "scoped",
+          "status": "success",
+          "artifacts": [],
+          "provider_usage": [],
+          "estimates": [],
+          "id": "n000023",
+          "sequence": 23,
+          "started_at": "2026-11-30T10:10:01.071Z",
+          "ended_at": "2026-11-30T10:10:01.089Z",
+          "duration_ns": 18000000,
+          "self_duration_ns": 18000000,
+          "parent_id": "n000020"
+        },
+        {
+          "operation": "understanding.Infer",
+          "input": {
+            "mode": "turn",
+            "through_order": 2,
+            "watermark_before": 0,
+            "transcript": [
+              {
+                "content": null
+              }
+            ]
+          },
+          "output": {
+            "raw": {
+              "state": {
+                "proposals": []
+              }
+            },
+            "decoded": {
+              "state": {
+                "proposals": []
+              }
+            },
+            "usage": {
+              "InTokens": 130,
+              "OutTokens": 30
+            }
+          },
+          "execution_mode": "scoped",
+          "status": "success",
+          "artifacts": [],
+          "provider_usage": [],
+          "estimates": [],
+          "id": "n000024",
+          "sequence": 24,
+          "started_at": "2026-11-30T10:10:01.100Z",
+          "ended_at": "2026-11-30T10:10:01.600Z",
+          "duration_ns": 500000000,
+          "self_duration_ns": 20000000,
+          "parent_id": "n000017"
+        },
+        {
+          "operation": "provider.Structured",
+          "input": {
+            "model": {
+              "Name": "synthetic-understanding"
+            },
+            "request": {
+              "Messages": [
+                {
+                  "Role": "user",
+                  "Content": null
+                }
+              ]
+            },
+            "mode": "native_schema"
+          },
+          "output": {
+            "json": "{\"state\":{\"proposals\":[]}}"
+          },
+          "execution_mode": "scoped",
+          "status": "success",
+          "artifacts": [
+            {
+              "name": "http_request",
+              "kind": "wire_request",
+              "value": {
+                "method": "POST",
+                "resource": "/chat/completions",
+                "body": "{\"messages\":[{\"content\":\"Synthetic scenario: I am preparing for a fictional team presentation and would like to talk through what feels difficult. Synthetic scenario: I am preparing for a fictional team presentation and would like to talk through what feels difficult. Synthetic scenario: I am preparing for a fictional team presentation and would like to talk through what feels difficult. \",\"role\":\"user\"}],\"model\":\"synthetic-understanding\"}",
+                "started_at": "2026-11-30T10:10:01.111Z"
+              },
+              "sha256": "782496c59d278ea0dcbb69186daf15e0cffa4af79cbbde2e5140f75d8136abcc",
+              "source": "http"
+            },
+            {
+              "name": "http_dispatch",
+              "kind": "http_metadata",
+              "value": {
+                "at": "2026-11-30T10:10:01.111Z",
+                "resource": "/chat/completions"
+              },
+              "sha256": "8fb445568e055d73cf7e89a41b92ed44962d994205e8bba81988e1812f8ecb83",
+              "source": "http"
+            },
+            {
+              "name": "http_status",
+              "kind": "http_metadata",
+              "value": 200,
+              "sha256": "27badc983df1780b60c2b3fa9d3a19a00e46aac798451f0febdca52920faaddf",
+              "source": "synthetic_example"
+            },
+            {
+              "name": "raw_response_body",
+              "kind": "wire_response",
+              "value": "{\"choices\":[{\"finish_reason\":\"stop\",\"message\":{\"content\":\"{\\\"state\\\":{\\\"proposals\\\":[]}}\"}}]}",
+              "sha256": "e9267a0ee4aa55c4098e0765723542821250c04b8f6edc3e3dcf0f4e464cb2fb",
+              "source": "http_response_body"
+            },
+            {
+              "name": "http_response",
+              "kind": "http_metadata",
+              "value": {
+                "body_complete": true,
+                "bytes_read": 93,
+                "ended_at": "2026-11-30T10:10:01.590Z",
+                "duration_ns": 479000000,
+                "error": null
+              },
+              "sha256": "b70ce1c8c2b7657455d5fd4205ffb8aa5ea4c50fd5637ef884c24613d1ddedf0",
+              "source": "http"
+            }
+          ],
+          "provider_usage": [
+            {
+              "provider": "synthetic",
+              "model": "synthetic-understanding",
+              "input_tokens": 130,
+              "output_tokens": 30,
+              "cached_tokens": 20,
+              "latency_ns": 480000000
+            }
+          ],
+          "estimates": [
+            {
+              "source": "message/user",
+              "tokens": 122,
+              "bytes": 366,
+              "method": "ceil_unicode_codepoints_div_3; excludes provider framing; not a tokenizer"
+            }
+          ],
+          "id": "n000025",
+          "sequence": 25,
+          "started_at": "2026-11-30T10:10:01.110Z",
+          "ended_at": "2026-11-30T10:10:01.590Z",
+          "duration_ns": 480000000,
+          "self_duration_ns": 480000000,
+          "parent_id": "n000024"
+        },
+        {
+          "operation": "understanding.Resolve",
+          "input": {
+            "proposals": []
+          },
+          "output": {
+            "accepted": [],
+            "rejected": []
+          },
+          "execution_mode": "scoped",
+          "status": "success",
+          "artifacts": [],
+          "provider_usage": [],
+          "estimates": [],
+          "id": "n000026",
+          "sequence": 26,
+          "started_at": "2026-11-30T10:10:01.601Z",
+          "ended_at": "2026-11-30T10:10:01.650Z",
+          "duration_ns": 49000000,
+          "self_duration_ns": 49000000,
+          "parent_id": "n000017"
+        },
+        {
+          "operation": "understanding.Commit",
+          "input": {
+            "job_id": "6ccfc969-946b-58ec-abcb-be25e0fbdba5",
+            "through_order": 2,
+            "state": {
+              "proposals": []
+            },
+            "notes": {
+              "open_threads": []
+            }
+          },
+          "output": {
+            "more": false
+          },
+          "execution_mode": "scoped",
+          "status": "success",
+          "artifacts": [],
+          "provider_usage": [],
+          "estimates": [],
+          "id": "n000027",
+          "sequence": 27,
+          "started_at": "2026-11-30T10:10:01.651Z",
+          "ended_at": "2026-11-30T10:10:01.690Z",
+          "duration_ns": 39000000,
+          "self_duration_ns": 39000000,
+          "parent_id": "n000017"
+        }
+      ],
+      "edges": [
+        {
+          "to": "n000002",
+          "kind": "execution",
+          "from": "n000001"
+        },
+        {
+          "to": "n000003",
+          "kind": "execution",
+          "from": "n000001"
+        },
+        {
+          "to": "n000004",
+          "kind": "execution",
+          "from": "n000001"
+        },
+        {
+          "to": "n000005",
+          "kind": "execution",
+          "from": "n000001"
+        },
+        {
+          "to": "n000006",
+          "kind": "execution",
+          "from": "n000003"
+        },
+        {
+          "to": "n000007",
+          "kind": "execution",
+          "from": "n000006"
+        },
+        {
+          "to": "n000008",
+          "kind": "execution",
+          "from": "n000007"
+        },
+        {
+          "to": "n000009",
+          "kind": "execution",
+          "from": "n000003"
+        },
+        {
+          "to": "n000010",
+          "kind": "execution",
+          "from": "n000003"
+        },
+        {
+          "to": "n000011",
+          "kind": "execution",
+          "from": "n000001"
+        },
+        {
+          "to": "n000012",
+          "kind": "execution",
+          "from": "n000001"
+        },
+        {
+          "to": "n000013",
+          "kind": "execution",
+          "from": "n000001"
+        },
+        {
+          "to": "n000014",
+          "kind": "execution",
+          "from": "n000013"
+        },
+        {
+          "to": "n000015",
+          "kind": "execution",
+          "from": "n000013"
+        },
+        {
+          "to": "n000016",
+          "kind": "execution",
+          "from": "n000001"
+        },
+        {
+          "to": "n000017",
+          "kind": "execution",
+          "from": "n000001"
+        },
+        {
+          "to": "n000018",
+          "kind": "execution",
+          "from": "n000017"
+        },
+        {
+          "to": "n000019",
+          "kind": "execution",
+          "from": "n000017"
+        },
+        {
+          "to": "n000020",
+          "kind": "execution",
+          "from": "n000017"
+        },
+        {
+          "to": "n000021",
+          "kind": "execution",
+          "from": "n000020"
+        },
+        {
+          "to": "n000022",
+          "kind": "execution",
+          "from": "n000020"
+        },
+        {
+          "to": "n000023",
+          "kind": "execution",
+          "from": "n000020"
+        },
+        {
+          "to": "n000024",
+          "kind": "execution",
+          "from": "n000017"
+        },
+        {
+          "to": "n000025",
+          "kind": "execution",
+          "from": "n000024"
+        },
+        {
+          "to": "n000026",
+          "kind": "execution",
+          "from": "n000017"
+        },
+        {
+          "to": "n000027",
+          "kind": "execution",
+          "from": "n000017"
+        },
+        {
+          "from": "n000013",
+          "to": "n000016",
+          "kind": "data",
+          "from_path": "/output/text",
+          "to_path": "/input/prepared/text",
+          "evidence": "instrumented_binding",
+          "relation": "copy"
+        }
+      ],
+      "totals": {
+        "estimated_input_tokens": 366,
+        "provider_calls": 3,
+        "http_requests": 3,
+        "reported_calls": 3,
+        "unknown_usage_calls": 0,
+        "actual_input_tokens": 245,
+        "actual_output_tokens": 46,
+        "actual_cached_tokens": 40,
+        "estimated_cost_micro_usd": 0,
+        "by_stage": {
+          "embedding.compute": {
+            "estimated_input_tokens": 122,
+            "calls": 1,
+            "actual_input_tokens": 15,
+            "actual_output_tokens": 0,
+            "actual_cached_tokens": 0,
+            "estimated_cost_micro_usd": 0
+          },
+          "conversation.Stream": {
+            "estimated_input_tokens": 122,
+            "calls": 1,
+            "actual_input_tokens": 100,
+            "actual_output_tokens": 16,
+            "actual_cached_tokens": 20,
+            "estimated_cost_micro_usd": 0
+          },
+          "understanding.Infer": {
+            "estimated_input_tokens": 122,
+            "calls": 1,
+            "actual_input_tokens": 130,
+            "actual_output_tokens": 30,
+            "actual_cached_tokens": 20,
+            "estimated_cost_micro_usd": 0
+          }
+        }
+      },
+      "diagnostics": [
+        "hand_authored_synthetic_contract_example; payloads abbreviated; not a captured execution"
+      ],
+      "ledger": [
+        {
+          "sequence": 1,
+          "at": "2026-11-30T10:10:00.250Z",
+          "node_id": "n000013",
+          "operation": "conversation.Stream",
+          "stage": "conversation.stream",
+          "action": "accepted",
+          "subject": "first_token",
+          "code": "TTFT",
+          "reason": "first text chunk received",
+          "details": {
+            "first_token_at": "2026-11-30T10:10:00.250Z",
+            "ttft_ms": 50
+          }
+        },
+        {
+          "sequence": 2,
+          "at": "2026-11-30T10:10:01.095Z",
+          "node_id": "n000017",
+          "operation": "understanding.RunOnce",
+          "stage": "understanding.input",
+          "action": "accepted",
+          "subject": "range",
+          "code": "UNDERSTANDING-RANGE",
+          "reason": "completed message range and candidates offered to Understanding",
+          "details": {
+            "mode": "turn",
+            "watermark_before": 0,
+            "through_order": 2,
+            "messages": 2,
+            "candidates": []
+          }
+        },
+        {
+          "sequence": 3,
+          "at": "2026-11-30T10:10:01.692Z",
+          "node_id": "n000017",
+          "operation": "understanding.RunOnce",
+          "stage": "notes.commit",
+          "action": "persisted",
+          "subject": "session.notes",
+          "code": "NOTES-REPLACED",
+          "reason": "bounded rolling notes replaced atomically with the watermark",
+          "result": {
+            "open_threads": []
+          }
+        },
+        {
+          "sequence": 4,
+          "at": "2026-11-30T10:10:01.693Z",
+          "node_id": "n000017",
+          "operation": "understanding.RunOnce",
+          "stage": "understanding.commit",
+          "action": "persisted",
+          "subject": "session",
+          "code": "UNDERSTANDING-COMMITTED",
+          "reason": "accepted state, rolling notes and watermark committed atomically",
+          "details": {
+            "watermark_before": 0,
+            "watermark_after": 2,
+            "more": false
+          }
+        }
+      ],
+      "jobs": [
+        {
+          "id": "6ccfc969-946b-58ec-abcb-be25e0fbdba5",
+          "kind": "understanding",
+          "status": "completed",
+          "attempts": 1,
+          "max_attempts": 3,
+          "run_after": "2026-11-30T10:10:00.800Z",
+          "created_at": "2026-11-30T10:10:00.495Z",
+          "payload": {
+            "schema": "understanding_job.v1",
+            "mode": "turn"
+          }
+        }
+      ],
+      "payload_refs": [
+        {
+          "path": "/nodes/1/input/text",
+          "source": {
+            "node_id": "n000001",
+            "path": "/input/request/text"
+          }
+        },
+        {
+          "path": "/nodes/2/input/Turn/Text",
+          "source": {
+            "node_id": "n000001",
+            "path": "/input/request/text"
+          }
+        },
+        {
+          "path": "/nodes/2/output/meta/queries/0",
+          "source": {
+            "node_id": "n000001",
+            "path": "/input/request/text"
+          }
+        },
+        {
+          "path": "/nodes/5/input/text",
+          "source": {
+            "node_id": "n000001",
+            "path": "/input/request/text"
+          }
+        },
+        {
+          "path": "/nodes/7/input/request/Input",
+          "source": {
+            "node_id": "n000001",
+            "path": "/input/request/text"
+          }
+        },
+        {
+          "path": "/nodes/8/input/query",
+          "source": {
+            "node_id": "n000001",
+            "path": "/input/request/text"
+          }
+        },
+        {
+          "path": "/nodes/9/input/query",
+          "source": {
+            "node_id": "n000001",
+            "path": "/input/request/text"
+          }
+        },
+        {
+          "path": "/nodes/10/input/retr/meta/queries/0",
+          "source": {
+            "node_id": "n000001",
+            "path": "/input/request/text"
+          }
+        },
+        {
+          "path": "/nodes/10/output/contextResult/turn/text",
+          "source": {
+            "node_id": "n000001",
+            "path": "/input/request/text"
+          }
+        },
+        {
+          "path": "/nodes/11/input/context/turn/text",
+          "source": {
+            "node_id": "n000001",
+            "path": "/input/request/text"
+          }
+        },
+        {
+          "path": "/nodes/11/output/turn/text",
+          "source": {
+            "node_id": "n000001",
+            "path": "/input/request/text"
+          }
+        },
+        {
+          "path": "/nodes/12/input/context/turn/text",
+          "source": {
+            "node_id": "n000001",
+            "path": "/input/request/text"
+          }
+        },
+        {
+          "path": "/nodes/13/input/turn/text",
+          "source": {
+            "node_id": "n000001",
+            "path": "/input/request/text"
+          }
+        },
+        {
+          "path": "/nodes/14/input/request/Messages/0/Content",
+          "source": {
+            "node_id": "n000001",
+            "path": "/input/request/text"
+          }
+        },
+        {
+          "path": "/nodes/19/input/Turn/Text",
+          "source": {
+            "node_id": "n000001",
+            "path": "/input/request/text"
+          }
+        },
+        {
+          "path": "/nodes/20/input/text",
+          "source": {
+            "node_id": "n000001",
+            "path": "/input/request/text"
+          }
+        },
+        {
+          "path": "/nodes/21/input/query",
+          "source": {
+            "node_id": "n000001",
+            "path": "/input/request/text"
+          }
+        },
+        {
+          "path": "/nodes/22/input/query",
+          "source": {
+            "node_id": "n000001",
+            "path": "/input/request/text"
+          }
+        },
+        {
+          "path": "/nodes/23/input/transcript/0/content",
+          "source": {
+            "node_id": "n000001",
+            "path": "/input/request/text"
+          }
+        },
+        {
+          "path": "/nodes/24/input/request/Messages/0/Content",
+          "source": {
+            "node_id": "n000001",
+            "path": "/input/request/text"
+          }
+        }
+      ]
+    }
+  },
+  "limitations": [
+    "RAW_PHONE_NOT_STORED_IN_BACKEND",
+    "HISTORICAL_CACHED_COUNTERS_MAY_NOT_PROVE_PROVIDER_REPORTING",
+    "CURRENT_MEMORY_IS_NOT_HISTORICAL_STATE",
+    "HISTORICAL_STATE_ONLY_WHERE_CAPTURED_IN_TRACE_OR_VERSION_RECORDS",
+    "PRIVATE_CIPHERTEXT_REMAINS_ENCRYPTED_WITH_ORIGINAL_OWNER_AND_PURPOSE",
+    "TRACE_CAPTURE_AND_DURABLE_ACCOUNTING_HAVE_INDEPENDENT_COVERAGE",
+    "USAGE_TOTALS_ARE_KNOWN_SUBTOTALS_WITH_PER_METRIC_COVERAGE",
+    "SHARED_JOB_COST_IS_NOT_ALLOCATED_TO_EACH_RELATED_MESSAGE",
+    "CURRENT_TABLES_OBSERVED_DURING_EXPORT_NOT_AN_ATOMIC_DATABASE_SNAPSHOT",
+    "LOCAL_TRACE_CHECKPOINTS_OBSERVED_AFTER_DATABASE_READ",
+    "MISSING_TRACE_FILES_DO_NOT_PROVE_NO_EXECUTION"
+  ]
+}
