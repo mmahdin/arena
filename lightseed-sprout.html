@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Theia — Lightseed Sprout</title>
+<style>
+  :root{
+    --bg:#faf6f0; --ink:#2b231d; --muted:#7b6c5f; --card:#fffdf9; --line:#eadfce; --chip:#f3eadc; --accent:#d9803f;
+    --shadow:0 1px 0 rgba(255,255,255,.8) inset, 0 30px 60px -30px rgba(120,80,40,.25);
+  }
+  html[data-theme="dark"]{
+    --bg:#0f0c0a; --ink:#f2e8dc; --muted:#a09080; --card:#171310; --line:#2b231d; --chip:#221b16; --accent:#f0a766;
+    --shadow:0 1px 0 rgba(255,255,255,.04) inset, 0 30px 60px -30px rgba(0,0,0,.8);
+  }
+  @media (prefers-color-scheme: dark){
+    html[data-theme="auto"]{
+      --bg:#0f0c0a; --ink:#f2e8dc; --muted:#a09080; --card:#171310; --line:#2b231d; --chip:#221b16; --accent:#f0a766;
+      --shadow:0 1px 0 rgba(255,255,255,.04) inset, 0 30px 60px -30px rgba(0,0,0,.8);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family: ui-sans-serif, -apple-system, "Segoe UI", Inter, Roboto, "Helvetica Neue", sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.55;
+    transition:background .5s, color .5s;
+  }
+  .serif{font-family: ui-serif, "Iowan Old Style", "Palatino Linotype", Georgia, serif}
+  .wrap{max-width:1240px; margin:0 auto; padding:0 28px}
+
+  /* Header */
+  header{padding:72px 0 36px}
+  .eyebrow{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--accent); font-weight:600}
+  h1{font-size:clamp(38px,6vw,68px); line-height:1.04; margin:14px 0 18px; font-weight:500; letter-spacing:-.02em; max-width:15ch}
+  h1 em{font-style:italic; color:var(--accent)}
+  .lede{max-width:62ch; color:var(--muted); font-size:17px; margin:0}
+  .controls{display:flex; flex-wrap:wrap; gap:12px; margin-top:32px; align-items:center}
+  .seg{display:inline-flex; background:var(--chip); border:1px solid var(--line); border-radius:999px; padding:3px}
+  .seg button, .pill{
+    font:inherit; font-size:13px; border:0; background:transparent; color:var(--muted);
+    padding:7px 16px; border-radius:999px; cursor:pointer; transition:.25s;
+  }
+  .seg button[aria-pressed="true"]{background:var(--card); color:var(--ink); box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  .pill{background:var(--chip); border:1px solid var(--line)}
+  .pill:hover,.seg button:hover{color:var(--ink)}
+  .pill[aria-pressed="true"]{color:var(--ink)}
+  button:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+
+  /* Gallery */
+  .gallery{display:grid; gap:28px; grid-template-columns:repeat(auto-fit,minmax(min(100%,540px),1fr)); padding:20px 0 40px}
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:30px; padding:20px;
+    box-shadow:var(--shadow); transition:background .5s, border-color .5s;
+  }
+  .card-head{display:flex; align-items:baseline; gap:14px; padding:6px 8px 16px}
+  .num{font-size:13px; color:var(--accent); font-weight:600; letter-spacing:.1em}
+  .card h2{margin:0; font-size:26px; font-weight:500; letter-spacing:-.01em}
+  .tag{margin-left:auto; font-size:12px; color:var(--muted); text-align:right}
+  .pair{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  .panel{
+    position:relative; aspect-ratio:1/1; border-radius:22px; overflow:hidden;
+    display:grid; place-items:center; cursor:default;
+  }
+  .panel.light{background:radial-gradient(ellipse at 50% 38%, #fffaf2 0%, #f6ebdb 62%, #efdfca 100%); box-shadow:inset 0 0 0 1px rgba(150,110,70,.12)}
+  .panel.dark{background:radial-gradient(ellipse at 50% 38%, #2d231d 0%, #1a1411 55%, #110d0b 100%); box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
+  .panel svg{width:88%; height:88%; overflow:visible}
+  .panel .lbl{
+    position:absolute; left:14px; top:12px; font-size:10.5px; letter-spacing:.18em; text-transform:uppercase; font-weight:600; opacity:.55;
+  }
+  .panel.light .lbl{color:#6b4e35} .panel.dark .lbl{color:#e8d3bb}
+  .info{padding:18px 8px 6px}
+  .info p{margin:0 0 14px; color:var(--muted); font-size:15px}
+  .meta{display:grid; grid-template-columns:auto 1fr; gap:6px 16px; font-size:13px; margin:0 0 16px}
+  .meta dt{color:var(--muted); text-transform:uppercase; letter-spacing:.12em; font-size:10.5px; padding-top:2px; font-weight:600}
+  .meta dd{margin:0}
+  .sw{display:flex; gap:6px; align-items:center}
+  .sw i{width:22px; height:22px; border-radius:50%; display:block; box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
+  .sw span{width:1px; height:18px; background:var(--line); margin:0 6px}
+
+  /* ---------- Animation primitives (used inside SVGs) ---------- */
+  svg .fb{transform-box:fill-box}
+  @keyframes breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.014,1.028)}}
+  .breathe{transform-box:fill-box; transform-origin:50% 100%; animation:breathe 6s ease-in-out infinite}
+  @keyframes blink{0%,8%{transform:scaleY(.12)}22%,54%{transform:scaleY(1)}58%{transform:scaleY(.5)}63%{transform:scaleY(1)}78%,100%{transform:scaleY(.12)}}
+  .blink{transform-box:fill-box; transform-origin:50% 50%; animation:blink 11s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
+  .pulse{animation:pulse 5.5s ease-in-out infinite}
+  @keyframes float{0%,100%{transform:translateY(4px)}50%{transform:translateY(-8px)}}
+  .float{animation:float 8s ease-in-out infinite}
+  @keyframes bell{0%,100%{transform:scale(1,1)}40%{transform:scale(1.045,.93)}70%{transform:scale(.99,1.02)}}
+  .bell{transform-box:fill-box; transform-origin:50% 0%; animation:bell 4.4s ease-in-out infinite}
+  @keyframes sway{0%{transform:rotate(-5deg)}100%{transform:rotate(6deg)}}
+  .sway{animation:sway 4.4s ease-in-out infinite alternate}
+  @keyframes rise{0%{transform:translateY(0);opacity:0}20%{opacity:.85}100%{transform:translateY(-70px);opacity:0}}
+  .rise{animation:rise 7s ease-in infinite}
+  @keyframes plant{0%{transform:rotate(-.5deg)}100%{transform:rotate(3.5deg)}}
+  .plant{animation:plant 7s ease-in-out infinite alternate}
+  @keyframes leafw{0%{transform:rotate(-2.5deg)}100%{transform:rotate(3deg)}}
+  .leafw{animation:leafw 5s ease-in-out infinite alternate}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .spin{animation:spin 110s linear infinite}
+  .spinr{animation:spin 80s linear infinite reverse}
+  @keyframes ibreathe{0%{transform:scale(.94)}100%{transform:scale(1.05)}}
+  .ibreathe{animation:ibreathe 6s ease-in-out infinite alternate}
+  .ibreathe2{animation:ibreathe 6s ease-in-out -3s infinite alternate-reverse}
+  @keyframes bob{0%{transform:translateY(34px)}100%{transform:translateY(-26px)}}
+  .bob{animation:bob 18s ease-in-out infinite alternate}
+  @keyframes warm{0%{opacity:.05}100%{opacity:.95}}
+  .warm{animation:warm 18s ease-in-out infinite alternate}
+  @keyframes cool{0%{opacity:1}100%{opacity:0}}
+  .cool{animation:cool 18s ease-in-out infinite alternate}
+  @keyframes drift{0%{transform:translateX(-16px)}100%{transform:translateX(16px)}}
+  .drift{animation:drift 13s ease-in-out infinite alternate}
+  @keyframes twinkle{0%,100%{opacity:.25}50%{opacity:1}}
+  .twinkle{animation:twinkle 3.4s ease-in-out infinite}
+  @keyframes bands{0%{transform:translateX(-8px)}100%{transform:translateX(8px)}}
+  .bands{animation:bands 14s ease-in-out infinite alternate}
+
+  .look{
+    transform:translate(calc(var(--lx,0) * var(--k,4) * 1px), calc(var(--ly,0) * var(--k,4) * 1px));
+    transition:transform 1s cubic-bezier(.2,.7,.2,1);
+  }
+  body.paused svg *{animation-play-state:paused !important}
+
+  @media (max-width:560px){
+    .wrap{padding:0 16px} .pair{gap:8px} .card{padding:12px; border-radius:24px} .tag{display:none}
+  }
+
+  .gallery{grid-template-columns:1fr}
+  header{padding:32px 0 8px}
+  .controls{margin-top:12px}
+  body.paused .look{transition:none}
+  @media(max-width:560px){.pair{grid-template-columns:1fr}.tag{display:block}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Page theme">
+        <button data-set="auto" aria-pressed="true">Auto</button>
+        <button data-set="light" aria-pressed="false">Light page</button>
+        <button data-set="dark" aria-pressed="false">Dark page</button>
+      </div>
+      <button class="pill" id="pause" aria-pressed="false">Pause motion</button>
+    </div>
+  </header>
+  <main><div class="gallery" id="gallery"></div></main>
+</div>
+<script>
+const T = m => (l, d) => m === 'light' ? l : d;
+
+/* 04 — Lightseed Sprout */
+function art4(m, u){
+  const t = T(m);
+  const leaf = "M0 0 C16 -26 52 -30 74 -14 C58 10 22 16 0 0 Z";
+  const motes = [[150,110,0],[168,90,2],[138,76,4]]
+    .map(s=>`<circle class="rise" cx="${s[0]}" cy="${s[1]}" r="1.6" fill="${t('#e9964f','#ffd9a0')}" style="animation-delay:${-s[2]}s;animation-duration:6s"/>`).join('');
+  return `<svg viewBox="0 0 240 240" role="img" aria-label="A small sprout leaning toward a light, holding a glowing seed">
+  <defs>
+    <linearGradient id="${u}l" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="${t('#c6d795','#9bbd84')}"/>
+      <stop offset="1" stop-color="${t('#6c9863','#3b6850')}"/>
+    </linearGradient>
+    <linearGradient id="${u}s" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="${t('#7fa46a','#6e9c78')}"/>
+      <stop offset="1" stop-color="${t('#5a8458','#32573f')}"/>
+    </linearGradient>
+    <radialGradient id="${u}m" cx=".35" cy=".25" r=".95">
+      <stop offset="0" stop-color="${t('#eadfce','#6d5d52')}"/>
+      <stop offset="1" stop-color="${t('#a39382','#2a221d')}"/>
+    </radialGradient>
+    <radialGradient id="${u}o" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#fff3cc" stop-opacity=".95"/>
+      <stop offset=".35" stop-color="#ffc77a" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#ffb060" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="${u}d" cx=".5" cy=".4" r=".6">
+      <stop offset="0" stop-color="#fff8e0"/>
+      <stop offset=".5" stop-color="#ffbd6c"/>
+      <stop offset="1" stop-color="#ec7f45"/>
+    </radialGradient>
+    <filter id="${u}bl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
+  </defs>
+  <g class="look" style="--k:3">
+    <circle cx="180" cy="58" r="64" fill="url(#${u}o)" class="pulse"/>
+    <circle cx="180" cy="58" r="9" fill="#fff7de" opacity="${t('.95','.9')}"/>
+  </g>
+  ${motes}
+  <ellipse cx="121" cy="201" rx="62" ry="7" fill="${t('#7b5434','#000')}" opacity="${t('.2','.5')}" filter="url(#${u}bl)"/>
+  <path d="M62 198 C66 176 94 166 120 166 C148 166 174 176 178 198 C152 206 90 206 62 198 Z" fill="url(#${u}m)"/>
+  <ellipse cx="100" cy="177" rx="18" ry="5" fill="#fff" opacity="${t('.35','.1')}" transform="rotate(-8 100 177)" filter="url(#${u}bl)"/>
+  <ellipse cx="156" cy="196" rx="9" ry="5" fill="${t('#cbbba7','#4a3f37')}"/>
+  <g transform="translate(120 172)">
+    <g class="plant">
+      <path d="M0 0 C-3 -20 2 -42 4 -66" fill="none" stroke="url(#${u}s)" stroke-width="4.5" stroke-linecap="round"/>
+      <g transform="translate(-1 -26) scale(-.78 .78) rotate(-26)"><g class="leafw" style="animation-delay:-2s">
+        <path d="${leaf}" fill="url(#${u}l)"/><path d="M4 -2 C26 -12 48 -16 68 -14" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.4" stroke-linecap="round"/>
+      </g></g>
+      <g transform="translate(2 -38) rotate(-20)"><g class="leafw">
+        <path d="${leaf}" fill="url(#${u}l)"/><path d="M4 -2 C26 -12 48 -16 68 -14" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.4" stroke-linecap="round"/>
+      </g></g>
+      <g transform="translate(4 -58) rotate(-62) scale(.42)"><path d="${leaf}" fill="url(#${u}l)"/></g>
+      <g transform="translate(4 -58) scale(-.42 .42) rotate(-62)"><path d="${leaf}" fill="url(#${u}l)"/></g>
+      <g transform="translate(4 -72)">
+        <circle r="22" fill="url(#${u}o)" class="pulse"/>
+        <ellipse rx="7.5" ry="10.5" fill="url(#${u}d)" transform="rotate(10)"/>
+        <ellipse cx="-2" cy="-4" rx="2" ry="3.4" fill="#fff" opacity=".8" transform="rotate(10)"/>
+      </g>
+    </g>
+  </g>
+</svg>`;
+}
+
+const concepts = [
+{ n:'04', name:'Lightseed Sprout', tag:'Growth · Hope', art:art4,
+    desc:'A young sprout cradled in a stone, leaning toward a distant light and carrying a glowing seed in its crown. Understated botanical warmth — growing, never fussing.',
+    where:'First-run, progress and milestones, gentle success', motion:'Phototropic sway, leaf breathing, seed glow, rising pollen',
+    sw:{light:['#c6d795','#6c9863','#eadfce','#ffbd6c'], dark:['#9bbd84','#3b6850','#6d5d52','#ffbd6c']} }
+];
+
+const gallery = document.getElementById('gallery');
+gallery.innerHTML = concepts.map((c,i)=>`
+  <article class="card">
+    <div class="card-head">
+      <span class="num">${c.n}</span>
+      <h2 class="serif">${c.name}</h2>
+      <span class="tag">${c.tag}</span>
+    </div>
+    <div class="pair">
+      <div class="panel light" data-look><span class="lbl">Light</span>${c.art('light','a'+i+'l')}</div>
+      <div class="panel dark" data-look><span class="lbl">Dark</span>${c.art('dark','a'+i+'d')}</div>
+    </div>
+    <div class="info">
+      <p>${c.desc}</p>
+      <dl class="meta">
+        <dt>Lives in</dt><dd>${c.where}</dd>
+        <dt>Motion</dt><dd>${c.motion}</dd>
+        <dt>Palette</dt>
+        <dd><div class="sw">${c.sw.light.map(x=>`<i style="background:${x}"></i>`).join('')}<span></span>${c.sw.dark.map(x=>`<i style="background:${x}"></i>`).join('')}</div></dd>
+      </dl>
+    </div>
+  </article>`).join('');
+
+/* Gaze: nearby elements glance toward the pointer */
+document.querySelectorAll('.panel, .win').forEach(el=>{
+  const move = e => {
+    const r = el.getBoundingClientRect();
+    const x = ((e.clientX - r.left) / r.width - .5) * 2;
+    const y = ((e.clientY - r.top) / r.height - .5) * 2;
+    el.style.setProperty('--lx', Math.max(-1,Math.min(1,x)).toFixed(3));
+    el.style.setProperty('--ly', Math.max(-1,Math.min(1,y)).toFixed(3));
+  };
+  el.addEventListener('pointermove', move);
+  el.addEventListener('pointerleave', ()=>{ el.style.setProperty('--lx',0); el.style.setProperty('--ly',0); });
+});
+
+
+/* Controls */
+const html = document.documentElement;
+document.querySelectorAll('[data-set]').forEach(b=>b.addEventListener('click',()=>{
+  html.setAttribute('data-theme', b.dataset.set);
+  document.querySelectorAll('[data-set]').forEach(x=>x.setAttribute('aria-pressed', x===b));
+}));
+const pauseBtn = document.getElementById('pause');
+function setPaused(v){
+   document.body.classList.toggle('paused', v);
+  pauseBtn.setAttribute('aria-pressed', v); pauseBtn.textContent = v ? 'Resume motion' : 'Pause motion';
+}
+pauseBtn.addEventListener('click', ()=>setPaused(!document.body.classList.contains("paused")));
+if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) setPaused(true);
+
+</script>
+</body>
+</html>
