@@ -1,7 +1,7 @@
 /** Keep route transitions on the active app theme, with a quiet secondary surface
  * for the beige onboarding moments in light mode.
  */
-const BEIGE_ROUTES = new Set(['testimonials', 'interests', 'approach']);
+const BEIGE_ROUTES = new Set(['testimonials', 'approach']);
 
 export function screenSurfaceForRoute(route, theme = 'light') {
   if (theme === 'dark') return 'dark';

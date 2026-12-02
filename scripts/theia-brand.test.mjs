@@ -40,7 +40,7 @@ test('HTML head, manifest and UI screens reflect the Persian RTL Theia (تیا) 
   const userLogin = read('src/features/auth/UserLogin.jsx');
   const data = read('src/data.js');
 
-  assert.match(onboarding, /خوش اومدی به تیا/);
+  assert.match(onboarding, /به «تیا» خوش اومدی :\)/);
   assert.match(main, /نامه‌های تیا/);
   assert.match(letters, /نامه‌های تیا/);
   assert.match(userLogin, /به تیا خوش اومدی!/);

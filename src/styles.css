@@ -341,7 +341,7 @@ svg { flex-shrink: 0; }
 }
 .name-input:focus { border-bottom-color: #575750; }
 /* ---------- Questions & age ---------- */
-.question-screen { display: flex; flex-direction: column; padding-bottom: 94px; }
+.question-screen { display: flex; flex-direction: column; }
 .question-screen .page-header { flex-shrink: 0; }
 .choice-scroll {
   flex: 1;
@@ -354,6 +354,20 @@ svg { flex-shrink: 0; }
   mask-image: linear-gradient(to bottom, #000 0, #000 92%, transparent 100%);
 }
 .choice-scroll::-webkit-scrollbar { display: none; }
+/* Reserve the actions' actual height so scrolling choices never sit behind them. */
+.question-actions {
+  flex: 0 0 auto;
+  display: grid;
+  gap: 8px;
+  padding: 12px 24px max(14px, env(safe-area-inset-bottom, 0px));
+}
+.question-actions .primary-button,
+.question-actions .skip-button {
+  position: static;
+  width: 100%;
+  transform: none;
+}
+.question-actions .skip-button { min-height: 44px; }
 .choice-list { display: flex; flex-direction: column; gap: 8px; }
 .choice-button {
   flex: 0 0 auto;
@@ -378,9 +392,6 @@ svg { flex-shrink: 0; }
 .choice-icon { display: grid; place-items: center; color: #aaa79f; }
 .choice-button.is-selected { background: var(--ink); color: var(--light); }
 .choice-button.is-selected .choice-icon { color: var(--light); }
-.theme-beige .choice-button { background: #baaea0; }
-.theme-beige .choice-button.is-selected { background: var(--ink); color: #fff; }
-.theme-beige .primary-button:disabled { background: #baaea0; color: #9e9487; }
 /* Age: a native scroll wheel. Touch momentum, trackpad and wheel input are the
    platform's own, snap points keep one range under the marker, and every range
    is scaled/faded from its distance to the centre so movement stays continuous.
@@ -729,13 +740,12 @@ svg { flex-shrink: 0; }
 .question-relationships .choice-scroll { margin-top: 69px; }
 .question-strengths .choice-scroll { margin-top: 62px; }
 .question-barriers .choice-scroll { margin-top: 20px; }
-.question-interests .choice-scroll { margin-top: 63px; }
-.question-interests .choice-list { gap: 15px; }
-.question-interests .choice-button { min-height: 72px; }
+.question-interests .choice-scroll { margin-top: clamp(20px, 4dvh, 32px); }
+.question-interests .choice-list { gap: 12px; }
+.question-interests .choice-button { min-height: 56px; }
 .question-therapist .choice-scroll { margin-top: 84px; }
 .question-neurodivergent .choice-scroll { margin-top: 14px; }
 .question-faith .choice-scroll { margin-top: 50px; }
-.question-interests > .skip-button { bottom: 28px; }
 .question-therapist,
 .question-neurodivergent,
 .question-faith { padding-bottom: 24px; }
@@ -2352,8 +2362,6 @@ svg { flex-shrink: 0; }
 /* Dark-mode finishing touches for controls that also appear on light onboarding pages. */
 .app-shell[data-theme='dark'] .primary-button:not(.primary-button--light) { background: #f4f3ef; color: #12110d; }
 .app-shell[data-theme='dark'] .primary-button:not(.primary-button--light):disabled { background: var(--option); color: #8b8781; }
-.app-shell[data-theme='dark'] .theme-beige .choice-button { background: #2a2722; color: var(--ink); }
-.app-shell[data-theme='dark'] .theme-beige .choice-button.is-selected { background: var(--ink); color: var(--light); }
 .app-shell[data-theme='dark'] .review-card { background: var(--dark-card); color: var(--ink); }
 .app-shell[data-theme='dark'] .settings-theme-description { color: var(--theme-muted); }
 .app-shell[data-theme='dark'] .user-login-panel { background: var(--dark-card); color: var(--ink); box-shadow: 0 8px 26px rgb(0 0 0 / 24%); }

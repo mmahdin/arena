@@ -97,7 +97,6 @@ export const QUESTIONS = {
     title: 'به چه چیزهایی علاقه داری؟',
     description: 'هر چند مورد که دوست داری انتخاب کن؛ می‌تونی فعلاً از این سؤال بگذری.',
     type: 'multi',
-    theme: 'beige',
     confirmLabel: 'تأیید',
     skip: true,
     options: ['ورزش و تناسب اندام', 'کتاب', 'فیلم', 'موسیقی', 'فلسفه'],

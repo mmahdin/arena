@@ -48,7 +48,7 @@ function Welcome({ navigate }) {
   return (
     <StoryShell
       className="welcome-screen"
-      title="خوش اومدی به تیا"
+      title="به «تیا» خوش اومدی :)"
       description="تیا یه همراه گفت‌وگومحور با هوش مصنوعیه؛ می‌تونی دربارهٔ احساسات و دغدغه‌هات حرف بزنی، خودت رو بهتر بشناسی و قدم بعدی رو پیدا کنی."
       stage="spark"
     >
@@ -130,7 +130,7 @@ function NameScreen({ back, name, setName, storyStage, profileEdit = false, savi
 
 const INTERSTITIALS = {
   'simple-intro': {
-    title: 'قبل از شروع، کمی با هم آشنا بشیم.',
+    title: 'بیا قبل از شروع، کمی با هم آشنا بشیم.',
     description: 'چند سؤال کوتاه می‌پرسم تا گفت‌وگومون به نیازها و ترجیحاتت نزدیک‌تر باشه.',
     stage: 'halo',
   },
@@ -446,15 +446,18 @@ function QuestionScreen({ route, navigate, back, answers, setAnswer, notify, sto
           ))}
         </div>
       </div>
-      {config.type === 'multi' && (
-        <PrimaryButton
-          className={config.skip ? 'with-skip' : ''}
-          disabled={!hasSelection && !config.allowEmpty}
-          onClick={() => nextFrom(route, navigate)}
-        >{config.confirmLabel || 'ادامه'}</PrimaryButton>
-      )}
-      {config.skip && (
-        <button type="button" className="skip-button" onClick={() => { setAnswer(route, undefined); nextFrom(route, navigate); }}>فعلاً رد کن</button>
+      {(config.type === 'multi' || config.skip) && (
+        <div className="question-actions">
+          {config.type === 'multi' && (
+            <PrimaryButton
+              disabled={!hasSelection && !config.allowEmpty}
+              onClick={() => nextFrom(route, navigate)}
+            >{config.confirmLabel || 'ادامه'}</PrimaryButton>
+          )}
+          {config.skip && (
+            <button type="button" className="skip-button" onClick={() => { setAnswer(route, undefined); nextFrom(route, navigate); }}>فعلاً رد کن</button>
+          )}
+        </div>
       )}
     </Shell>
   );
