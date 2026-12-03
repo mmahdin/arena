@@ -1,0 +1,33 @@
+/* Integration-only additions; the supplied scroll scenes live in design.css. */
+/* Clip the animated horizon at the viewport without creating a scroll container. */
+html { overflow-x: clip; }
+.trust-seal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 44px;
+  font-size: 0.875rem;
+}
+.trust-seal img {
+  width: 72px;
+  height: 80px;
+  object-fit: contain;
+  background: #fff;
+  border-radius: 8px;
+}
+.finale__foot > p { flex: 1 1 100%; }
+.finale__foot nav { flex-wrap: wrap; align-items: center; }
+.finale__foot nav a { display: inline-flex; align-items: center; min-height: 44px; }
+.finale__body { padding-bottom: 240px; }
+.finale__horizon { top: 66%; }
+.landing-fallback { max-width: 760px; margin: auto; padding: 120px 24px; }
+.landing-fallback p { margin-block: 24px; }
+@media (max-width: 700px) {
+  .finale__foot { gap: 0.5rem 1rem; }
+  .finale__foot .trust-seal { flex-basis: 100%; }
+  .finale__body { gap: 1rem; }
+}
+@media (max-height: 640px) {
+  .finale__sticky { height: max(100svh, 660px); }
+}
