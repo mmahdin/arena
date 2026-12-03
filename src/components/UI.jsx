@@ -59,8 +59,10 @@ export function BottomSheet({ open, onClose, title, children, className = '' }) 
     const dialog = ref.current;
     if (!dialog) return undefined;
     if (open) {
-      returnFocus.current = document.activeElement;
-      if (!dialog.open) dialog.showModal();
+      if (!dialog.open) {
+        returnFocus.current = document.activeElement;
+        dialog.showModal();
+      }
       const first = dialog.querySelector('button, [href], input, textarea, select, [tabindex]:not([tabindex="-1"])');
       first?.focus();
     } else if (dialog.open) {
@@ -75,8 +77,16 @@ export function BottomSheet({ open, onClose, title, children, className = '' }) 
     dialog.addEventListener('close', onCloseEvent);
     return () => dialog.removeEventListener('close', onCloseEvent);
   }, [onClose]);
-  useEffect(() => () => {
-    if (returnFocus.current instanceof HTMLElement) returnFocus.current.focus();
+  useEffect(() => {
+    const dialog = ref.current;
+    return () => {
+      const trigger = returnFocus.current;
+      // Wait until removal releases the modal's inert boundary. A StrictMode
+      // effect replay leaves the dialog connected and must not steal focus.
+      queueMicrotask(() => {
+        if (!dialog?.isConnected && trigger instanceof HTMLElement && trigger.isConnected) trigger.focus();
+      });
+    };
   }, []);
   return (
     <dialog

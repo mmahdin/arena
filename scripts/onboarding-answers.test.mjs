@@ -11,11 +11,10 @@ test('only explicit valid selections enter onboarding context; mood is no longer
   assert.deepEqual(buildOnboardingAnswers({
     age: '۲۵–۲۹', mood: 0, therapist: 'قبلاً مراجعه کردم', identity: 'زن',
     concerns: ['کار یا تحصیل', 'کار یا تحصیل', 'injected'], focus: ['بهتر بخوابم'],
-    interests: [], faith: 'injected', neurodivergent: 'آره', approach: 'هرچی پیش اومد',
+    feelings: ['آرام‌تر'], relationships: ['خانواده'], interests: ['کتاب'], strengths: ['شوخ‌طبع بودن'], barriers: ['نمی‌دونم از کجا شروع کنم'], recharge: ['استراحت درست‌وحسابی'], faith: 'injected', neurodivergent: 'آره', approach: 'هرچی پیش اومد',
     voice: 'بید', checkins: true, referral: 'تلگرام', healthSurvey: 'private', userId: 'other',
   }), {
-    age: '۲۵–۲۹', therapist: 'قبلاً مراجعه کردم', concerns: ['کار یا تحصیل'],
-    focus: ['بهتر بخوابم'],
+    age: '۲۵–۲۹', therapist: 'قبلاً مراجعه کردم',
   });
   assert.deepEqual(buildOnboardingAnswers({ mood: 5, therapist: 'invalid', identity: 'زن', faith: 'مهم', neurodivergent: 'آره', age: 'unknown' }), {});
   assert.deepEqual(buildOnboardingAnswers({ therapist: 'ترجیح می‌دم نگم' }), {});
@@ -30,7 +29,7 @@ test('final profile transport sends selected answers; settings edits omit them',
     return new Response(JSON.stringify(profile), { status: 200 });
   };
   try {
-    const answers = { mood: 0, concerns: ['کار یا درس'] };
+    const answers = { age: '۲۵–۲۹' };
     await userProfileApi.profile('Synthetic', 'balanced', undefined, answers);
     await userProfileApi.profile('Synthetic', 'balanced');
     assert.equal(calls[0].url, '/api/v1/me/profile');
@@ -57,7 +56,7 @@ test('verified BFF identity changes clear old onboarding answers without a legac
     },
   } });
   await store.bootstrap();
-  const answers = { concerns: ['کار یا درس'] };
+  const answers = { therapist: 'قبلاً مراجعه کردم' };
   assert.equal(await store.saveProfile('Synthetic', 'balanced', answers), true);
   assert.deepEqual(submitted, answers);
   assert.deepEqual(store.getState().profile.onboardingAnswers, answers);

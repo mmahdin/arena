@@ -23,7 +23,7 @@ export async function problemFromResponse(response) {
 
 // Both JSON and SSE must use this same authenticated request boundary.
 export async function openResponse(path, { method = 'GET', body, signal, accept = 'application/json' } = {}) {
-  if (!/^\/api\/v1\/[a-z0-9/-]+$/i.test(path)) throw new Error('Invalid API path');
+  if (!/^\/api\/v1\/[a-z0-9/-]+$/i.test(path) && !/^\/api\/v1\/me\/letters\?cursor=[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(path)) throw new Error('Invalid API path');
   const verb = method.toUpperCase();
   const unsafe = !['GET', 'HEAD', 'OPTIONS'].includes(verb);
   const auth = browserAuthContext();

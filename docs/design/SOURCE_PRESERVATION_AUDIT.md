@@ -11,3 +11,13 @@
 ## Approved Theia visual refresh (2026-11-30)
 
 The CSS-only `TheiaLightMark` is shared by sign-in, onboarding, Home and Chat. Its appearance grows from a spark to the completed mark as the user advances through onboarding. The former PNG and WebP companion illustrations were removed from the public assets. The official logo uses the supplied `public/brand/theia-logo-{light,dark}.webp` artwork. The 192 and 512 pixel WebP variants supply install icons. The 180 pixel Apple touch variants are PNG renditions of the supplied artwork, and the landing-page sharing image uses the light version.
+
+## Current foundation checks (2026-12-03)
+
+The nine original assets in `public/assets/` (expert photos and floral PNGs)
+were removed during the approved visual refresh. `check:foundation` explicitly
+lists these retired paths, checks that current source no longer references them,
+and verifies both current logo variants. The legacy Experts gallery uses the
+existing dark logo where two removed stock photos were still referenced.
+The original SHA-256 manifest remains immutable; `check:source-baseline` still
+performs the strict historical comparison and is not a current-runtime check.

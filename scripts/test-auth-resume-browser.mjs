@@ -36,10 +36,14 @@ try {
           if (current) { current.started(); await current.pending; }
           if (revoked) return route.fulfill({ status: 401, json: { code: 'SESSION_REVOKED' } });
           body = fakeSession();
+        } else if (path === '/auth/user/methods') {
+          body = { methods: ['sms'] };
         } else if (path === '/api/v1/me') {
           body = { userId: TEST_USER_ID, displayName: 'آزمایش', conversationStyle: 'balanced',
             onboardingCompletedAt: timestamp };
-        } else if (path === '/api/v1/me/bookmarks' || path === '/api/v1/me/letters') {
+        } else if (path === '/api/v1/me/letters') body = { items: [], unreadCount: 0 };
+        else if (path === '/api/v1/me/ai/controls') body = { allowedConsentKeys: ['personalized_letters'], consent: { personalized_letters: false } };
+        else if (path === '/api/v1/me/bookmarks' || path === '/api/v1/me/mood-checkins') {
           body = { items: [] };
         } else if (path === '/api/v1/conversations') {
           body = { items: [{ id: conversationId, title: 'گفت‌وگوی آزمایشی',

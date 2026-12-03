@@ -1,4 +1,3 @@
-import GoogleButton from '../features/auth/GoogleButton';
 import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import {
   ArrowDown,
@@ -9,8 +8,10 @@ import {
   ChevronLeft,
   ChevronUp,
   Copy,
+  CreditCard,
   History as HistoryIcon,
   Info,
+  LineChart,
   LogOut,
   Mail,
   Menu as MenuIcon,
@@ -35,9 +36,14 @@ import MoodSprout from '../components/illustrations/MoodSprout';
 import ThemeSwitch from '../components/ThemeSwitch';
 import { DEFAULT_MOOD, MOODS, MOOD_CAPTIONS, checkInFor, localDateKey } from '../features/mood/model';
 import MoodChatPreference from '../features/mood/MoodChatPreference';
+import MoodTrend from '../features/mood/MoodTrend';
+import Payments, { usePaymentAvailability } from '../features/payment/Payments';
 import Letters from './Letters';
 import { parseLetterReplyMessage } from '../features/letters/discuss';
 import ChatMarkdown from '../components/ChatMarkdown';
+import MessageFeedback from '../features/chat-engagement/MessageFeedback';
+import ResponseComparison from '../features/chat-engagement/comparison/ResponseComparison';
+import { nextCueLevel } from '../features/chat-engagement/cuePolicy';
 import { approachForStyle, validateDisplayName } from '../features/profile/preferences';
 import { APPROACHES } from '../data';
 
@@ -271,8 +277,8 @@ function HomeMoodTracker({ mood, onRecordMood, moodFollowUp, onMoodFollowUpShown
   );
 }
 
-function Home({ navigate, name, underlay = false, onNewConversation, letterPhase = 'idle', letters = [], readLetterIds = [], mood, onRecordMood, moodFollowUp, onMoodFollowUpShown }) {
-  const hasUnreadLetter = letterPhase === 'ready' && letters.some(letter => !readLetterIds.includes(letter.id));
+function Home({ navigate, name, underlay = false, onNewConversation, letterPhase = 'idle', letterUnreadCount = 0, mood, onRecordMood, moodFollowUp, onMoodFollowUpShown }) {
+  const hasUnreadLetter = letterPhase === 'ready' && letterUnreadCount > 0;
   const startConversation = () => {
     // Do not leave an in-flight turn behind if the user declines the store's guard.
     if (onNewConversation?.()) navigate('chat');
@@ -456,11 +462,15 @@ const MENU_ITEMS = [
   { label: 'گفت‌وگوهای قبلی', icon: HistoryIcon, route: 'history' },
   { label: 'پیام‌های ذخیره‌شده', icon: Bookmark, route: 'saved' },
   { label: 'نامه‌های تیا', icon: Mail, route: 'letter' },
+  { label: 'روند حالِ من', icon: LineChart, route: 'mood-trend' },
+  { label: 'طرح‌ها و پرداخت‌ها', icon: CreditCard, route: 'payment' },
   { label: 'تنظیمات', icon: Settings2, route: 'settings' },
   { label: 'درباره', icon: Info, route: 'research' },
 ];
 
-function Drawer({ navigate, name, onLogout, mood, theme, onThemeChange }) {
+function Drawer({ navigate, name, onLogout, mood, theme, onThemeChange, onSessionUnauthorized }) {
+  const paymentsAvailable = usePaymentAvailability(onSessionUnauthorized);
+  const menuItems = MENU_ITEMS.filter(({ route }) => route !== 'payment' || paymentsAvailable);
   return (
     <div className="drawer-screen">
       <Home navigate={() => {}} name={name} mood={mood} underlay />
@@ -472,7 +482,7 @@ function Drawer({ navigate, name, onLogout, mood, theme, onThemeChange }) {
           <ThemeSwitch theme={theme} onThemeChange={onThemeChange} className="drawer-theme-switch" />
         </div>
         <nav className="drawer-nav">
-          {MENU_ITEMS.map(({ label, icon: Icon, route }) => (
+          {menuItems.map(({ label, icon: Icon, route }) => (
             <button type="button" key={route} onClick={() => navigate(route)}>
               <Icon size={24} strokeWidth={1.65} aria-hidden="true" />
               <span>{label}</span>
@@ -489,18 +499,18 @@ function Drawer({ navigate, name, onLogout, mood, theme, onThemeChange }) {
 
 /** Edit profile details; the example-rich style selector is reused standalone. */
 function Settings({ back, profileName = '', conversationStyle = 'balanced', savingProfile = false,
-  onSaveSettings, onOpenStyle, verifiedPhoneLastFour, onSettingsUnauthorized,
-  googleAvailable = false, onLinkGoogle, googleLinking = false, googleLinkError = '' }) {
+  onSaveSettings, onOpenStyle, onSessionUnauthorized, onDeleteAccount,
+  loginMethod, loginContact }) {
   const [draftName, setDraftName] = useState(profileName);
+  const [eraseOpen, setEraseOpen] = useState(false);
+  const [erasing, setErasing] = useState(false);
+  const [eraseError, setEraseError] = useState('');
   const [feedback, setFeedback] = useState(null);
   const cleanName = validateDisplayName(draftName);
   const changed = draftName.trim() !== profileName;
   const invalidName = changed && !cleanName;
   const approach = approachForStyle(conversationStyle);
   const styleLabel = APPROACHES.find(({ name }) => name === approach)?.label ?? approach;
-  const phoneSuffix = verifiedPhoneLastFour && Number(verifiedPhoneLastFour).toLocaleString('fa-IR', {
-    minimumIntegerDigits: 4, useGrouping: false,
-  });
 
   const submit = async (event) => {
     event.preventDefault();
@@ -541,6 +551,14 @@ function Settings({ back, profileName = '', conversationStyle = 'balanced', savi
               {savingProfile ? 'در حال ذخیرهٔ اسم…' : feedback?.text}
             </p>
           </form>
+          {loginContact ? (
+            <dl className="settings-login-row">
+              <dt>{loginMethod === 'google' ? 'ایمیل' : 'شماره موبایل'}</dt>
+              <dd><bdi dir="ltr">{loginContact}</bdi></dd>
+            </dl>
+          ) : (
+            <p className="settings-login-unavailable">برای نمایش شماره یا ایمیل، یک‌بار خارج شو و دوباره وارد شو.</p>
+          )}
           <button type="button" className="settings-style-link" onClick={onOpenStyle} disabled={savingProfile}
             aria-labelledby="settings-style-title" aria-describedby="settings-style-current">
             <span className="settings-style-copy">
@@ -550,38 +568,36 @@ function Settings({ back, profileName = '', conversationStyle = 'balanced', savi
             <ChevronLeft size={19} strokeWidth={1.7} aria-hidden="true" />
           </button>
         </section>
-        {(phoneSuffix || googleAvailable) && (
-          <section className="settings-section" aria-labelledby="settings-account-title">
-            <h2 id="settings-account-title">حساب کاربری</h2>
-            {phoneSuffix && (
-              <dl className="settings-phone-row">
-                <dt>شمارهٔ ورود</dt>
-                <dd>
-                  <bdi dir="ltr" aria-hidden="true">۰۹*****{phoneSuffix}</bdi>
-                  <span className="sr-only">شروع با ۰۹، چهار رقم آخر <bdi dir="ltr">{phoneSuffix}</bdi></span>
-                </dd>
-              </dl>
-            )}
-            {googleAvailable && (
-              <>
-                <GoogleButton className="settings-google-link" onClick={onLinkGoogle}
-                  disabled={googleLinking || savingProfile} aria-busy={googleLinking}>
-                  <span>{googleLinking ? 'در حال اتصال…' : <>اتصال حساب <bdi>Google</bdi></>}</span>
-                  <ChevronLeft size={19} strokeWidth={1.7} aria-hidden="true" />
-                </GoogleButton>
-                {googleLinkError && <p className="settings-error" role="alert">{googleLinkError}</p>}
-              </>
-            )}
-          </section>
-        )}
-        <MoodChatPreference onUnauthorized={onSettingsUnauthorized} />
+        <MoodChatPreference onUnauthorized={onSessionUnauthorized} />
+        <section className="settings-section" aria-labelledby="settings-erasure-title">
+          <h2 id="settings-erasure-title">حذف حساب</h2>
+          <button type="button" className="settings-style-link account-erasure-button"
+            disabled={savingProfile || erasing} onClick={() => { setEraseError(''); setEraseOpen(true); }}>
+            حذف دائمی حساب
+          </button>
+        </section>
+        <BottomSheet open={eraseOpen} title="حسابت برای همیشه حذف بشه؟"
+          onClose={() => { if (!erasing) setEraseOpen(false); }} className="account-erasure-sheet">
+          <p>با حذف حساب، همه داده‌هات برای همیشه پاک می‌شن و امکان برگردوندن‌شون وجود نداره.</p>
+          <div className="account-erasure-actions" aria-busy={erasing}>
+            <PrimaryButton disabled={erasing} onClick={() => setEraseOpen(false)}>انصراف</PrimaryButton>
+            <button type="button" className="account-erasure-confirm" disabled={erasing}
+              onClick={async () => {
+                if (erasing) return;
+                setErasing(true); setEraseError('');
+                try {
+                  if (!await onDeleteAccount?.()) setEraseError('نتیجهٔ حذف مشخص نشد. اتصالت رو بررسی کن و دوباره تلاش کن.');
+                } finally { setErasing(false); }
+              }}>{erasing ? 'در حال حذف حساب…' : 'حذف دائمی حساب'}</button>
+          </div>
+          {eraseError && <p className="settings-error" role="alert">{eraseError}</p>}
+        </BottomSheet>
       </div>
     </section>
   );
 }
 
-function MessageTools({ message, open, saved, saving, bookmarkReady, onToggleBookmark }) {
-  const assistant = message.role === 'assistant';
+function MessageTools({ message, open, saved, saving, bookmarkReady, onToggleBookmark, engagement, cue, onCueConsumed }) {
   const [copied, setCopied] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const [flash, setFlash] = useState('');
@@ -630,8 +646,7 @@ function MessageTools({ message, open, saved, saving, bookmarkReady, onToggleBoo
     if (!ok) say(wasSaved ? 'حذف نشد' : 'ذخیره نشد');
   };
 
-  return (
-    <div className={`message-tools ${open ? 'is-open' : ''}`}>
+  const tools = (
       <div className="message-tools-inner" role="group" aria-label="گزینه‌های پیام">
         <button type="button" className={`message-tool ${copied ? 'is-done' : ''}`} onClick={copy} aria-label="کپی پیام" title="کپی پیام">
           {copied ? <Check size={17} aria-hidden="true" /> : <Copy size={17} aria-hidden="true" />}
@@ -647,8 +662,15 @@ function MessageTools({ message, open, saved, saving, bookmarkReady, onToggleBoo
         </button>
         {flash && <span className="message-flash" role="status">{flash}</span>}
       </div>
-    </div>
   );
+  if (engagement) {
+    const feedback = engagement.feedbackById?.[message.id];
+    return <MessageFeedback messageId={message.id} open={open} value={feedback?.value ?? null}
+      busy={Boolean(feedback?.busy)}
+      reasons={feedback?.reasons ?? []} cue={cue} onCueConsumed={onCueConsumed}
+      onChange={(next) => engagement.onFeedbackChange(message.id, next)}>{tools}</MessageFeedback>;
+  }
+  return <div className={`message-tools ${open ? 'is-open' : ''}`}>{tools}</div>;
 }
 
 function ConversationSheet({ open, onClose, conversations = [], conversationId, historyPhase, historyError, onReloadHistory, onOpenConversation, onNewConversation, navigate, sending }) {
@@ -720,7 +742,7 @@ function Chat({
   bookmarks = [], bookmarkPhase, bookmarkError, bookmarkBusyId, onToggleBookmark, onReloadBookmarks,
   conversations = [], conversationId, activeConversation, historyPhase, historyError, onReloadHistory,
   onOpenConversation, savedMessageTarget, onSavedMessageTargetDone, chatDraft = '', onDraftChange,
-  letterReply, onDismissLetterReply,
+  letterReply, onDismissLetterReply, engagement,
 }) {
   // undefined → tools follow the latest assistant message; null → all closed; id → that message.
   const [toolsFor, setToolsFor] = useState(undefined);
@@ -732,6 +754,10 @@ function Chat({
   const stickToBottom = useRef(true);
   const knownIds = useRef(null);
   const freshIds = useRef(new Set());
+  const cueLevels = useRef(new Map());
+  const cueAssigned = useRef(new Set());
+  const comparison = engagement?.comparison;
+  const consumeCue = (id) => cueLevels.current.delete(id);
   const draft = chatDraft;
   const setDraft = (value) => onDraftChange?.(value);
 
@@ -766,11 +792,13 @@ function Chat({
     setToolsFor(undefined);
     knownIds.current = null;
     freshIds.current = new Set();
+    cueLevels.current.clear();
+    cueAssigned.current.clear();
   }, [conversationId]);
   useEffect(() => {
     if (savedMessageTarget?.conversationId === conversationId) return;
     if (!chatLoading && stickToBottom.current) scrollToBottom(sending || !messages.length ? 'auto' : 'smooth');
-  }, [messages, pendingTurn, streamText, sending, chatLoading]);
+  }, [messages, pendingTurn, streamText, sending, chatLoading, comparison?.id]);
   useLayoutEffect(() => {
     if (!savedMessageTarget || savedMessageTarget.conversationId !== conversationId || chatLoading || chatError) return undefined;
     const scroller = scrollRef.current;
@@ -809,7 +837,7 @@ function Chat({
   };
   const send = (text) => {
     const clean = text.trim();
-    if (!clean || sending || pendingTurn || chatLoading) return;
+    if (!clean || sending || pendingTurn || chatLoading || engagement?.busy) return;
     if ([...clean].length > 4000) { notify('پیام می‌تونه تا ۴۰۰۰ کاراکتر باشه.'); return; }
     // Chat store clears the draft only after accepting the turn; retain it on validation errors.
     void onSendMessage(clean);
@@ -821,7 +849,7 @@ function Chat({
     setToolsFor(openToolsId === id ? null : id);
   };
   const title = activeConversation?.title || (conversationId ? 'گفت‌وگو' : 'گفت‌وگوی تازه');
-  const sendDisabled = !draft.trim() || sending || Boolean(pendingTurn) || chatLoading;
+  const sendDisabled = !draft.trim() || sending || Boolean(pendingTurn) || chatLoading || engagement?.busy;
 
   return (
     <section className="app-screen theme-dark chat-screen">
@@ -840,7 +868,7 @@ function Chat({
             <button type="button" onClick={onReloadBookmarks}>تلاش دوباره</button>
           </div>}
           {chatLoading && <ChatSkeleton />}
-          {!chatLoading && messages.length === 0 && !pendingTurn && !chatError && (onboardingGreeting ? (
+          {!chatLoading && messages.length === 0 && !pendingTurn && !comparison && !chatError && (onboardingGreeting ? (
             <div className="message-block message-assistant onboarding-welcome">
               <div className="message-text">
                 <ChatMarkdown text={onboardingGreeting} />
@@ -853,10 +881,14 @@ function Chat({
           ))}
           {messages.map((message) => {
             const assistant = message.role === 'assistant';
-            const shown = assistant ? { text: message.content, reference: null } : parseLetterReplyMessage(message.content);
+            const shown = assistant ? { text: message.content, reference: null } : message.letterReference ? { text: message.content, reference: message.letterReference } : parseLetterReplyMessage(message.content);
             if (assistant && knownIds.current && !knownIds.current.has(message.id)) freshIds.current.add(message.id);
             const open = openToolsId === message.id;
             const saved = bookmarks.some((item) => item.id === message.id);
+            if (engagement && assistant && freshIds.current.has(message.id) && !cueAssigned.current.has(message.id)) {
+              cueAssigned.current.add(message.id);
+              cueLevels.current.set(message.id, nextCueLevel());
+            }
             return (
               <div key={message.id} data-message-id={message.id}
                 tabIndex={savedMessageTarget?.conversationId === conversationId && savedMessageTarget?.messageId === message.id ? -1 : undefined}
@@ -867,14 +899,19 @@ function Chat({
                   <ChatMarkdown text={shown.text} />
                 </div>
                 {assistant && <MessageTools message={message} open={open} saved={saved}
-                  saving={bookmarkBusyId === message.id} bookmarkReady={bookmarkPhase === 'ready'} onToggleBookmark={onToggleBookmark} />}
+                  saving={bookmarkBusyId === message.id} bookmarkReady={bookmarkPhase === 'ready'} onToggleBookmark={onToggleBookmark}
+                  engagement={engagement} cue={cueLevels.current.get(message.id) ?? null} onCueConsumed={consumeCue} />}
               </div>
             );
           })}
-          {pendingTurn && <div className={`message-block message-user connected-pending ${sending ? 'is-sending' : ''}`}>
+          {comparison && <div className="message-block message-assistant engagement-comparison" key={comparison.id}>
+            <ResponseComparison comparison={comparison} busy={sending || comparison.selecting} intro={engagement.comparisonIntro}
+              onSelect={engagement.onSelect} onResolved={engagement.onResolved} />
+          </div>}
+          {pendingTurn && !messages.some(m => m.clientTurnId === pendingTurn.clientTurnId) && <div className={`message-block message-user connected-pending ${sending ? 'is-sending' : ''}`}>
             <div className="message-text">
-              {parseLetterReplyMessage(pendingTurn.text).reference && <LetterReference title={parseLetterReplyMessage(pendingTurn.text).reference.title} />}
-              <ChatMarkdown text={parseLetterReplyMessage(pendingTurn.text).text} />
+              {pendingTurn.letterReference && <LetterReference title={pendingTurn.letterReference.title} />}
+              <ChatMarkdown text={pendingTurn.text} />
             </div>
             {!sending && <small>پاسخ هنوز کامل نشده.</small>}
           </div>}
@@ -892,8 +929,11 @@ function Chat({
             </div>
           ))}
           {chatError && <div className="connected-notice" role="alert">
-            <p>{chatError === 'GREETING_UNAVAILABLE' ? 'پیام شروع آماده نشد. می‌تونی دوباره تلاش کنی یا خودت گفت‌وگو رو شروع کنی.' : chatError === 'TURN_TIMEOUT' ? 'تولید پاسخ بیش از حد طول کشید. می‌تونی دوباره تلاش کنی.' : chatError === 'TURN_ALREADY_PROCESSING' ? 'پاسخ قبلیت هنوز آماده نشده. دوباره تلاش کن.' : chatError === 'RESOURCE_NOT_FOUND' ? 'این گفت‌وگو در دسترس نیست.' : 'پاسخ نیومد. دوباره تلاش کن.'}</p>
-            {chatError === 'RESOURCE_NOT_FOUND' ? (
+            <p>{chatError === 'PLAN_QUOTA_EXHAUSTED' ? 'برای فرستادن این پیام، به سهمیهٔ فعال نیاز داری.' : chatError === 'GREETING_UNAVAILABLE' ? 'پیام شروع آماده نشد. می‌تونی دوباره تلاش کنی یا خودت گفت‌وگو رو شروع کنی.' : chatError === 'TURN_TIMEOUT' ? 'تولید پاسخ بیش از حد طول کشید. می‌تونی دوباره تلاش کنی.' : chatError === 'TURN_ALREADY_PROCESSING' ? 'پاسخ قبلیت هنوز آماده نشده. دوباره تلاش کن.' : chatError === 'RESOURCE_NOT_FOUND' ? 'این گفت‌وگو در دسترس نیست.' : 'پاسخ نیومد. دوباره تلاش کن.'}</p>
+            {chatError === 'PLAN_QUOTA_EXHAUSTED' ? (
+              <><button type="button" onClick={() => navigate('payment')}>مشاهدهٔ طرح‌ها</button>
+                <button type="button" disabled={sending} onClick={onRetryMessage}>ارسال دوباره</button></>
+            ) : chatError === 'RESOURCE_NOT_FOUND' ? (
               <button type="button" onClick={() => { if (onNewConversation()) setDraft(''); }}>گفت‌وگوی جدید</button>
             ) : pendingTurn ? (
               <button type="button" disabled={sending} onClick={onRetryMessage}>تلاش دوباره</button>
@@ -911,6 +951,13 @@ function Chat({
         {letterReply && <LetterReference title={letterReply.title} dismiss={onDismissLetterReply} />}
         <div className="composer">
           <textarea ref={inputRef} rows={1} wrap="soft" value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={4000}
+            onKeyDown={(event) => {
+              if (event.key !== 'Enter' || event.shiftKey || event.ctrlKey || event.altKey || event.metaKey
+                || event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229
+                || !window.matchMedia?.('(hover: hover) and (pointer: fine)').matches) return;
+              event.preventDefault();
+              if (!event.repeat && !sendDisabled) send(draft);
+            }}
             disabled={Boolean(pendingTurn) || chatLoading} enterKeyHint="enter"
             placeholder="پیامت رو بنویس…" aria-label="متن پیام" />
           <button type="submit" className={`send-button ${sendDisabled ? '' : 'is-ready'}`} disabled={sendDisabled} aria-label="فرستادن پیام">
@@ -943,6 +990,8 @@ export default function MainScreen(props) {
   if (route === 'history') return <History {...props} />;
   if (route === 'saved') return <SavedMessages {...props} />;
   if (route === 'settings') return <Settings {...props} />;
+  if (route === 'payment') return <Payments {...props} />;
+  if (route === 'mood-trend') return <MoodTrend {...props} />;
   if (route === 'menu') return <Drawer {...props} />;
   if (route === 'chat') return <Chat {...props} />;
   return null;

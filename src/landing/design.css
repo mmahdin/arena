@@ -447,7 +447,7 @@ html.motion .nav-brand-art {
    Chapters 1–2 · Prologue (hero + why)
    ========================================================================== */
 .prologue {
-  height: 600svh;
+  height: 920svh;
 }
 .prologue-stage {
   background: var(--bg);
@@ -641,7 +641,7 @@ html.motion .why-item {
     inset-inline-end: var(--pad);
   }
   .prologue {
-    height: 560svh;
+    height: 920svh;
   }
 }
 

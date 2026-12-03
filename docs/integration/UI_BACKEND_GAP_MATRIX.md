@@ -1,3 +1,30 @@
+> **2026-12-03 engagement integration:** finalized assistant feedback, optional dislike
+> reasons and server-selected response comparisons now use the actual backend
+> through the existing BFF/SSE conversation store. Deploy migration 0069 first.
+> See [MODEL_EXPERIMENTATION.md](MODEL_EXPERIMENTATION.md) and its validation report.
+
+## پرداخت زرین‌پال
+
+«طرح‌ها و پرداخت‌ها» در منوی اصلی اپ، بالای «تنظیمات»، طرح‌های منتشرشده در بک‌آفیس مستقل، سهمیهٔ فعال و تاریخچهٔ تراکنش را از `/api/v1/me/payments` نشان می‌دهد. کاربر می‌تواند طرح رایگان را دریافت کند یا طرح پولی را با زرین‌پال بخرد. پس از تأیید خرید، سهمیهٔ همان نسخهٔ طرح فعال می‌شود. در صورت قطع بازگشت، «بررسی وضعیت» تراکنش را پیگیری می‌کند. پیام جدید، هنگام فعال بودن سیاست سهمیه در بک‌آفیس، به سهمیهٔ معتبر نیاز دارد.
+
+## Mood trend over time — 2026-12-03
+
+«روند حالِ من» in the drawer menu (`#/mood-trend`) shows how the recorded mood
+changed over the last 14 local calendar days. It reads the existing owner-scoped
+`GET /api/v1/me/mood-checkins` through the same `createMoodStore` Home records
+into, so no new endpoint, query parameter or aggregate was added; opening the
+route calls `load()` and the identity/reset lifecycle is unchanged. The server
+already returns up to 366 entries, so no range parameter is needed for this
+window.
+
+A day with no check-in is rendered as a gap, never as level 0 and never
+interpolated: the five-step scale is an ordinal self-report, so the screen shows
+counts and each day's own Persian mood title and deliberately computes no
+average, score or streak. Every plotted value is also listed as text under the
+chart, so nothing depends on the chart alone. A failed read offers retry; when a
+read fails while entries are already loaded, the screen keeps them and says the
+newest check-ins may be missing. Home is unchanged.
+
 ## Home mood tracker — 2026-12-02
 
 Home's former atom/orbit illustration is replaced by the reference mood sprout

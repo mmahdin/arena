@@ -1,7 +1,27 @@
 # Google and SMS login
 
-The User SPA now reads `/auth/user/methods` and offers the enabled Google and SMS methods through the existing BFF top-level navigation. Keycloak owns all authentication. No Google credentials, SDK, OAuth token storage or independent frontend authentication system is added.
+The SPA reads `/auth/user/methods` and offers enabled SMS/Google sign-in through
+the existing BFF navigation. Keycloak owns authentication; no browser OAuth SDK,
+credentials or token persistence are added.
 
-Settings starts explicit Google linking with BFF session + CSRF. Keycloak confirms the link and authenticates both identities. Stale requests are aborted on owner change/logout. Onboarding still uses the same server cursor and profile UUID, independent of login method; its screens contain no remaining mobile-only login requirement.
+Google account linking has been removed from Settings, the transport and BFF.
+Google and SMS remain independent sign-in methods. Existing identities remain
+unchanged; no merging, unlinking or account conversion is performed.
 
-Backend operational instructions: `ai-therapist-backend/docs/operations/google-sign-in.md`. Do not deploy until the real Google acceptance matrix there is complete.
+Settings Profile displays `loginContact` read-only, labelled «شماره موبایل» for
+`loginMethod=sms` or «ایمیل» for `google`. Values come only from the verified
+current User BFF session and stay in owner-scoped memory. Both signed and browser
+boundaries validate the method/value; contact never selects an account. Missing
+metadata on old sessions shows a re-login hint, not an invented contact. Logout,
+expiry, 401 and owner switches clear it. Long emails wrap in both themes and RTL.
+
+Backend migration 0070 and the updated Keycloak provider must precede rollout.
+See the backend Auth README and `docs/operations/google-sign-in.md`.
+Verify with `npm test`, `npm run test:browser:login-contact`, and the account
+erasure/auth-resume browser regression checks.
+
+Validation on 2026-12-03: 209 frontend unit tests and 43 foundation checks pass.
+Built-app browser tests cover SMS/Google read-only contact, long email wrapping,
+legacy/revoked sessions and the absence of linking at 320/360/390/430/1280 px in
+both themes. Account erasure and auth-resume browser regressions also pass.
+Production was not changed or deployed, per the owner's explicit instruction.

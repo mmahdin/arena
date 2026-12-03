@@ -31,6 +31,11 @@ function validateSession(value) {
   return {
     principalType: 'user', principalId: value.principalId,
     expiresAt: value.expiresAt, csrfToken: value.csrfToken,
+    loginMethod: ['sms', 'google'].includes(value.loginMethod) ? value.loginMethod : 'unknown',
+    loginContact: typeof value.loginContact === 'string' && (
+      (value.loginMethod === 'sms' && /^\+989[0-9]{9}$/.test(value.loginContact)) ||
+      (value.loginMethod === 'google' && value.loginContact.length <= 254 && /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(value.loginContact))
+    ) ? value.loginContact : null,
     verifiedPhoneLastFour: typeof value.verifiedPhoneLastFour === 'string'
       && value.verifiedPhoneLastFour.length === 4 && /^[0-9]{4}$/.test(value.verifiedPhoneLastFour)
       ? value.verifiedPhoneLastFour : null,
@@ -38,7 +43,7 @@ function validateSession(value) {
 }
 
 async function authFetch(path, { method = 'GET', signal, fetchImpl = globalThis.fetch } = {}) {
-  if (!['/auth/user/session', '/auth/user/methods', '/auth/user/link/google', '/auth/user/logout/sso', '/auth/user/logout-all'].includes(path)) {
+  if (!['/auth/user/session', '/auth/user/methods', '/auth/user/logout/sso', '/auth/user/logout-all'].includes(path)) {
     throw new Error('Invalid User auth path');
   }
   const unsafe = method === 'POST';
@@ -125,20 +130,6 @@ export const userAuthApi = {
       throw new ApiError(0, 'INVALID_AUTH_METHODS');
     }
     return result.methods;
-  },
-  async linkGoogle(signal, fetchImpl, trustedOrigin = import.meta.env?.VITE_KEYCLOAK_ORIGIN) {
-    // Validate before creating an in-flight browser transaction.
-    const origin = configuredAuthOrigin(trustedOrigin);
-    const result = await authFetch(`${USER_AUTH_ROOT}/link/google`, { method: 'POST', signal, fetchImpl });
-    let target;
-    try { target = new URL(result?.authorizationUrl); } catch { throw new ApiError(0, 'INVALID_AUTH_HANDOFF'); }
-    if (target.origin !== origin || target.username || target.password || target.hash
-      || !target.pathname.endsWith('/realms/theia-users/protocol/openid-connect/auth')
-      || target.searchParams.get('kc_action') !== 'idp_link:google') {
-      throw new ApiError(0, 'INVALID_AUTH_HANDOFF');
-    }
-    target.searchParams.set('theia_theme', readThemePreference());
-    return target.href;
   },
   async session(signal, fetchImpl) {
     const result = await authFetch(`${USER_AUTH_ROOT}/session`, { signal, fetchImpl });

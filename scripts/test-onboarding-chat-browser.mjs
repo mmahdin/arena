@@ -53,7 +53,9 @@ try {
           greetingCalls++;
           if (greetingCalls === 1) return route.fulfill({ status: 503, json: { code: 'AI_CORE_UNAVAILABLE' } });
           body = { text: 'سلام **آوا**! از کجا دوست داری شروع کنیم؟' };
-        } else if (path === '/api/v1/me/bookmarks' || path === '/api/v1/me/letters' || path === '/api/v1/me/mood-checkins') body = { items: [] };
+        } else if (path === '/api/v1/me/letters') body = { items: [], unreadCount: 0 };
+        else if (path === '/api/v1/me/ai/controls') body = { allowedConsentKeys: ['personalized_letters'], consent: { personalized_letters: false } };
+        else if (path === '/api/v1/me/bookmarks' || path === '/api/v1/me/mood-checkins') body = { items: [] };
         else if (path === '/api/v1/conversations') {
           if (request.method() === 'POST') {
             assert.equal(request.postData(), null);

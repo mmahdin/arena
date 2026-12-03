@@ -5,12 +5,12 @@ import { test } from 'node:test';
 import { FLOW, ONBOARDING_CURSOR_ROUTES, QUESTIONS, LEGACY_INFO_ROUTES } from '../src/data.js';
 import { ONBOARDING_ROUTES, ACTIVE_ONBOARDING_ROUTES, EXCLUDED_ONBOARDING_ROUTES, onboardingMove, previousOnboardingRoute, canVisitOnboarding, visibleOnboardingRoute } from '../src/features/profile/navigation.js';
 
-test('visible onboarding has 19 screens while preserving all 26 server cursor ordinals', () => {
+test('visible onboarding has 8 screens while preserving all 26 server cursor ordinals', () => {
   assert.deepEqual(ONBOARDING_ROUTES, ONBOARDING_CURSOR_ROUTES);
   assert.equal(ONBOARDING_ROUTES.length, 26);
-  assert.equal(ACTIVE_ONBOARDING_ROUTES.length, 19);
+  assert.equal(ACTIVE_ONBOARDING_ROUTES.length, 8);
   // `mood` is now the optional daily check-in on Home; its ordinal stays reserved.
-  assert.deepEqual(EXCLUDED_ONBOARDING_ROUTES, ['privacy', 'identity', 'mood', 'faith', 'neurodivergent', 'voice', 'checkins']);
+  assert.deepEqual(EXCLUDED_ONBOARDING_ROUTES, ['privacy', 'identity', 'deeper-intro', 'mood', 'concerns', 'focus', 'feelings', 'know-intro', 'faith', 'neurodivergent', 'relationships', 'interests', 'strengths', 'barriers', 'recharge', 'almost-intro', 'voice', 'checkins']);
   assert.equal(ONBOARDING_ROUTES.indexOf('checkins'), 23);
   assert.equal(FLOW.at(-1), 'home');
   assert.equal(previousOnboardingRoute('ready'), 'referral');
@@ -22,22 +22,25 @@ test('unneeded sensitive questions are removed; therapy history is optional', ()
   assert.equal(QUESTIONS.therapist.skip, true);
   assert.ok(QUESTIONS.therapist.description.includes('اختیاری'));
   assert.equal(QUESTIONS.therapist.options.includes('ترجیح می‌دم نگم'), false);
-  assert.equal(QUESTIONS.recharge.options.length, 6);
-  assert.equal(QUESTIONS.recharge.allowEmpty, true);
+  for (const key of ['concerns', 'focus', 'feelings', 'relationships', 'interests', 'strengths', 'barriers', 'recharge']) assert.equal(Object.hasOwn(QUESTIONS, key), false);
   assert.deepEqual(QUESTIONS.referral.options, ['اینستاگرام', 'چت‌بات هوش مصنوعی', 'تلگرام', 'بله', 'معرفی دوستان']);
 });
 
 test('hidden cursor positions are skipped in the UI but advanced sequentially on the server', () => {
   assert.equal(visibleOnboardingRoute('privacy'), 'simple-intro');
   assert.equal(visibleOnboardingRoute('identity'), 'therapist');
-  assert.equal(visibleOnboardingRoute('faith'), 'relationships');
+  assert.equal(visibleOnboardingRoute('faith'), 'approach');
   assert.equal(visibleOnboardingRoute('voice'), 'referral');
   assert.equal(visibleOnboardingRoute('checkins'), 'referral');
   assert.equal(previousOnboardingRoute('referral'), 'approach');
   assert.equal(onboardingMove('welcome', 'simple-intro', 0), 2);
   assert.equal(onboardingMove('age', 'therapist', 4), 6);
-  assert.equal(onboardingMove('feelings', 'know-intro', 11), 12);
-  assert.equal(onboardingMove('know-intro', 'relationships', 12), 15);
+  assert.equal(onboardingMove('therapist', 'approach', 6), 21);
+  assert.equal(previousOnboardingRoute('approach'), 'therapist');
+  for (const route of ONBOARDING_ROUTES.slice(7, 21)) {
+    assert.equal(visibleOnboardingRoute(route), 'approach');
+    assert.equal(canVisitOnboarding(route, 25), false);
+  }
   assert.equal(onboardingMove('approach', 'referral', 21), 24);
   assert.equal(onboardingMove('welcome', 'name', 0), null, 'active pages cannot be skipped');
   assert.equal(canVisitOnboarding('simple-intro', 1), false);

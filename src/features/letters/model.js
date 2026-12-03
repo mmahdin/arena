@@ -5,8 +5,8 @@
  * as personalized; the illustrative sample remains explicitly separate.
  */
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const MAX_PARAGRAPHS = 12;
-const MAX_PARAGRAPH_LENGTH = 2000;
+const MAX_PARAGRAPHS = 20;
+const MAX_PARAGRAPH_LENGTH = 4000;
 
 export const LETTER_KIND = Object.freeze({
   PERSONALIZED: 'personalized',
@@ -67,7 +67,11 @@ export function normalizeLetter(value) {
   if (value.salutation != null && !salutation) throw new Error('Invalid letter salutation');
   if (value.question != null && !question) throw new Error('Invalid letter question');
 
+  if (value.readAt != null && !validTimestamp(value.readAt)) throw new Error('Invalid read timestamp');
+  if (value.feedback != null && !['helpful', 'not_helpful', 'incorrect_insight'].includes(value.feedback)) throw new Error('Invalid letter feedback');
+  if (value.feedbackAt != null && !validTimestamp(value.feedbackAt)) throw new Error('Invalid feedback timestamp');
   return Object.freeze({
+    readAt: value.readAt ?? null, feedback: value.feedback ?? null, feedbackAt: value.feedbackAt ?? null,
     id,
     kind,
     title,

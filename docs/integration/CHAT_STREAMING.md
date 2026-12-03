@@ -13,6 +13,12 @@ Verified against the supplied `ai-therapist-backend-aae206b.zip` OpenAPI, SSE ha
 
 ## Transport and rendering
 
+The composer sends on unmodified Enter on devices whose primary pointer is fine
+and supports hover (desktop), independently of the app shell width. Shift+Enter
+inserts a newline. Touch devices keep native Enter/newline behavior and use the
+send button. IME composition and repeated keydown events never send; the existing
+empty, pending, loading and busy guards apply to keyboard submission as well.
+
 `src/core/api/http.js` shares same-origin cookie, CSRF, path validation and revision-scoped 401 behavior across JSON and SSE. `src/core/api/sse.js` uses `fetch` + `ReadableStream` + incremental UTF-8 decoding. It handles arbitrary chunk boundaries, LF/CRLF/CR framing, bounded lines/events, malformed data, cancellation and terminal detection. It does not interpret provider wire events, follow SSE reconnect instructions, or render server prose as errors. No persistent chat data is introduced. Store request epochs/abort signals fence old owners and late callbacks. The UI displays the typing indicator until the first delta, then uses the same safe, memoized `ChatMarkdown` renderer and assistant text style as completed replies. Automatic scroll follows the bottom only while the user is already near it; the user can scroll up without being pulled back on each delta. Provisional text has no final-message tools or stable ID.
 
 ## Deployment

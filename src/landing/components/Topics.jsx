@@ -1,9 +1,10 @@
 import { useRef } from "react";
 import { TOPICS, TOPICS_INTRO } from "../content/site";
 import { ART } from "../lib/art";
-import { gsap, registerGsap, useIsoLayoutEffect, prefersReducedMotion, SCRUB } from "../lib/motion";
+import { gsap, registerGsap, useIsoLayoutEffect, prefersReducedMotion } from "../lib/motion";
 import { driveOnEnter } from "../lib/site4-thread-driver";
 import { fa } from "../lib/site4-scene";
+import { topicStopX, topicDrawProgress, topicLineProgress, buildTopicScrollPlan, topicXAtScroll } from "../lib/story-stops.js";
 import { LongArrow } from "./Icons";
 const clamp = (v) => Math.min(1, Math.max(0, v));
 const sm = (x) => clamp(x) * clamp(x) * (3 - 2 * clamp(x));
@@ -29,18 +30,23 @@ export default function Topics() {
         dot: p.querySelector(".art-dot")
       }));
       let centers = [];
+      let plan;
+      const distance = () => Math.max(0, track.offsetWidth - pin.clientWidth);
       const measure = () => {
         centers = panels.map((p) => p.offsetLeft + p.offsetWidth / 2);
+        plan = buildTopicScrollPlan(distance(), centers.map(center =>
+          topicStopX(track.offsetWidth, pin.clientWidth, center)), pin.clientHeight);
       };
-      const distance = () => Math.max(0, track.offsetWidth - pin.clientWidth);
       const update = () => {
         const vw = pin.clientWidth;
         const x = Number(gsap.getProperty(track, "x"));
-        const base = vw - track.offsetWidth + x;
+        const trackWidth = track.offsetWidth;
+        const base = vw - trackWidth + x;
         panels.forEach((_, i) => {
           const d = (base + centers[i] - vw / 2) / vw;
           const focus = 1 - Math.min(1, Math.abs(d) / 0.6);
-          const g = clamp((d + 0.38) / 0.52);
+          const stopX = topicStopX(trackWidth, vw, centers[i]);
+          const g = topicDrawProgress(x, stopX, vw);
           const p = parts[i];
           const fh = sm(focus * 1.5);
           const fb = sm(focus * 1.7);
@@ -50,7 +56,7 @@ export default function Topics() {
           p.body.style.transform = `translate3d(0, ${(-8 * (1 - fb)).toFixed(2)}px, 0)`;
           p.lines.forEach((ln) => {
             const lag = Number(ln.dataset.lag ?? 0);
-            const gg = clamp((g - lag) / (1 - lag));
+            const gg = topicLineProgress(g, lag);
             ln.style.strokeDashoffset = String(1 - gg);
             ln.style.opacity = gg > 3e-3 ? "1" : "0";
           });
@@ -61,16 +67,18 @@ export default function Topics() {
           }
         });
       };
-      gsap.to(track, {
-        x: () => distance(),
-        ease: "none",
+      measure();
+      gsap.fromTo(track, { x: 0 }, {
+        x: () => plan.distance,
+        ease: (progress) => plan.distance ? topicXAtScroll(plan, progress * plan.scrollDistance) / plan.distance : 0,
         onUpdate: update,
         scrollTrigger: {
+          id: "story-topics",
           trigger: pin,
           start: "top top",
-          end: () => "+=" + distance(),
+          end: () => { measure(); return "+=" + plan.scrollDistance; },
           pin: true,
-          scrub: SCRUB,
+          scrub: true,
           invalidateOnRefresh: true,
           anticipatePin: 1,
           onRefresh: () => {

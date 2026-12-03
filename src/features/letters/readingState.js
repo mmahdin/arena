@@ -27,3 +27,8 @@ export function markReadLetter(userId, letterId, storage = defaultStorage()) {
   try { storage?.setItem(keyFor(userId), JSON.stringify(next)); } catch { /* private mode or unavailable storage */ }
   return next;
 }
+
+export function clearReadLetters(userId, storage = defaultStorage()) {
+  if (typeof userId !== 'string' || !userId) return;
+  try { storage?.removeItem(keyFor(userId)); } catch { /* unavailable storage */ }
+}

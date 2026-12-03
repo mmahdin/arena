@@ -19,7 +19,7 @@ export async function finishFullOnboarding(page, displayName = 'کاربر سا�
   await page.waitForFunction(() => document.querySelector('main .app-screen') && location.hash.startsWith('#/'));
   // Account must remain incomplete while traversing the visible v2 pages.
   const steps = ACTIVE_ONBOARDING_ROUTES;
-  assert.equal(steps.length, 21);
+  assert.equal(steps.length, 8);
   const resumed = await page.evaluate(() => location.hash.slice(2));
   const first = steps.indexOf(resumed);
   assert.ok(first >= 0, 'resume at a designer onboarding screen');
@@ -33,7 +33,7 @@ export async function finishFullOnboarding(page, displayName = 'کاربر سا�
     } else if (step in QUESTIONS) {
       const question = page.locator(`.question-${step}`);
       await question.waitFor();
-      if (['interests', 'therapist'].includes(step)) {
+      if (step === 'therapist') {
         await question.locator('.skip-button').click();
       } else if (QUESTIONS[step].type === 'single') {
         await question.locator('.choice-button').first().click();

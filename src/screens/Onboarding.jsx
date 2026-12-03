@@ -91,11 +91,11 @@ function Experts({ navigate, back }) {
       <PageHeader title="با کمک متخصصان" />
       <div className="experts-gallery">
         <article className="expert-card">
-          <img src="/assets/expert-man.jpg" alt="یکی از متخصصان تیم" />
+          <img src="/brand/theia-logo-dark.webp" alt="" />
           <div><strong>دکتر آرش نادری</strong><span>متخصص سلامت روان</span></div>
         </article>
         <article className="expert-card">
-          <img src="/assets/expert-woman.jpg" alt="مدیر پژوهش بالینی" />
+          <img src="/brand/theia-logo-dark.webp" alt="" />
           <div><strong>دکتر سارا احمدی</strong><span>مدیر پژوهش بالینی</span></div>
         </article>
       </div>
@@ -137,21 +137,6 @@ const INTERSTITIALS = {
     title: 'بیا قبل از شروع، کمی با هم آشنا بشیم.',
     description: 'چند سؤال کوتاه می‌پرسم تا گفت‌وگومون به نیازها و ترجیحاتت نزدیک‌تر باشه.',
     stage: 'sprout',
-  },
-  'deeper-intro': {
-    title: 'حالا بریم سراغ چیزهایی که این روزها برات مهم‌ترن.',
-    description: 'لازم نیست جواب‌هات کامل یا دقیق باشن؛ همون‌قدر که راحتی انتخاب کن.',
-    stage: 'sapling',
-  },
-  'know-intro': {
-    title: 'کمی هم از علایق و رابطه‌هات بگو.',
-    description: 'این جواب‌ها کمک می‌کنن تصویر بهتری از چیزهایی که برات مهمن داشته باشم.',
-    stage: 'budding',
-  },
-  'almost-intro': {
-    title: 'فقط یه قدم تا شروع گفت‌وگو مونده.',
-    description: 'سبک گفت‌وگو رو انتخاب کن تا بدونم چه‌جوری راحت‌تری با هم حرف بزنیم.',
-    stage: 'lightseed',
   },
 };
 
@@ -612,7 +597,7 @@ function Ready({ navigate, back, savingProfile = false }) {
       className="ready-screen"
       stage="bloom"
       title="از همین‌جا شروع کنیم"
-      description="می‌تونی از حال امروزت بگی یا از چیزی که این روزها ذهنت رو مشغول کرده."
+      description="می‌تونی از حال امروزت بگی یا از چیزی که این روزها ذهنت رو مشغول کرده. دریافت نامه‌های شخصی بر اساس گفت‌وگوها و حافظه‌ات در شروع فعاله؛ می‌تونی از تنظیمات نامه‌ها خاموشش کنی."
     >
       <PrimaryButton disabled={savingProfile} onClick={() => nextFrom('ready', navigate)}>{savingProfile ? 'در حال ذخیره…' : 'شروع گفت‌وگو'}</PrimaryButton>
     </StoryShell>

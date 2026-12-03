@@ -1,10 +1,11 @@
 import { useRef } from "react";
+import { conversationStopTime, storyTimeToScroll, MESSAGE_STARTS, CONVERSATION_SPAN, CONVERSATION_EXIT } from "../lib/story-stops.js";
 import { CONVERSATION } from "../content/site4-lower";
-import { registerGsap, useIsoLayoutEffect, gsap, prefersReducedMotion, scrollToTarget, SCRUB } from "../lib/motion";
+import { registerGsap, useIsoLayoutEffect, gsap, prefersReducedMotion, scrollToTarget } from "../lib/motion";
 import { driveOnEnter } from "../lib/site4-thread-driver";
 import { fa } from "../lib/site4-scene";
 import { Mark } from "./Icons";
-const AT = [0.04, 0.25, 0.47, 0.68];
+const AT = MESSAGE_STARTS;
 const SPAN = CONVERSATION.examples.length;
 export default function Conversation() {
   const root = useRef(null);
@@ -24,15 +25,16 @@ export default function Conversation() {
       const tl = gsap.timeline({
         defaults: { ease: "none" },
         scrollTrigger: {
+          id: "story-talk",
           trigger: el.querySelector(".talk__pin"),
           start: "top top",
-          end: "+=" + SPAN * 100 + "%",
+          end: "+=" + SPAN * CONVERSATION_SPAN * 100 + "%",
           pin: true,
-          scrub: SCRUB,
+          scrub: true,
           anticipatePin: 1,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
-            const raw = self.progress * SPAN;
+            const raw = Math.min(SPAN, self.progress * (self.animation?.duration() ?? SPAN * CONVERSATION_SPAN) / CONVERSATION_SPAN);
             const idx = Math.min(SPAN - 1, Math.floor(raw));
             tabs.forEach((tab, j) => {
               tab.setAttribute("aria-current", j === idx ? "true" : "false");
@@ -44,15 +46,17 @@ export default function Conversation() {
       });
       trigger.current = tl.scrollTrigger ?? null;
       convs.forEach((conv, i) => {
+        const start = i * CONVERSATION_SPAN;
         const list = conv.querySelector(".conv__list");
         const msgs = Array.from(conv.querySelectorAll(".msg"));
         if (i === 0) gsap.set(conv, { autoAlpha: 1 });
-        else tl.fromTo(conv, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.05 }, i - 0.02);
+        else tl.fromTo(conv, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.05 }, start - 0.02);
         if (i < SPAN - 1)
-          tl.to(conv, { autoAlpha: 0, y: -12, duration: 0.06, ease: "power1.in" }, i + 0.92);
+          tl.to(conv, { autoAlpha: 0, y: -12, duration: 0.06, ease: "power1.in" }, start + CONVERSATION_EXIT);
         msgs.forEach((msg, k) => {
-          const t = i + AT[k];
+          const t = start + AT[k];
           const theia = msg.classList.contains("msg--theia");
+          tl.addLabel(`story:${i}:${k}`, conversationStopTime(i, k));
           if (i === 0 && k === 0) return;
           if (theia) {
             const ws = msg.querySelectorAll(".w");
@@ -83,7 +87,7 @@ export default function Conversation() {
           );
         });
       });
-      tl.to({}, { duration: 0.01 }, SPAN);
+      tl.to({}, { duration: 0.01 }, SPAN * CONVERSATION_SPAN);
     }, el);
     return () => {
       offs.forEach((f) => f());
@@ -93,7 +97,8 @@ export default function Conversation() {
   const goTo = (i) => {
     const st = trigger.current;
     if (!st) return;
-    scrollToTarget(st.start + (i + 0.92) / SPAN * (st.end - st.start));
+    const last = CONVERSATION.examples[i].messages.length - 1;
+    scrollToTarget(storyTimeToScroll(st, st.animation.labels[`story:${i}:${last}`] ?? conversationStopTime(i, last)));
   };
   return <section ref={root} className="talk" aria-labelledby="talk-title">
       <div className="talk__pin">

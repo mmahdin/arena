@@ -15,10 +15,12 @@ export default function SmoothScroll() {
     let tick = null;
     if (!reduced) {
       lenis = new Lenis({
-        lerp: 0.09,
-        wheelMultiplier: 0.95,
+        // Smooth wheel deltas continuously; never turn a gesture into a slide command.
+        lerp: 0.12,
+        wheelMultiplier: 1,
         smoothWheel: true,
-        anchors: false
+        anchors: false,
+        syncTouch: false
       });
       setLenis(lenis);
       lenis.on("scroll", ScrollTrigger.update);
@@ -26,8 +28,10 @@ export default function SmoothScroll() {
       gsap.ticker.add(tick);
       gsap.ticker.lagSmoothing(0);
     }
-    const refresh = () => ScrollTrigger.refresh();
-    document.fonts?.ready.then(() => setTimeout(refresh, 50));
+    let disposed = false;
+    let refreshTimer;
+    const refresh = () => { if (!disposed) ScrollTrigger.refresh(); };
+    document.fonts?.ready.then(() => { if (!disposed) refreshTimer = setTimeout(refresh, 50); });
     window.addEventListener("load", refresh);
     const bar = document.getElementById("progress-thread");
     const prog = bar ? ScrollTrigger.create({
@@ -38,6 +42,8 @@ export default function SmoothScroll() {
       }
     }) : null;
     return () => {
+      disposed = true;
+      clearTimeout(refreshTimer);
       window.removeEventListener("load", refresh);
       prog?.kill();
       if (tick) gsap.ticker.remove(tick);

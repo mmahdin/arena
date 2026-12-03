@@ -1,11 +1,12 @@
 import { useRef } from "react";
 import { DIFFERENT } from "../content/site4-lower";
-import { registerGsap, useIsoLayoutEffect, gsap, prefersReducedMotion, SCRUB } from "../lib/motion";
+import { registerGsap, useIsoLayoutEffect, gsap, prefersReducedMotion } from "../lib/motion";
+import { DIFF_PHASES, DIFF_STOPS } from "../lib/story-stops.js";
 import { fa } from "../lib/site4-scene";
 const TAU = Math.PI * 2;
 const f = (n) => n.toFixed(1);
 const C = 260;
-const RINGS = 7;
+const RINGS = DIFF_PHASES.ringCount;
 const TICKS = 60;
 const RING_PTS = 96;
 function ribbon(phase) {
@@ -74,7 +75,7 @@ export default function Different() {
         items.forEach((it, j) => it.setAttribute("data-active", String(j === idx)));
       };
       setActive(0);
-      const BOUNDS = [0.7, 1.9, 2.9];
+      const BOUNDS = [DIFF_PHASES.ringsStart, DIFF_PHASES.warpStart, DIFF_PHASES.ticksStart];
       const idxAt = (time) => BOUNDS.filter((b) => time >= b).length;
       gsap.fromTo(
         ".st-ribbon",
@@ -83,40 +84,42 @@ export default function Different() {
           strokeDashoffset: 0,
           ease: "power1.inOut",
           stagger: 0.12,
-          scrollTrigger: { trigger: el, start: "top 75%", end: "top 5%", scrub: SCRUB }
+          scrollTrigger: { trigger: el, start: "top 75%", end: "top 5%", scrub: true }
         }
       );
       const tl = gsap.timeline({
         defaults: { ease: "none" },
         scrollTrigger: {
+          id: "story-diff",
           trigger: el.querySelector(".diff__pin"),
           start: "top top",
-          end: "+=320%",
+          end: "+=600%",
           pin: true,
-          scrub: SCRUB,
+          scrub: true,
           anticipatePin: 1,
-          onUpdate: (self) => setActive(idxAt(self.progress * (self.animation?.duration() ?? 4.1)))
+          onUpdate: (self) => setActive(idxAt(self.progress * (self.animation?.duration() ?? DIFF_PHASES.end)))
         }
       });
-      tl.to(".stage-a", { autoAlpha: 0, scale: 0.94, transformOrigin: "50% 50%", duration: 0.2, ease: "power1.in" }, 0.55);
-      tl.fromTo(".stage-b", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.08 }, 0.68).fromTo(".st-core", { scale: 0 }, { scale: 1, duration: 0.18, transformOrigin: "50% 50%", ease: "back.out(2)" }, 0.68).fromTo(
+      tl.to(".stage-a", { autoAlpha: 0, scale: 0.94, transformOrigin: "50% 50%", duration: 0.2, ease: "power1.in" }, DIFF_PHASES.ribbonExit);
+      tl.fromTo(".stage-b", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.08 }, DIFF_PHASES.ringsStart - 0.04).fromTo(".st-core", { scale: 0 }, { scale: 1, duration: 0.18, transformOrigin: "50% 50%", ease: "back.out(2)" }, DIFF_PHASES.ringsStart - 0.04).fromTo(
         ".st-ring",
         { strokeDashoffset: 1 },
-        { strokeDashoffset: 0, duration: 0.36, stagger: 0.085, ease: "power1.inOut" },
-        0.72
+        { strokeDashoffset: 0, duration: DIFF_PHASES.ringDuration, stagger: DIFF_PHASES.ringStagger, ease: "power1.inOut" },
+        DIFF_PHASES.ringsStart
       );
       tl.to(
         warp,
-        { v: 1, duration: 0.85, ease: "power1.inOut", onUpdate: drawRings },
-        1.95
+        { v: 1, duration: DIFF_PHASES.warpDuration, ease: "power1.inOut", onUpdate: drawRings },
+        DIFF_PHASES.warpStart
       );
       tl.fromTo(
         ".st-tick",
         { opacity: 0 },
         { opacity: 1, duration: 0.08, stagger: 7e-3 },
-        2.92
-      ).fromTo(".st-marker", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.15, transformOrigin: "50% 50%" }, 3.3).to(orbit, { a: 232, duration: 0.55, ease: "power2.inOut", onUpdate: drawMarker }, 3.35);
-      tl.to({}, { duration: 0.01 }, 4.1);
+        DIFF_PHASES.ticksStart
+      ).fromTo(".st-marker", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: DIFF_PHASES.markerDuration, transformOrigin: "50% 50%" }, DIFF_PHASES.markerStart).to(orbit, { a: 232, duration: DIFF_PHASES.orbitDuration, ease: "none", onUpdate: drawMarker }, DIFF_PHASES.orbitStart);
+      tl.to({}, { duration: 0.01 }, DIFF_PHASES.end);
+      DIFF_STOPS.forEach((time, i) => tl.addLabel(`story:${i}`, time));
     }, el);
     return () => ctx.revert();
   }, []);

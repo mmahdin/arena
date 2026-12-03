@@ -23,11 +23,54 @@ html { overflow-x: clip; }
 .finale__horizon { top: 66%; }
 .landing-fallback { max-width: 760px; margin: auto; padding: 120px 24px; }
 .landing-fallback p { margin-block: 24px; }
+.hero-actions, .landing-fallback__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 0.8rem;
+}
+.hero-download {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0.625rem 1rem;
+  border: 1px solid var(--sand);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--ink);
+  font-weight: 600;
+  transition: background-color 0.25s var(--ease-out), border-color 0.25s var(--ease-out);
+}
+.hero-download:hover, .hero-download:focus-visible {
+  background: var(--lav-soft);
+  border-color: var(--accent);
+}
+.hero-download:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+.hero-download svg { flex: none; }
 @media (max-width: 700px) {
   .finale__foot { gap: 0.5rem 1rem; }
+  .finale__foot nav { justify-content: center; gap: 0 1rem; }
   .finale__foot .trust-seal { flex-basis: 100%; }
   .finale__body { gap: 1rem; }
 }
 @media (max-height: 640px) {
   .finale__sticky { height: max(100svh, 660px); }
 }
+
+/* Enough trailing space to center the final topic even on wide displays. */
+@media (min-width: 701px) and (prefers-reduced-motion: no-preference) {
+  .site4-chapters .tp--end { width: max(18vw, calc((100vw - min(76vw, 860px)) / 2)); }
+}
+
+/* The hero is a complete first slide, not a timed interstitial. Keep the
+   reference typography and layout; only its initial visibility changes. */
+html.motion .hero .w,
+html.motion .hero-sub,
+html.motion .hero-cta,
+html.motion .cue > span,
+html.motion .cue > i { opacity: 1; }

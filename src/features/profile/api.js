@@ -9,6 +9,7 @@ async function moodInChatPreference(options) {
 
 /** Profile and onboarding endpoints are independent of how the user signed in. */
 export const userProfileApi = {
+  erase(signal) { return request('/api/v1/me', { method: 'DELETE', signal }); },
   moodInChat(signal) {
     return moodInChatPreference({ signal });
   },

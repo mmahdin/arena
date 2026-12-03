@@ -9,7 +9,7 @@ import { fakeSession, TEST_USER_ID } from './test-auth-fixture.mjs';
 const CURRENT = { userId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', displayName: 'کاربر', conversationStyle: 'balanced', onboardingCompletedAt: '2026-11-02T09:30:00Z' };
 
 test('all original designed routes remain reachable for completed profiles', () => {
-  for (const route of ['welcome', 'testimonials', 'research', 'experts', 'therapist', 'age', 'concerns', 'approach', 'survey', 'day', 'letter', 'insight', 'chat', 'history', 'menu', 'home']) {
+  for (const route of ['welcome', 'testimonials', 'research', 'experts', 'therapist', 'age', 'approach', 'survey', 'day', 'letter', 'insight', 'chat', 'history', 'menu', 'home']) {
     assert.ok(VALID_ROUTES.has(route));
     assert.equal(canOpenRoute(route, true), true, route);
   }
@@ -17,14 +17,14 @@ test('all original designed routes remain reachable for completed profiles', () 
   assert.equal(canOpenRoute('nonexistent', true), false);
 });
 
-test('unfinished profiles visit 19 visible steps while retaining 26 canonical cursor ordinals', () => {
+test('unfinished profiles visit 8 visible steps while retaining 26 canonical cursor ordinals', () => {
   assert.equal(ONBOARDING_ROUTES.length, 26);
   for (const route of ACTIVE_ONBOARDING_ROUTES) assert.equal(canOpenRoute(route, false), true, route);
   for (const route of EXCLUDED_ONBOARDING_ROUTES) assert.equal(canOpenRoute(route, false), false, route);
-  assert.equal(ACTIVE_ONBOARDING_ROUTES.length, 19);
+  assert.equal(ACTIVE_ONBOARDING_ROUTES.length, 8);
   // Mood moved to Home as an optional daily check-in; its ordinal stays reserved.
   assert.equal(ONBOARDING_ROUTES.indexOf('mood'), 8);
-  assert.equal(visibleOnboardingRoute('mood'), 'concerns');
+  assert.equal(visibleOnboardingRoute('mood'), 'approach');
   for (const route of ['privacy', 'identity', 'faith', 'neurodivergent', 'voice', 'checkins', 'mood']) assert.equal(canOpenRoute(route, false), false);
   for (const route of ['home', 'chat', 'history', 'survey', 'day', 'letter', 'insight', 'menu']) {
     assert.equal(canOpenRoute(route, false), false, route);

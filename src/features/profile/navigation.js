@@ -1,6 +1,6 @@
 import { FLOW, ONBOARDING_CURSOR_ROUTES, LEGACY_INFO_ROUTES } from '../../data.js';
 
-export const MAIN_ROUTES = Object.freeze(['home', 'survey', 'day', 'letter', 'history', 'saved', 'settings', 'menu', 'chat', 'insight']);
+export const MAIN_ROUTES = Object.freeze(['home', 'survey', 'day', 'letter', 'history', 'saved', 'settings', 'payment', 'mood-trend', 'menu', 'chat', 'insight']);
 export const ONBOARDING_ROUTES = ONBOARDING_CURSOR_ROUTES;
 export const ACTIVE_ONBOARDING_ROUTES = Object.freeze(FLOW.filter((route) => route !== 'home'));
 export const EXCLUDED_ONBOARDING_ROUTES = Object.freeze(ONBOARDING_ROUTES.filter((route) => !ACTIVE_ONBOARDING_ROUTES.includes(route)));

@@ -209,7 +209,7 @@ svg { flex-shrink: 0; }
   --about-ring: color-mix(in srgb, var(--yellow) 32%, transparent);
   color-scheme: dark;
 }
-.about-header, .settings-header {
+.about-header, .settings-header, .mt-header {
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr) 44px;
   gap: 12px;
@@ -219,15 +219,15 @@ svg { flex-shrink: 0; }
   padding-inline: 20px;
   border-bottom: 1px solid var(--theme-border);
 }
-.about-header h1, .settings-header h1 { font-size: 15px; font-weight: 650; text-align: center; }
-.about-header .back-button, .settings-header .back-button {
+.about-header h1, .settings-header h1, .mt-header h1 { font-size: 15px; font-weight: 650; text-align: center; }
+.about-header .back-button, .settings-header .back-button, .mt-header .back-button {
   position: static;
   width: 44px;
   height: 44px;
   background: var(--theme-card);
 }
-.about-header .back-button svg, .settings-header .back-button svg { width: 22px; height: 22px; }
-.about-header .back-button:hover, .settings-header .back-button:hover { background: var(--theme-hover); }
+.about-header .back-button svg, .settings-header .back-button svg, .mt-header .back-button svg { width: 22px; height: 22px; }
+.about-header .back-button:hover, .settings-header .back-button:hover, .mt-header .back-button:hover { background: var(--theme-hover); }
 .about-header .back-button:focus-visible { outline-color: var(--about-accent); }
 .about-scroll {
   flex: 1;
@@ -1932,7 +1932,7 @@ svg { flex-shrink: 0; }
   font-size: 13px;
   font-weight: 450;
 }
-.settings-style-link svg, .settings-google-link svg { color: var(--theme-muted); }
+.settings-style-link svg { color: var(--theme-muted); }
 .settings-style-link:disabled { color: var(--theme-muted); }
 .settings-style-link:focus-visible { border-radius: 8px; }
 .settings-mood-row {
@@ -2005,7 +2005,7 @@ svg { flex-shrink: 0; }
   background: transparent;
   text-decoration: underline;
 }
-.settings-phone-row {
+.settings-login-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -2017,13 +2017,18 @@ svg { flex-shrink: 0; }
   font-size: 15px;
   font-weight: 620;
 }
-.settings-phone-row dd {
+.settings-login-row dt { flex-shrink: 0; }
+.settings-login-row dd {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: end;
   margin: 0;
   color: var(--theme-muted);
   font-size: 13px;
   font-weight: 450;
-  white-space: nowrap;
+  white-space: normal;
 }
+.settings-login-unavailable { color: var(--theme-muted); font-size: 13px; line-height: 1.9; }
 @media (prefers-reduced-motion: reduce) {
   .settings-header .back-button, .settings-name-row .settings-save { transition: none; }
   .settings-header .back-button:active,
@@ -2038,7 +2043,9 @@ svg { flex-shrink: 0; }
 .letters-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .letters-scroll::-webkit-scrollbar { display: none; }
 
-.letters-head { padding: max(112px, calc(env(safe-area-inset-top, 0px) + 84px)) 32px 20px; }
+.letters-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: max(112px, calc(env(safe-area-inset-top, 0px) + 84px)) 32px 20px; }
+.letter-settings-trigger { display: grid; place-items: center; flex: 0 0 44px; inline-size: 44px; block-size: 44px; border-radius: 50%; color: var(--theme-muted); background: transparent; }
+.letter-settings-trigger:hover, .letter-settings-trigger[aria-expanded="true"] { background: var(--theme-card); }
 .letters-head h1 { font-family: 'Noto Naskh Arabic Variable', serif; font-size: 34px; font-weight: 500; line-height: 1.5; color: #f4efe6; animation: letter-rise 600ms cubic-bezier(.2, .7, .2, 1) both; }
 
 .letters-list { list-style: none; margin: 0; padding: 4px 14px calc(88px + env(safe-area-inset-bottom, 0px)); }
@@ -2700,37 +2707,50 @@ svg { flex-shrink: 0; }
 .auth-method-divider { display: flex; align-items: center; gap: 12px; margin-block: 10px; color: var(--theme-muted); font-size: 12px; }
 .auth-method-divider::before, .auth-method-divider::after { content: ''; flex: 1; height: 1px; background: var(--theme-border); }
 :root[data-theme='dark'] .auth-google-button { background: #131314; color: #e3e3e3; border-color: #8e918f; }
-.settings-screen .auth-google-button.settings-google-link {
-  justify-content: flex-start;
-  gap: 10px;
-  min-height: 52px;
-  padding: 8px 0;
-  border: 0;
-  border-block: 1px solid var(--theme-border);
-  border-radius: 0;
-  background: transparent;
-  color: var(--ink);
-  font-size: 15px;
-  font-weight: 620;
-  text-align: start;
-}
-.settings-google-link .auth-google-icon {
-  position: static;
-  flex: 0 0 auto;
-  width: 28px;
-  height: 28px;
-  transform: none;
-}
-.settings-google-link .auth-google-icon img { width: 18px; height: 18px; }
-.settings-google-link > :last-child {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-width: 0;
-}
-.settings-screen .settings-google-link:focus-visible { border-radius: 8px; }
-.settings-screen .settings-phone-row + .settings-google-link { border-block-start: 0; }
-.settings-screen .settings-google-link:active:not(:disabled) { transform: none; }
 @media (prefers-reduced-motion: reduce) { .auth-google-button { transition: none; } }
+
+.account-erasure-button { color: var(--settings-error); }
+.account-erasure-sheet p { line-height: 1.9; margin: 12px 0; }
+.account-erasure-actions { display: grid; gap: 12px; margin-top: 24px; }
+.account-erasure-actions .primary-button { position: static; width: 100%; margin: 0; min-height: 48px; }
+.account-erasure-confirm { min-height: 48px; border: 1px solid currentColor; border-radius: 16px; padding: 12px; color: var(--settings-error); background: transparent; font: inherit; cursor: pointer; }
+.account-erasure-confirm:disabled { opacity: .55; cursor: wait; }
+/* LETTER-06: server-owned inbox controls, without changing the reading layout. */
+/* LETTER-12: matching reception/device controls inside the existing settings sheet. */
+.letter-settings-sheet .bottom-sheet-panel { padding: 18px 20px max(24px, env(safe-area-inset-bottom, 0px)); }
+.letter-settings-sheet .bottom-sheet-header { margin-bottom: 20px; }
+.letter-settings-sheet .bottom-sheet-header h2 { font-size: 19px; font-weight: 650; }
+.letter-settings-sheet .bottom-sheet-close { inline-size: 44px; block-size: 44px; flex-shrink: 0; }
+.letters-consent { display: grid; gap: 12px; margin: 0; }
+.letter-setting { background: color-mix(in srgb, var(--lavender-soft) 46%, var(--light)); border: 1px solid var(--theme-border); border-radius: 18px; padding: 15px 16px; }
+.letter-setting-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; }
+.letter-setting-copy { display: grid; gap: 5px; flex: 1; min-inline-size: 0; }
+.letter-setting-title { color: var(--ink); font-size: 15px; line-height: 1.7; font-weight: 600; }
+.letter-setting-description { color: var(--theme-muted); font-size: 12px; line-height: 1.85; font-weight: 400; overflow-wrap: anywhere; }
+.letter-setting-switch { position: relative; display: grid; place-items: center; flex: 0 0 48px; inline-size: 48px; block-size: 44px; }
+.letter-setting-switch input { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
+.letter-setting-track { display: block; position: relative; inline-size: 48px; block-size: 28px; border-radius: 999px; background: #d8d5ce; border: 1px solid var(--theme-input-border); transition: background-color 180ms ease, border-color 180ms ease; pointer-events: none; }
+.letter-setting-track::after { content: ''; position: absolute; inset-block-start: 2px; inset-inline-start: 2px; inline-size: 22px; block-size: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / 18%); transition: transform 180ms ease; }
+.letter-setting-switch input:checked + .letter-setting-track { background: #6e76c8; border-color: #6e76c8; }
+.letter-setting-switch input:checked + .letter-setting-track::after { transform: translateX(-20px); }
+:root[data-theme='dark'] .letter-setting-track { background: var(--theme-input-border); border-color: var(--theme-muted); }
+:root[data-theme='dark'] .letter-setting-switch input:checked + .letter-setting-track { background: var(--lavender); border-color: var(--lavender); }
+.letter-setting-switch input:focus-visible + .letter-setting-track { outline: 2px solid #858dc5; outline-offset: 3px; }
+.letter-setting-switch input:disabled { cursor: default; }
+.letter-setting-switch input:disabled + .letter-setting-track { opacity: .5; }
+.letter-setting-extra:not(:empty) { display: grid; justify-items: start; gap: 4px; padding-block-start: 8px; }
+.letter-setting-extra p { font-size: 12px; }
+.letter-setting-link { background: transparent; color: var(--theme-muted); text-decoration: underline; text-underline-offset: 4px; min-height: 44px; font-size: 12px; padding: 6px 0; }
+@media (prefers-reduced-motion: reduce) { .letter-setting-track, .letter-setting-track::after { transition: none; } }
+.letters-consent p, .letter-feedback p, .letter-delete-confirm p, .letter-action-error { font-size: 13px; line-height: 1.9; color: var(--theme-muted); }
+.letter-feedback { text-align: center; display: grid; gap: 10px; }
+.letter-feedback > div { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; }
+.letter-feedback button, .letter-delete-confirm button { border: 1px solid var(--theme-border); background: transparent; color: inherit; border-radius: 8px; padding: 8px 12px; min-height: 44px; font-size: 13px; }
+.letter-feedback button[aria-pressed='true'] { background: var(--theme-card); border-color: var(--theme-muted); font-weight: 600; }
+.letter-delete, .letters-page-action button, .letters-consent p button, .letter-action-error button { background: transparent; color: var(--theme-muted); text-decoration: underline; text-underline-offset: 4px; min-height: 44px; padding: 8px; font-size: 13px; }
+.letter-delete-confirm { text-align: center; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.letter-delete-confirm p { flex-basis: 100%; }
+.letters-page-action { text-align: center; padding: 0 24px calc(88px + env(safe-area-inset-bottom, 0px)); color: var(--theme-muted); }
+.letters-list:has(+ .letters-page-action) { padding-bottom: 12px; }
+.letters-screen button:focus-visible { outline: 2px solid var(--theme-muted); outline-offset: 3px; }
+.letters-screen button:disabled { opacity: .55; cursor: default; }

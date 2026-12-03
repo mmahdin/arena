@@ -20,10 +20,10 @@ import { createLetterStore } from './features/letters/store';
 import { letterApi } from './features/letters/api';
 import { createMoodStore } from './features/mood/store';
 import { moodApi } from './features/mood/api';
-import { loadReadLetterIds, markReadLetter } from './features/letters/readingState';
-import { buildLetterReplyMessage, isLetterReference } from './features/letters/discuss';
+import { clearReadLetters } from './features/letters/readingState';
+import { isLetterReference } from './features/letters/discuss';
 
-const DEFAULT_BACK = { home: 'welcome', settings: 'menu', survey: 'menu', day: 'home', letter: 'home', history: 'home', saved: 'menu', menu: 'home', chat: 'home', insight: 'home', research: 'menu' };
+const DEFAULT_BACK = { home: 'welcome', settings: 'menu', payment: 'menu', survey: 'menu', day: 'home', letter: 'home', history: 'home', saved: 'menu', 'mood-trend': 'menu', menu: 'home', chat: 'home', insight: 'home', research: 'menu' };
 function routeFromHash() {
   const route = window.location.hash.replace(/^#\/?/, '').split('/')[0];
   return VALID_ROUTES.has(route) ? route : 'welcome';
@@ -36,17 +36,12 @@ export default function App() {
   const [route, setRoute] = useState(routeFromHash);
   const [theme, setTheme] = useState(readThemePreference);
   const [authMethods, setAuthMethods] = useState(['sms']);
-  const [googleLinking, setGoogleLinking] = useState(false);
-  const [googleLinkError, setGoogleLinkError] = useState('');
-  const googleLinkController = useRef(null);
   useEffect(() => {
     const controller = new AbortController();
     userAuthApi.methods(controller.signal).then(methods => {
       if (!controller.signal.aborted) setAuthMethods(methods);
     }).catch(() => { /* Keep the established SMS entry available if capability lookup fails. */ });
-    const restore = () => setGoogleLinking(false);
-    window.addEventListener('pageshow', restore);
-    return () => { controller.abort(); googleLinkController.current?.abort(); window.removeEventListener('pageshow', restore); };
+    return () => controller.abort();
   }, []);
   // Keep the safe destination across the OIDC round-trip; never persist it.
   const [initialDestination] = useState(() => intendedPostLoginRoute());
@@ -93,9 +88,6 @@ export default function App() {
     sessionStoreRef.current = createUserAuthStore(undefined, {
       profileApi: userProfileApi,
       onInvalidate: () => {
-        googleLinkController.current?.abort();
-        setGoogleLinking(false);
-        setGoogleLinkError('');
         identityVersion.current += 1;
         resolvedUserId.current = null;
         postLoginRoute.current = null;
@@ -122,24 +114,19 @@ export default function App() {
   const store = sessionStoreRef.current;
   const [session, setSession] = useState(store.getState);
   const [chat, setChat] = useState(chatStore.getState);
-  const [letters, setLetters] = useState(letterStore.getState);
+  useEffect(() => {
+    if (chat.engagementError) setToast(chat.engagementError === 'feedback'
+      ? 'ذخیرهٔ نظرت تأیید نشد. دوباره امتحان کن.' : 'انتخاب پاسخ تأیید نشد. دوباره امتحان کن.');
+  }, [chat.engagementError]);
+  const [letterSnapshot, setLetters] = useState(letterStore.getState);
   const [mood, setMood] = useState(moodStore.getState);
-  const [letterReads, setLetterReads] = useState({ userId: null, ids: [] });
   const [profileSaving, setProfileSaving] = useState(false);
   const active = session.phase === 'authenticated' || session.phase === 'saving-profile';
   const complete = Boolean(session.profile?.onboardingCompletedAt);
-  const letterUserId = complete ? session.profile?.userId : null;
-  useEffect(() => {
-    setLetterReads({ userId: letterUserId, ids: loadReadLetterIds(letterUserId) });
-  }, [letterUserId]);
-  // Also clear the pending letter reference on browser Back / direct hash navigation.
+  const letters = complete && active && letterSnapshot.userId === session.profile?.userId ? letterSnapshot : { phase: 'idle', letters: [], unreadCount: 0, consent: null, consentPhase: 'idle' };
+  // Clear a composer reference on browser Back / direct hash navigation.
   useEffect(() => { if (route !== 'chat') setLetterReply(null); }, [route]);
-  const onReadLetter = useCallback((letterId) => {
-    if (!letterUserId || !letterId) return;
-    const ids = markReadLetter(letterUserId, letterId);
-    setLetterReads(prev => prev.userId === letterUserId && prev.ids.includes(letterId)
-      ? prev : { userId: letterUserId, ids });
-  }, [letterUserId]);
+  const onReadLetter = useCallback(id => letterStore.markRead(id), [letterStore]);
 
   useEffect(() => { removeReturnQuery(); }, []);
 
@@ -197,7 +184,14 @@ export default function App() {
   }, [moodStore, complete, session.profile?.userId]);
 
   useEffect(() => {
-    if (active && complete && ['letter', 'day', 'insight'].includes(route)) void letterStore.load();
+    if (active && complete && ['home', 'letter', 'day', 'insight'].includes(route)) { void letterStore.load(); void letterStore.loadConsent(); }
+  }, [letterStore, active, complete, route]);
+
+  useEffect(() => {
+    if (!active || !complete || route !== 'home') return;
+    const refresh = () => { if (document.visibilityState === 'visible') { void letterStore.load(); void letterStore.loadConsent(); } };
+    document.addEventListener('visibilitychange', refresh);
+    return () => document.removeEventListener('visibilitychange', refresh);
   }, [letterStore, active, complete, route]);
 
 
@@ -205,18 +199,23 @@ export default function App() {
     if (!active || !complete) return;
     if (route === 'history') void chatStore.list();
     if (route === 'saved') void chatStore.listBookmarks();
+    // The trend reads the same owner-scoped check-in list Home records into.
+    if (route === 'mood-trend') void moodStore.load();
     if (route === 'chat') {
       // Opening Chat resumes the current in-memory conversation, or restores the
       // latest server-owned conversation after reload. It never auto-creates one.
       void chatStore.resumeLatest();
       void chatStore.listBookmarks();
     }
-  }, [active, complete, route, chatStore]);
+  }, [active, complete, route, chatStore, moodStore]);
 
   // Resolve the cursor before showing incomplete onboarding. Never trust a hash URL as progress.
   useEffect(() => {
     if (!active || !session.profile) return undefined;
     const sameResolvedUser = resolvedUserId.current === session.profile.userId;
+    // Preserve a revisited route only after this user's cursor was resolved.
+    // A failed initial resume must retry from the server, not the hash fallback.
+    const hasResolvedCursor = onboardingProgress.current.userId === session.profile.userId;
     // A foreground recheck must not erase an unfinished local name draft.
     if (!sameResolvedUser) setName(session.profile.displayName);
     if (complete) {
@@ -254,7 +253,7 @@ export default function App() {
       onboardingProgress.current = { userId: session.profile.userId, furthest: saved };
       // First login/reload resumes at the server cursor. A foreground check
       // for the SAME user keeps an intentionally revisited earlier step.
-      const resumed = sameResolvedUser && ONBOARDING_ROUTES.includes(route)
+      const resumed = sameResolvedUser && hasResolvedCursor && ONBOARDING_ROUTES.includes(route)
         && canVisitOnboarding(route, saved) ? route : destination;
       replaceRoute(resumed);
       setRoute(resumed);
@@ -291,7 +290,7 @@ export default function App() {
   useEffect(() => {
     if (!active) return;
     window.scrollTo(0, 0);
-    document.documentElement.style.colorScheme = ['home', 'survey', 'day', 'letter', 'history', 'saved', 'settings', 'menu', 'chat', 'insight', 'experts', 'simple-intro', 'deeper-intro', 'know-intro', 'almost-intro'].includes(route) ? 'dark' : 'light';
+    document.documentElement.style.colorScheme = ['home', 'survey', 'day', 'letter', 'history', 'saved', 'settings', 'menu', 'chat', 'insight', 'experts', 'simple-intro'].includes(route) ? 'dark' : 'light';
   }, [active, route]);
 
   // Keep the mobile composer above the visual viewport when the keyboard opens.
@@ -434,6 +433,9 @@ export default function App() {
       backOverrides.current.approach = 'settings';
       setAnswers((previous) => ({ ...previous, approach: approachForStyle(session.profile?.conversationStyle) }));
     }
+    if (target === 'payment' && route !== target) {
+      backOverrides.current.payment = route === 'chat' ? 'chat' : DEFAULT_BACK.payment;
+    }
     if (route === 'chat' && target !== 'chat') { setLetterReply(null); }
     if (target === route) return;
     if (target !== 'chat') setSavedMessageTarget(null);
@@ -549,27 +551,7 @@ export default function App() {
     // is preserved for unauthenticated deep links such as #/chat.
     navigateToUserLogin(postLoginRoute.current || intendedPostLoginRoute(), window.location, readThemePreference(), method);
   }, []);
-  const handleGoogleLink = useCallback(async () => {
-    if (googleLinking || store.getState().phase !== 'authenticated') return;
-    const owner = store.getState().principalId;
-    const controller = new AbortController();
-    googleLinkController.current?.abort();
-    googleLinkController.current = controller;
-    setGoogleLinking(true);
-    setGoogleLinkError('');
-    try {
-      const target = await userAuthApi.linkGoogle(controller.signal);
-      if (controller.signal.aborted || store.getState().principalId !== owner || store.getState().phase !== 'authenticated') return;
-      window.location.assign(target);
-    } catch (error) {
-      setGoogleLinking(false);
-      if (error?.name === 'AbortError') return;
-      if (error?.status === 401) void store.bootstrap();
-      else setGoogleLinkError('اتصال شروع نشد. دوباره تلاش کن.');
-    }
-  }, [googleLinking, store]);
   const handleLogout = useCallback(async () => {
-    googleLinkController.current?.abort();
     const handoff = await store.logout();
     if (handoff) window.location.assign(handoff.logoutUrl);
   }, [store]);
@@ -578,6 +560,13 @@ export default function App() {
   const shared = {
     route, navigate, back, name, setName, answers, setAnswer, theme, onThemeChange: setTheme, onboardingGreeting: chat.greeting,
     messages: chat.messages, conversations: chat.conversations,
+    engagement: {
+      feedbackById: chat.feedbackById,
+      comparison: chat.comparison, comparisonIntro: chat.comparisonIntro,
+      busy: Boolean(chat.comparison?.selecting || chat.comparison?.resolving),
+      onFeedbackChange: chatStore.changeFeedback,
+      onSelect: chatStore.selectComparison, onResolved: chatStore.completeComparison,
+    },
     conversationId: chat.conversationId, activeConversation,
     pendingTurn: chat.pending, streamText: chat.streamText, sending: chat.sending, chatLoading: chat.messagesPhase === 'loading' || chat.greetingPhase === 'loading',
     chatError: chat.messageError || (chat.greetingPhase === 'error' ? 'GREETING_UNAVAILABLE' : null), historyPhase: chat.historyPhase, historyError: chat.historyError,
@@ -589,12 +578,10 @@ export default function App() {
     onToggleBookmark: (message) => chatStore.toggleBookmark(message),
     onReloadBookmarks: () => chatStore.listBookmarks(),
     onSendMessage: (text) => {
-      const message = letterReply ? buildLetterReplyMessage(text, letterReply) : text;
-      if (!message) { setToast('پیامت رو کمی کوتاه‌تر بنویس تا متن نامه هم همراهش فرستاده بشه.'); return false; }
       const previousTurn = chatStore.getState().pending;
-      const queued = chatStore.send(message);
+      const queued = chatStore.send(text, letterReply ? { id: letterReply.id, title: letterReply.title } : null);
       // The store synchronously creates a pending turn when it accepts a send.
-      // Retries use that exact context-bearing turn; don't attach it twice.
+      // Retries retain the same text and typed reference.
       const acceptedTurn = chatStore.getState().pending;
       if (acceptedTurn && acceptedTurn !== previousTurn) {
         setMoodFollowUp(true);
@@ -614,23 +601,39 @@ export default function App() {
     onRenameConversation: (id, title) => chatStore.rename(id, title),
     onReloadHistory: () => chatStore.list(),
     letterPhase: letters.phase, letters: letters.letters, letterError: letters.error,
-    readLetterIds: letterReads.userId === letterUserId ? letterReads.ids : loadReadLetterIds(letterUserId),
-    onReadLetter,
+    readLetterIds: letters.letters.filter(letter => letter.readAt).map(letter => letter.id),
+    letterUnreadCount: letters.unreadCount, letterNextCursor: letters.nextCursor, letterLoadingMore: letters.loadingMore,
+    letterPushOwner: active && complete ? session.profile?.userId : null,
+    letterConsent: letters.consent, letterConsentPhase: letters.consentPhase, letterConsentError: letters.consentError,
+    letterBusy: letters.busy, letterMutationError: letters.mutationError,
+    onReadLetter, onLetterFeedback: letterStore.feedback, onDeleteLetter: letterStore.remove,
+    onLetterConsent: letterStore.setConsent, onReloadLetterConsent: letterStore.loadConsent,
+    onLoadMoreLetters: letterStore.loadMore,
     onReloadLetters: () => letterStore.load(),
     mood,
     moodFollowUp, onMoodFollowUpShown: clearMoodFollowUp,
     onRecordMood: moodStore.record,
+    onReloadMood: () => moodStore.load(),
     onDiscussLetter: discussLetter,
     notify, reset, savingProfile: profileSaving,
     profileName: session.profile?.displayName || '', conversationStyle: session.profile?.conversationStyle || 'balanced',
     onSaveSettings: saveSettings, onOpenStyle: () => navigate('approach'),
-    onSettingsUnauthorized: store.bootstrap,
+    onSessionUnauthorized: store.bootstrap,
+    onDeleteAccount: async () => {
+      const owner = session.profile?.userId;
+      const result = await store.eraseAccount();
+      if (result) {
+        clearReadLetters(owner);
+        notify(result.status === 'pending'
+          ? 'حذف حساب و داده‌هات در حال انجامه. از حسابت خارج شدی.'
+          : 'حسابت برای همیشه حذف شد.');
+      }
+      return Boolean(result);
+    },
     profileEdit: complete && ['name', 'approach'].includes(route) && ['menu', 'settings'].includes(backOverrides.current[route]),
     onSaveName: saveName, onSaveOnboardingName: saveOnboardingName, onSaveApproach: saveApproach,
     onLogout: handleLogout,
-    verifiedPhoneLastFour: session.verifiedPhoneLastFour,
-    googleAvailable: authMethods.includes('google'), onLinkGoogle: handleGoogleLink,
-    googleLinking, googleLinkError,
+    loginMethod: session.loginMethod, loginContact: session.loginContact,
   };
 
   return (

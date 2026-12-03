@@ -50,7 +50,9 @@ try {
           await route.fulfill({ status: 503, json: { code: 'AI_CORE_UNAVAILABLE' } });
           return;
         }
-        else if (path === '/api/v1/me/bookmarks' || path === '/api/v1/me/letters' || path === '/api/v1/conversations') body = { items: [] };
+        else if (path === '/api/v1/me/letters') body = { items: [], unreadCount: 0 };
+        else if (path === '/api/v1/me/ai/controls') body = { allowedConsentKeys: ['personalized_letters'], consent: { personalized_letters: false } };
+        else if (path === '/api/v1/me/bookmarks' || path === '/api/v1/conversations') body = { items: [] };
         else if (path === '/api/v1/me/mood-checkins') {
           const active = new Map();
           for (const entry of history) active.set(entry.date, entry);

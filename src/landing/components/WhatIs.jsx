@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { WHAT } from "../content/site";
-import { gsap, registerGsap, useIsoLayoutEffect, prefersReducedMotion, SCRUB } from "../lib/motion";
+import { gsap, registerGsap, useIsoLayoutEffect, prefersReducedMotion } from "../lib/motion";
 import { driveOnEnter, driveThread } from "../lib/site4-thread-driver";
 const emphasis = new Set(WHAT.emphasis);
 export default function WhatIs() {
@@ -22,17 +22,18 @@ export default function WhatIs() {
           opacity: 1,
           y: 0,
           ease: "none",
-          scrollTrigger: { trigger: el, start: "top 70%", end: "top 25%", scrub: SCRUB }
+          scrollTrigger: { trigger: el, start: "top 70%", end: "top 25%", scrub: true }
         }
       );
       const tl = gsap.timeline({
         defaults: { ease: "none" },
         scrollTrigger: {
+          id: "story-what",
           trigger: el.querySelector(".what__pin"),
           start: "top top",
-          end: "+=140%",
+          end: "+=190%",
           pin: true,
-          scrub: SCRUB,
+          scrub: true,
           anticipatePin: 1
         }
       });
@@ -42,7 +43,8 @@ export default function WhatIs() {
         { opacity: 1, stagger: 0.1, duration: 0.35 },
         0
       );
-      tl.to({}, { duration: 0.25 });
+      tl.addLabel("story:ready", tl.duration() + 0.55);
+      tl.to({}, { duration: 1.15 });
       offs.push(
         driveThread(tl.scrollTrigger, { amp: 0 }, { amp: 0.03 }, { range: [0.05, 0.85] })
       );

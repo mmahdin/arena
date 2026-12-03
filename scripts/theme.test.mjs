@@ -35,9 +35,12 @@ test('settings exposes an accessible theme switch and the landing page shares it
   const landing = readFileSync(new URL('../src/landing/components/Nav.jsx', import.meta.url), 'utf8');
   const privacy = readFileSync(new URL('../src/landing/main.js', import.meta.url), 'utf8');
   const index = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.match(settings, /role="switch"/);
-  assert.match(settings, /aria-checked=\{theme === 'dark'\}/);
-  assert.match(settings, /onThemeChange\?\.\(theme === 'dark' \? 'light' : 'dark'\)/);
+  const themeSwitch = readFileSync(new URL('../src/components/ThemeSwitch.jsx', import.meta.url), 'utf8');
+  assert.match(settings, /<ThemeSwitch\b[^>]*theme=\{theme\}[^>]*onThemeChange=\{onThemeChange\}/);
+  assert.match(themeSwitch, /const dark = theme === 'dark'/);
+  assert.match(themeSwitch, /role="switch"/);
+  assert.match(themeSwitch, /aria-checked=\{dark\}/);
+  assert.match(themeSwitch, /onThemeChange\?\.\(dark \? 'light' : 'dark'\)/);
   assert.match(app, /persistThemePreference\(theme\)/);
   assert.equal(THEME_STORAGE_KEY, 'theia-theme');
   assert.match(landing, /import\s*\{[^}]*\bpersistThemePreference\b[^}]*\}\s*from\s*["']\.\.\/\.\.\/features\/appearance\/theme\.js["']/);

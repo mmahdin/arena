@@ -1,3 +1,36 @@
+## Login contact display; account linking removed (2026-12-03)
+
+The owner removed Google account linking entirely. SMS and Google remain
+independent login/registration methods. No Settings linking control, BFF linking
+route or linking handoff exists. Disable Keycloak's idp_link required action on
+realm activation; preserve existing identities and federated associations.
+Settings Profile displays the current session's verified login phone or Google
+email read-only. Signed ID-token-only metadata is AES-GCM sealed in the User
+session (migration 0070), never used for identity resolution or AI context.
+Existing sessions remain valid and need fresh login to populate this metadata.
+This supersedes earlier instructions to offer explicit Google linking.
+
+## LETTER-11 — Quiet letter preferences (2026-12-03)
+
+The owner requests new letter reception defaults on and a less prominent UI.
+The inbox shows only letters, with a quiet settings gear in the header; the
+existing native BottomSheet holds the reception switch and device push controls.
+Do not mount PushControl until the user opens settings. The backend remains
+source of truth: migration 0067 defaults new AI state on, existing stored
+choices and prior missing/off rows remain unchanged. Do not guess on the
+frontend or auto-request notification permission. Keep the onboarding and
+privacy disclosure accurate; the default is not an explicit consent event.
+
+## Permanent account deletion (2026-12-03)
+
+The owner requires a permanent-delete action in Settings. It confirms the
+irreversible operation and calls the existing BFF/CSRF-protected DELETE /me.
+204 clears this owner's browser data and returns to login; 202 also closes
+access but accurately states cleanup is pending. Managed backup replacement is
+asynchronous. Dependency errors remain retryable and never claim completion.
+Use `npm run test:browser:account-erasure` for synthetic confirmation/cancel,
+CSRF, duplicate clicks, pending/error/retry and owner-specific cleanup checks.
+
 ## Approved landing replacement (2026-12-03)
 
 The owner supplied `/home/mahdi/Documents/everything/ramona/vision/ramona social worker`
@@ -9,6 +42,58 @@ product API calls. Retain the existing eNAMAD credentials and verification link,
 the privacy link, and the shared appearance helpers (including favicon updates).
 `src/landing/main.js` + `landing.css` serve the separate privacy page;
 `src/landing/main.jsx` serves the new landing. See `docs/design/LANDING_IMPORT_2026_12.md`.
+
+## Remove final interstitial (2026-12-03)
+
+The owner also removed `almost-intro`. Keep ordinal 20 as a hidden tombstone.
+Therapist now advances directly to approach (21); Back returns to therapist.
+There are 8 visible onboarding screens; old cursors 7–20 resume at approach.
+
+## Shortened onboarding (2026-12-03)
+
+The owner removed `deeper-intro` and `know-intro` plus all eight questions in
+those sections. The active flow now has **8** screens before Home:
+welcome, simple-intro, name, age, therapist, approach, referral,
+ready. Age and therapy history remain skippable. Keep all 26 `hamrah-v2` cursor
+positions as tombstones; never renumber saved progress. Retired positions 7–20
+resume at `approach` (21). Only age and optional therapist answers are sent
+on Ready. Historical answers remain stored but excluded from AI context;
+legacy submissions are validated then stripped by the backend. This supersedes
+older onboarding counts/answer lists below. Synthetic browser checks:
+`npm run test:browser:onboarding-short` and `npm run test:browser:onboarding-chat`.
+
+## LETTER-10 — Optional letter push (2026-12-03)
+
+The owner now requests explicit device notification opt-in in the existing inbox.
+Use the authenticated same-origin LETTER-10 API and payload-free Web Push worker;
+no automatic permission request, letter content in notifications, private cache,
+or replacement of unrelated service workers. This supersedes the earlier no-push
+clause. Requires migration 0066 and configured backend VAPID keys.
+
+## LETTER-06 — Product integration (2026-12-03)
+
+The Letters inbox uses server-owned read state, total unread count and cursor pages.
+Use the independent `personalized_letters` AI-control consent key (default off)
+and existing BFF/CSRF boundary. The reader offers optional feedback and confirmed
+soft-delete. Do not send letter text as part of a user message: pass typed
+`letterId` and preserve it for retries; parse the old marker only when displaying
+historical messages. Keep existing reader layout and theme, no generation button
+or push notification. Requires backend LETTER-06 / migration 0064.
+
+## Mood trend over time (2026-12-03)
+
+At the owner's request the recorded mood is now readable as a trend. It lives on
+its own route, `#/mood-trend` («روند حالِ من» in the drawer menu), not on Home:
+Home stays the minimal sprout + slider + «بیا حرف بزنیم» composition. The screen
+covers the last 14 local calendar days and reads the existing owner-scoped
+`GET /api/v1/me/mood-checkins` through the same `createMoodStore` Home records
+into; no new endpoint or aggregate. A day without a check-in is a gap, never
+level 0 and never interpolated. Because the five-step scale is an ordinal
+self-report, the screen shows counts and each day's own Persian mood title and
+computes no average, score or streak. Every plotted value is also listed as text,
+so nothing depends on reading the chart. Files: `src/features/mood/MoodTrend.jsx`,
+`trend.js`, `mood-trend.css` (`mt-` namespaced); the header reuses the shared
+`.settings-header` rule. See `docs/integration/UI_BACKEND_GAP_MATRIX.md`.
 
 ## Home light-mode contrast (2026-12-02)
 

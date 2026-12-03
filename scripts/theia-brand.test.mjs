@@ -56,7 +56,7 @@ test('HTML head, manifest and UI screens reflect the Persian RTL Theia (تیا) 
   assert.match(onboarding, /<Sprout\b[^>]*\bstage=\{stage\}/);
   assert.match(onboarding, /stage="seed"/);
   assert.match(onboarding, /stage="bloom"/);
-  for (const stage of ['sprout', 'sapling', 'budding', 'lightseed']) {
+  for (const stage of ['sprout']) {
     assert.ok(onboarding.includes(`stage: '${stage}'`), `Onboarding missing sprout stage: ${stage}`);
   }
 });

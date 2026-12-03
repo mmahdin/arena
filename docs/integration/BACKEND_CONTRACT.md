@@ -1,3 +1,8 @@
+> **2026-12-03 engagement integration:** finalized assistant feedback, optional dislike
+> reasons and server-selected response comparisons now use the actual backend
+> through the existing BFF/SSE conversation store. Deploy migration 0069 first.
+> See [MODEL_EXPERIMENTATION.md](MODEL_EXPERIMENTATION.md) and its validation report.
+
 > **Chat streaming update:** The supplied backend OpenAPI and Go SSE handler support `POST /api/v1/conversations/{id}/turns/stream`, owner-scoped turn status and explicit retry. The frontend now uses those routes. The streaming route alone has been synchronized into the reference snapshot; the older JSON-only statements below are historical. See [CHAT_STREAMING.md](CHAT_STREAMING.md).
 
 > **ARCHIVED — before AUTH-09:** The `/api/v1/dev/*` routes and Dev Session have been removed. Do not follow legacy authentication instructions below. For current setup, see `AUTH09_DEV_SESSION_RETIREMENT.md`.

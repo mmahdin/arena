@@ -24,7 +24,9 @@ export function createAuthDevEdge({
 } = {}) {
   const api = loopbackUpstream(apiTarget, 'Go target');
   const vite = loopbackUpstream(viteTarget, 'Vite target');
-  const choose = (url) => url.startsWith('/auth/user/') || url.startsWith('/api/v1/') ? api : vite;
+  const callbackPath = '/payments/zarinpal/callback';
+  const isPaymentCallback = (url) => url.split('?', 1)[0] === callbackPath;
+  const choose = (url) => url.startsWith('/auth/user/') || url.startsWith('/api/v1/') || isPaymentCallback(url) ? api : vite;
   const blocked = (url) => url.startsWith('/api/v1/dev/') ||
     (url.startsWith('/auth/') && !url.startsWith('/auth/user/'));
 
@@ -32,6 +34,7 @@ export function createAuthDevEdge({
     const headers = { ...req.headers };
     for (const key of Object.keys(headers)) if (key.startsWith('x-forwarded-')) delete headers[key];
     if (target === api) {
+      if (isPaymentCallback(req.url || '/')) delete headers.cookie;
       headers.host = publicHost;
       headers['x-forwarded-host'] = publicHost;
       headers['x-forwarded-proto'] = 'http';

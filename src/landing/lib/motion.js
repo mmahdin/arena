@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect } from "react";
 import gsap from "gsap";
+import { explicitScrollDuration, storyScrollEase } from "./story-stops.js";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 let registered = false;
 export function registerGsap() {
@@ -17,9 +18,11 @@ export function scrollToTarget(target) {
   const behavior = prefersReducedMotion() ? "instant" : "smooth";
   if (lenisRef)
     lenisRef.scrollTo(target, {
-      duration: 1.8,
-      // quintic in-out: a calm departure and an unhurried arrival
-      easing: (t) => t < 0.5 ? 16 * t ** 5 : 1 - (-2 * t + 2) ** 5 / 2
+      // Only a deliberate link/button click initiates animated navigation.
+      // Do not lock wheel or touch input while it runs.
+      duration: typeof target === "number" ? explicitScrollDuration(window.scrollY, target, window.innerHeight) : 1.15,
+      lock: false,
+      easing: storyScrollEase
     });
   else if (typeof target === "string") {
     document.querySelector(target)?.scrollIntoView({ behavior });

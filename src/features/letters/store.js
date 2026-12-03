@@ -1,146 +1,93 @@
 import { LETTER_KIND, normalizeLetter, normalizeLetters } from './model.js';
 
-/**
- * Identity-scoped, server-backed letter state with an optional source for tests.
- *
- * `source` is the server transport: list/generate/remove. Passing null still
- * supports a truthful unavailable state in isolated tests.
- */
-export function createLetterStore(source = null, { onUnauthorized = () => {} } = {}) {
-  const initial = () => ({
-    userId: null,
-    phase: source ? 'idle' : 'unavailable',
-    letters: [],
-    error: null,
-    generating: false,
-    generationError: null,
-    deletingId: null,
-    deletionError: null,
-  });
-  let state = initial();
-  let epoch = 0;
-  let version = 0;
-  const controllers = new Set();
-  const listeners = new Set();
-  const publish = (patch) => {
-    state = { ...state, ...patch };
-    for (const listener of listeners) listener(state);
-  };
+/** Owner-scoped, server-authoritative inbox. Late reads cannot undo mutations. */
+export function createLetterStore(source = null, { onUnauthorized = () => {}, newId = () => crypto.randomUUID() } = {}) {
+  const initial = () => ({ userId: null, phase: source ? 'idle' : 'unavailable', letters: [], error: null,
+    nextCursor: null, unreadCount: 0, loadingMore: false, consent: null, consentPhase: 'idle', consentError: null,
+    busy: null, mutationError: null });
+  let state = initial(), epoch = 0, version = 0, listPending = false, controlsPending = false, consentCommand = null;
+  const controllers = new Set(), listeners = new Set();
+  const publish = patch => { state = { ...state, ...patch }; for (const listener of listeners) listener(state); };
   const scope = () => {
-    const ticket = epoch;
-    const controller = new AbortController();
-    controllers.add(controller);
-    return {
-      signal: controller.signal,
-      current: () => ticket === epoch && !controller.signal.aborted && state.userId !== null,
-      done: () => controllers.delete(controller),
-    };
+    const ticket = epoch, controller = new AbortController(); controllers.add(controller);
+    return { signal: controller.signal, current: () => ticket === epoch && !controller.signal.aborted && state.userId !== null,
+      done: () => controllers.delete(controller) };
   };
   function reset() {
-    epoch++;
-    version++;
-    for (const controller of controllers) controller.abort();
-    controllers.clear();
-    publish(initial());
+    epoch++; version++; listPending = false; controlsPending = false; consentCommand = null;
+    for (const controller of controllers) controller.abort(); controllers.clear(); publish(initial());
+  }
+  function fail(error, req, patch) {
+    if (!req.current()) return;
+    if (error?.status === 401) { reset(); onUnauthorized(); }
+    else publish(patch);
   }
   function activate(userId) {
     if (state.userId === userId) return;
-    reset();
-    if (userId) {
-      publish({ userId });
-      if (source) void load();
-    }
+    reset(); if (userId) { publish({ userId }); if (source) { void load(); void loadConsent(); } }
   }
-  async function generate() {
-    if (!state.userId || !source?.generate || state.generating) return false;
-    const req = scope();
-    const requestVersion = ++version;
-    publish({ generating: true, generationError: null });
+  async function load(more = false) {
+    if (!state.userId || !source || listPending || state.busy || (more && !state.nextCursor)) return false;
+    const req = scope(), ticket = ++version, cursor = more ? state.nextCursor : null;
+    listPending = true;
+    publish({ ...(more ? { loadingMore: true } : state.phase === 'ready' ? {} : { phase: 'loading' }), error: null });
     try {
-      // Invoked only from a user-facing explicit-consent button.
-      const letter = normalizeLetter(await source.generate({ signal: req.signal }));
-      if (letter.kind !== LETTER_KIND.PERSONALIZED) throw new Error('Invalid generated letter');
-      if (!req.current() || requestVersion !== version) return false;
-      publish({
-        phase: 'ready',
-        letters: [letter, ...state.letters.filter(item => item.id !== letter.id)],
-        error: null,
-        generationError: null,
-      });
+      const page = await source.list({ signal: req.signal, cursor });
+      // Array support is only for older isolated store fixtures, not the live HTTP adapter.
+      const items = normalizeLetters(Array.isArray(page) ? page : page.items);
+      if (items.some(letter => letter.kind !== LETTER_KIND.PERSONALIZED)) throw new Error('Expected personalized letters');
+      if (!req.current() || ticket !== version) return false;
+      const letters = more ? [...new Map([...state.letters, ...items].map(l => [l.id, l])).values()] : items;
+      publish({ phase: 'ready', letters, unreadCount: Array.isArray(page) ? items.filter(l => !l.readAt).length : page.unreadCount, nextCursor: page.nextCursor ?? null });
       return true;
     } catch (error) {
-      if (req.current()) {
-        if (error?.status === 401) { reset(); onUnauthorized(); }
-        else publish({ generationError: error?.code ?? 'INVALID_RESPONSE' });
-      }
+      if (ticket === version) fail(error, req, { phase: state.letters.length ? 'ready' : 'error', error: error?.code ?? 'NETWORK_ERROR' });
       return false;
-    } finally {
-      req.done();
-      if (req.current()) publish({ generating: false });
-    }
+    } finally { if (req.current()) { listPending = false; publish({ loadingMore: false }); } req.done(); }
   }
-  async function remove(id) {
-    if (!state.userId || !source?.remove || state.deletingId) return false;
-    const req = scope();
-    const requestVersion = ++version;
-    publish({ deletingId: id, deletionError: null });
+  async function loadConsent() {
+    if (!state.userId || !source?.consent || controlsPending) return false;
+    const req = scope(); controlsPending = true; publish({ consentPhase: 'loading', consentError: null });
     try {
-      await source.remove(id, { signal: req.signal });
-      if (!req.current() || requestVersion !== version) return false;
-      publish({ letters: state.letters.filter(item => item.id !== id), deletionError: null });
+      const consent = await source.consent({ signal: req.signal });
+      if (!req.current()) return false;
+      if (consentCommand?.granted === consent) consentCommand = null;
+      publish({ consent, consentPhase: 'ready' }); return true;
+    } catch (error) { fail(error, req, { consentPhase: 'error', consentError: error?.code ?? 'NETWORK_ERROR' }); return false; }
+    finally { if (req.current()) controlsPending = false; req.done(); }
+  }
+  async function setConsent(granted) {
+    if (!state.userId || !source?.setConsent || controlsPending || typeof granted !== 'boolean') return false;
+    // Retry an ambiguous command with its original operation UUID. Explicitly changing the desired value creates a new command.
+    if (consentCommand?.granted !== granted) consentCommand = { granted, operationId: newId() };
+    const req = scope(); controlsPending = true; publish({ consentPhase: 'saving', consentError: null });
+    try {
+      const consent = await source.setConsent(granted, { signal: req.signal, operationId: consentCommand.operationId });
+      if (!req.current()) return false;
+      consentCommand = null; publish({ consent, consentPhase: 'ready' }); return true;
+    } catch (error) { fail(error, req, { consentPhase: 'error', consentError: error?.code ?? 'NETWORK_ERROR' }); return false; }
+    finally { if (req.current()) controlsPending = false; req.done(); }
+  }
+  async function mutate(kind, id, action) {
+    const old = state.letters.find(l => l.id === id);
+    if (!state.userId || !old || state.busy || !source?.[kind]) return false;
+    if (kind === 'markRead' && old.readAt) return true;
+    const req = scope(); ++version; publish({ busy: { kind, id }, mutationError: null });
+    try {
+      const result = await action(req.signal);
+      if (!req.current()) return false;
+      const next = kind === 'remove' ? null : normalizeLetter(result);
+      if (next && (next.id !== id || next.kind !== LETTER_KIND.PERSONALIZED)) throw new Error('Invalid letter update');
+      ++version;
+      publish({ letters: state.letters.flatMap(l => l.id !== id ? [l] : next ? [next] : []),
+        unreadCount: Math.max(0, state.unreadCount - (!old.readAt && (!next || next.readAt) ? 1 : 0)) });
       return true;
-    } catch (error) {
-      if (req.current()) {
-        if (error?.status === 401) { reset(); onUnauthorized(); }
-        else publish({ deletionError: error?.code ?? 'NETWORK_ERROR' });
-      }
-      return false;
-    } finally {
-      req.done();
-      if (req.current()) publish({ deletingId: null });
-    }
+    } catch (error) { fail(error, req, { mutationError: { id, kind, code: error?.code ?? 'NETWORK_ERROR' } }); return false; }
+    finally { if (req.current()) publish({ busy: null }); req.done(); }
   }
-  async function load() {
-    if (!state.userId) return false;
-    if (!source) {
-      publish({ phase: 'unavailable', letters: [], error: null });
-      return false;
-    }
-    const req = scope();
-    const requestVersion = ++version;
-    publish({ phase: 'loading', error: null });
-    try {
-      const letters = normalizeLetters(await source.list({ signal: req.signal }));
-      if (letters.some((letter) => letter.kind !== LETTER_KIND.PERSONALIZED)) {
-        throw new Error('Letter source must return personalized letters only');
-      }
-      if (req.current() && requestVersion === version) {
-        publish({ phase: 'ready', letters, error: null });
-        return true;
-      }
-      return false;
-    } catch (error) {
-      if (req.current() && requestVersion === version) {
-        if (error?.status === 401) {
-          reset();
-          onUnauthorized();
-        } else {
-          publish({ phase: 'error', error: error?.code ?? 'NETWORK_ERROR' });
-        }
-      }
-      return false;
-    } finally {
-      req.done();
-    }
-  }
-  return {
-    getState: () => state,
-    subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener); },
-    activate,
-    load,
-    generate,
-    remove,
-    reset,
-    cancel() { epoch++; version++; for (const controller of controllers) controller.abort(); controllers.clear(); },
-  };
+  return { getState: () => state, subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener); }, activate, load,
+    loadMore: () => load(true), loadConsent, setConsent, markRead: id => mutate('markRead', id, signal => source.markRead(id, { signal })),
+    feedback: (id, value) => mutate('feedback', id, signal => source.feedback(id, value, { signal })),
+    remove: id => mutate('remove', id, signal => source.remove(id, { signal })), reset,
+    cancel() { epoch++; version++; listPending = false; controlsPending = false; for (const controller of controllers) controller.abort(); controllers.clear(); } };
 }

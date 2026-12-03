@@ -15,7 +15,7 @@ export function createUserAuthStore(api = userAuthApi, {
   unschedule = (timer) => clearTimeout(timer),
 } = {}) {
   enableUserBffMode();
-  let state = { phase: 'loading', principalId: null, expiresAt: null, verifiedPhoneLastFour: null, profile: null, error: null };
+  let state = { phase: 'loading', principalId: null, expiresAt: null, loginMethod: null, loginContact: null, verifiedPhoneLastFour: null, profile: null, error: null };
   let generation = 0;
   let controller = null;
   let expiryTimer = null;
@@ -50,7 +50,7 @@ export function createUserAuthStore(api = userAuthApi, {
   const discard = (phase, error = null) => {
     cancelExpiryTimer();
     revokeLocal();
-    publish({ phase, principalId: null, expiresAt: null, verifiedPhoneLastFour: null, profile: null, error });
+    publish({ phase, principalId: null, expiresAt: null, loginMethod: null, loginContact: null, verifiedPhoneLastFour: null, profile: null, error });
   };
 
   function armExpiry(expiresAt) {
@@ -93,7 +93,7 @@ export function createUserAuthStore(api = userAuthApi, {
       }
       if (Date.parse(session.expiresAt) <= now()) return discard('anonymous');
       publish({ phase: 'authenticated', principalId: session.principalId,
-        expiresAt: session.expiresAt, verifiedPhoneLastFour: session.verifiedPhoneLastFour ?? null, profile, error: null });
+        expiresAt: session.expiresAt, loginMethod: session.loginMethod ?? null, loginContact: session.loginContact ?? null, verifiedPhoneLastFour: session.verifiedPhoneLastFour ?? null, profile, error: null });
       armExpiry(session.expiresAt);
     } catch (error) {
       if (!req.current()) return;
@@ -165,10 +165,30 @@ export function createUserAuthStore(api = userAuthApi, {
     }
   }
 
+  async function eraseAccount() {
+    if (state.phase !== 'authenticated' || !profileApi?.erase) return null;
+    const req = begin('saving-profile');
+    try {
+      const result = await profileApi.erase(req.signal);
+      if (!req.current()) return null;
+      discard('anonymous');
+      return result ?? { status: 'deleted' };
+    } catch (error) {
+      if (!req.current()) return null;
+      if (error?.status === 401) discard('anonymous');
+      else {
+        publish({ phase: 'authenticated', error: { status: error?.status ?? 0,
+          code: error?.code ?? 'ACCOUNT_ERASURE_UNAVAILABLE', action: 'erasure' } });
+        armExpiry(state.expiresAt);
+      }
+      return null;
+    }
+  }
+
   return {
     getState: () => state,
     subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener); },
-    bootstrap, revalidateOnResume, logout, saveProfile,
+    bootstrap, revalidateOnResume, logout, saveProfile, eraseAccount,
     cancel() { generation++; controller?.abort(); cancelExpiryTimer(); },
   };
 }

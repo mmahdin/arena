@@ -1,6 +1,7 @@
 export const LINKS = {
   site: "https://theia.chat/",
   app: "https://app.theia.chat/",
+  androidDownload: "/downloads/theia-android.apk",
   instagram: "https://www.instagram.com/talk.totheia/"
 };
 export const SITE = {

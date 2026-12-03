@@ -13,11 +13,10 @@ test('chat header has one history entry point and no subtitle', () => {
   assert.ok(!main.includes('برای ادامهٔ همین گفت‌وگو'));
 });
 
-test('composer: native multiline editing and an explicit send button', () => {
+test('composer: mobile multiline editing and an explicit send button', () => {
   const textarea = chat.match(/<textarea\b.*?\/>/s)?.[0];
   assert.ok(textarea);
   assert.match(textarea, /enterKeyHint="enter"/);
-  assert.ok(!textarea.includes('onKeyDown'));
   assert.match(chat, /<button type="submit" className=\{`send-button/);
   assert.ok(!chat.includes('composer-hint'));
   assert.ok(!main.includes('Ctrl+Enter'));

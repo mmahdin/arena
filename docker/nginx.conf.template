@@ -47,6 +47,12 @@ server {
         proxy_send_timeout 150s;
     }
 
+    # Do not let an SPA fallback or cached HTML masquerade as the worker script.
+    location = /letter-push-sw.js {
+        add_header Cache-Control "no-cache" always;
+        try_files $uri =404;
+    }
+
     location = /index.html {
         add_header Cache-Control "no-store" always;
         try_files $uri =404;

@@ -1,12 +1,8 @@
 import { AGE_RANGES, QUESTIONS } from '../../data.js';
 
-// Submit only explicit selections from the current onboarding flow.
-// Removed identity, faith, neurodivergence, voice and privacy choices are never sent.
-// Mood is no longer an onboarding answer: it is an optional daily Home check-in.
-const CONTEXT_QUESTIONS = [
-  'therapist', 'concerns', 'focus', 'feelings', 'relationships',
-  'interests', 'strengths', 'barriers', 'recharge',
-];
+// Only age and optional therapy history remain in onboarding context.
+// Retired answers in stale drafts must never be resubmitted.
+const CONTEXT_QUESTIONS = ['therapist'];
 
 export function buildOnboardingAnswers(answers = {}) {
   const result = {};

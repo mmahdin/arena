@@ -12,9 +12,7 @@ export const ONBOARDING_CURSOR_ROUTES = Object.freeze([
 // `mood` moved to Home as an optional daily check-in; it stays above only as a
 // hidden cursor tombstone.
 export const FLOW = Object.freeze([
-  'welcome', 'simple-intro', 'name', 'age', 'therapist', 'deeper-intro',
-  'concerns', 'focus', 'feelings', 'know-intro', 'relationships',
-  'interests', 'strengths', 'barriers', 'recharge', 'almost-intro',
+  'welcome', 'simple-intro', 'name', 'age', 'therapist',
   'approach', 'referral', 'ready', 'home',
 ]);
 
@@ -23,16 +21,6 @@ export const LEGACY_INFO_ROUTES = Object.freeze(['testimonials', 'research', 'ex
 export const AGE_RANGES = ['۵۵–۶۴', '۴۵–۵۴', '۳۵–۴۴', '۳۰–۳۴', '۲۵–۲۹', '۱۸–۲۴', 'کمتر از ۱۸'];
 
 export const QUESTIONS = {
-  recharge: {
-    title: 'چه چیزهایی کمک می‌کنن کمی حال‌وهوات عوض بشه؟',
-    description: 'هر موردی که برات جواب می‌ده انتخاب کن؛ حتی می‌تونی هیچ‌کدوم رو انتخاب نکنی.',
-    type: 'multi',
-    allowEmpty: true,
-    options: [
-      'وقت گذروندن با خودم', 'وقت گذروندن با بقیه', 'رفتن به دل طبیعت',
-      'خلق کردن یه چیز', 'تحرک و ورزش', 'استراحت درست‌وحسابی',
-    ],
-  },
   referral: {
     title: 'از کجا با تیا آشنا شدی؟',
     description: '',
@@ -52,95 +40,7 @@ export const QUESTIONS = {
       'نه، تا حالا بهش فکر نکردم',
     ],
   },
-  concerns: {
-    title: 'این روزها بیشتر چه چیزهایی ذهنت رو مشغول کرده؟',
-    description: 'هر موردی که این روزها بهت نزدیکه انتخاب کن.',
-    type: 'multi',
-    options: [
-      'کار یا تحصیل',
-      'رابطهٔ عاطفی',
-      'دوستی‌ها',
-      'خانواده',
-      'سلامت و تندرستی',
-      'آینده و مسیر زندگی',
-      'نگاهم به خودم',
-      'موضوع دیگه‌ای',
-    ],
-  },
-  focus: {
-    title: 'دوست داری تیا بیشتر توی چه زمینه‌ای همراهت باشه؟',
-    description: 'حداکثر ۳ مورد رو انتخاب کن.',
-    type: 'multi',
-    limit: 3,
-    options: [
-      'مدیریت استرس و اضطراب',
-      'شناخت و کنار اومدن با احساساتم',
-      'اعتمادبه‌نفس بیشتر',
-      'کمتر درگیر فکرهای تکراری بشم',
-      'بهبود رابطه‌هام',
-      'خودم رو بهتر بشناسم',
-      'بهتر بخوابم',
-    ],
-  },
-  feelings: {
-    title: 'دوست داری چند هفتهٔ دیگه چه حسی رو بیشتر تجربه کنی؟',
-    description: 'هر موردی که برات مهمه انتخاب کن.',
-    type: 'multi',
-    options: [
-      'آرام‌تر',
-      'با اعتمادبه‌نفس بیشتر',
-      'به بقیه نزدیک‌تر',
-      'راحت‌تر خودم باشم',
-      'امیدوارتر',
-      'به پیشرفتم افتخار کنم',
-    ],
-  },
-  interests: {
-    title: 'به چه چیزهایی علاقه داری؟',
-    description: 'هر چند مورد که دوست داری انتخاب کن؛ می‌تونی فعلاً از این سؤال بگذری.',
-    type: 'multi',
-    confirmLabel: 'تأیید',
-    skip: true,
-    options: ['ورزش و تناسب اندام', 'کتاب', 'فیلم', 'موسیقی', 'فلسفه'],
-  },
-  relationships: {
-    title: 'کدوم رابطه‌ها توی زندگیت برات مهم‌ترن؟',
-    description: 'هر موردی که بهت نزدیکه انتخاب کن.',
-    type: 'multi',
-    options: [
-      'شریک عاطفی',
-      'دوست‌های نزدیک',
-      'خانواده',
-      'فرزندها',
-      'حیوانات خانگی',
-      'نمی‌تونم انتخاب کنم',
-    ],
-  },
-  strengths: {
-    title: 'چه ویژگی‌هایی رو در خودت می‌بینی؟',
-    description: 'هر موردی که حتی کمی بهت شبیهه انتخاب کن.',
-    type: 'multi',
-    options: [
-      'آروم موندن زیر فشار',
-      'دووم آوردن توی سختی‌ها',
-      'شوخ‌طبع بودن',
-      'کنار بقیه بودن وقتی نیاز دارن',
-      'راه‌حل پیدا کردن',
-      'کمک خواستن وقتی نیاز دارم',
-    ],
-  },
-  barriers: {
-    title: 'چه چیزهایی شروع کردن یا ادامه دادن رو برات سخت می‌کنن؟',
-    description: 'هر موردی که تجربه‌اش می‌کنی انتخاب کن.',
-    type: 'multi',
-    options: [
-      'نمی‌دونم از کجا شروع کنم',
-      'زیاد فکر می‌کنم و تصمیم‌گیری برام سخت می‌شه',
-      'می‌ترسم اشتباه کنم',
-      'انرژی یا وقت کافی ندارم',
-      'هیچ‌کدوم از این‌ها',
-    ],
-  },
+
 };
 
 export const REVIEWS = [

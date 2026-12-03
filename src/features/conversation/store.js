@@ -1,4 +1,5 @@
 import { ApiError } from '../../core/api/http.js';
+import { isLetterReference } from '../letters/discuss.js';
 
 /** Backend-owned chat state. Never persist tester conversations in browser storage. */
 export function createConversationStore(api, { onUnauthorized = () => {}, newId = () => crypto.randomUUID(), setTimer = setTimeout, clearTimer = clearTimeout } = {}) {
@@ -7,6 +8,7 @@ export function createConversationStore(api, { onUnauthorized = () => {}, newId 
     conversationId: null, messages: [], messagesPhase: 'idle', messageError: null,
     pending: null, streamText: '', sending: false, deletingId: null, renamingId: null,
     greeting: '', greetingPhase: 'idle',
+    comparison: null, comparisonIntro: false, engagementError: null, feedbackById: {},
     bookmarks: [], bookmarkPhase: 'idle', bookmarkError: null, bookmarkBusyId: null,
     // Drafts are ephemeral React/store memory only, never browser persistence.
     drafts: {}, draft: '', selectionInitialized: false,
@@ -16,6 +18,9 @@ export function createConversationStore(api, { onUnauthorized = () => {}, newId 
   let openVersion = 0;
   let historyVersion = 0;
   let bookmarkVersion = 0;
+  const feedbackWrites = new Map();
+  let feedbackRevision = 0;
+  const feedbackRevisions = new Map();
   let titleTimer = null;
   let titlePollVersion = 0;
   function stopTitlePolling() {
@@ -78,6 +83,9 @@ export function createConversationStore(api, { onUnauthorized = () => {}, newId 
   function reset() {
     stopTitlePolling();
     epoch++;
+    feedbackWrites.clear();
+    feedbackRevisions.clear();
+    feedbackRevision++;
     openVersion++;
     historyVersion++;
     bookmarkVersion++;
@@ -143,11 +151,155 @@ export function createConversationStore(api, { onUnauthorized = () => {}, newId 
       return false;
     } finally { if (req.current()) publish({ bookmarkBusyId: null }); req.done(); }
   }
+  const uiFeedback = feedback => ({
+    value: feedback?.value === 'like' ? 'up' : feedback?.value === 'dislike' ? 'down' : null,
+    reasons: feedback?.reason ? [feedback.reason] : [],
+  });
+  function hydrateFeedback(messages, revision) {
+    const feedbackById = { ...state.feedbackById };
+    for (const message of messages) {
+      if (message.role !== 'assistant' || !message.feedback || feedbackWrites.has(message.id) ||
+        (feedbackRevisions.get(message.id) || 0) > revision) continue;
+      feedbackById[message.id] = uiFeedback(message.feedback);
+    }
+    publish({ feedbackById });
+  }
+  function setFeedbackView(id, value) {
+    publish({ feedbackById: { ...state.feedbackById, [id]: value } });
+  }
+  async function changeFeedback(id, next) {
+    if (!state.userId || !state.messages.some(m => m.id === id && m.role === 'assistant') ||
+      ![null, 'up', 'down'].includes(next?.value) || !Array.isArray(next.reasons) ||
+      next.reasons.length > 1 || next.reasons.some(r => !['unhelpful', 'tone', 'long', 'misread'].includes(r))) return false;
+    const desired = { value: next.value, reasons: next.value === 'down' ? [...next.reasons] : [] };
+    const existing = feedbackWrites.get(id);
+    const previous = state.feedbackById[id] || { value: null, reasons: [] };
+    feedbackRevisions.set(id, ++feedbackRevision);
+    setFeedbackView(id, { ...desired, busy: true });
+    publish({ engagementError: null });
+    if (existing) { existing.desired = desired; return existing.promise; }
+    const entry = { desired, confirmed: { value: previous.value, reasons: previous.reasons } };
+    const same = (a, b) => a.value === b.value && a.reasons[0] === b.reasons[0];
+    const req = scope();
+    feedbackWrites.set(id, entry);
+    entry.promise = (async () => {
+      try {
+        for (;;) {
+          const sent = entry.desired;
+          try {
+            const saved = await api.feedback(id, sent, req.signal);
+            if (!req.current()) return false;
+            entry.confirmed = uiFeedback(saved);
+            feedbackRevisions.set(id, ++feedbackRevision);
+            // Keep canonical feedback in messages for a later rollback.
+            publish({ messages: state.messages.map(m => m.id === id ? { ...m, feedback: saved } : m) });
+          } catch (error) {
+            if (!req.current()) return false;
+            if (error?.status === 401) { handleError(error, req, 'messages'); return false; }
+            // A newer intent supersedes the failed one. It is still serialized
+            // after it, so an older response cannot overwrite a rapid change.
+            if (!same(entry.desired, sent)) continue;
+            if (error?.status === 0) {
+              try {
+                const saved = await api.readFeedback(id, req.signal);
+                if (!req.current()) return false;
+                entry.confirmed = uiFeedback(saved);
+                feedbackRevisions.set(id, ++feedbackRevision);
+                if (!same(entry.desired, sent)) continue;
+                if (same(entry.confirmed, sent)) {
+                  setFeedbackView(id, entry.confirmed);
+                  return true;
+                }
+              } catch (recoveryError) {
+                if (!req.current()) return false;
+                if (recoveryError?.status === 401) { handleError(recoveryError, req, 'messages'); return false; }
+                if (!same(entry.desired, sent)) continue;
+              }
+            }
+            setFeedbackView(id, entry.confirmed);
+            publish({ engagementError: 'feedback' });
+            return false;
+          }
+          if (!same(entry.desired, sent)) continue;
+          setFeedbackView(id, entry.confirmed);
+          return true;
+        }
+      } finally { if (feedbackWrites.get(id) === entry) feedbackWrites.delete(id); req.done(); }
+    })();
+    return entry.promise;
+  }
+  const toComparison = (view, clientTurnId) => ({
+    id: clientTurnId, turnId: view.turnId,
+    alternatives: view.options.map(option => ({ id: option.optionId, content: option.text })),
+  });
+  async function recoverHistory(messages, id, req, version) {
+    const unfinished = [...messages].reverse().find(m => m.role === 'user');
+    if (!unfinished?.clientTurnId || unfinished.turnStatus === 'completed') return;
+    const current = () => req.current() && version === openVersion;
+    if (unfinished.turnStatus === 'awaiting_selection') {
+      const view = await api.comparison(id, unfinished.clientTurnId, req.signal);
+      if (!current()) return;
+      if (view.status === 'pending') publish({ comparison: toComparison(view, unfinished.clientTurnId), comparisonIntro: false });
+      else {
+        const revision = feedbackRevision;
+        const canonical = await api.messages(id, req.signal);
+        if (current()) { hydrateFeedback(canonical, revision); publish({ messages: canonical, comparison: null }); }
+      }
+    } else if (current()) {
+      publish({ pending: { clientTurnId: unfinished.clientTurnId, text: unfinished.content, conversationId: id,
+        ...(unfinished.letterReference ? { letterReference: { ...unfinished.letterReference } } : {}) },
+        messageError: 'TURN_ALREADY_PROCESSING' });
+    }
+  }
+  async function selectComparison(id, optionId) {
+    const comparison = state.comparison;
+    if (!state.userId || state.sending || !comparison || comparison.id !== id || comparison.selecting || comparison.resolving ||
+      !comparison.alternatives.some(option => option.id === optionId)) return false;
+    const req = scope();
+    const version = openVersion;
+    const conversationId = state.conversationId;
+    const current = () => req.current() && version === openVersion && state.comparison?.id === id;
+    publish({ comparison: { ...comparison, selecting: true }, engagementError: null });
+    try {
+      let view;
+      try { view = await api.selectComparison(conversationId, id, optionId, req.signal); }
+      catch (error) {
+        if (error?.status !== 409 && error?.status !== 0) throw error;
+        // Lost acknowledgement or a competing/automatic resolution: read truth.
+        view = await api.comparison(conversationId, id, req.signal);
+      }
+      if (!current()) return false;
+      if (view.status !== 'resolved') throw new ApiError(409, 'EXPERIMENTATION_CONFLICT');
+      if (!comparison.alternatives.some(option => option.id === view.selectedOptionId && option.content === view.text)) {
+        throw new ApiError(0, 'INVALID_RESPONSE');
+      }
+      const revision = feedbackRevision;
+      const messages = await api.messages(conversationId, req.signal);
+      if (!current()) return false;
+      if (!messages.some(m => m.id === view.assistantMessageId && m.role === 'assistant' && m.content === view.text)) throw new ApiError(0, 'INVALID_RESPONSE');
+      hydrateFeedback(messages, revision);
+      publish({ comparison: { ...comparison, selecting: false, canonicalMessages: messages,
+        resolving: { alternativeId: view.selectedOptionId, mode: view.userSelected ? 'chosen' : 'settled' } } });
+      return true;
+    } catch (error) {
+      if (current()) {
+        if (error?.status === 401) handleError(error, req, 'messages');
+        else publish({ comparison: { ...comparison, selecting: false }, engagementError: 'selection' });
+      }
+      return false;
+    } finally { req.done(); }
+  }
+  function completeComparison(id) {
+    if (state.comparison?.id !== id || !state.comparison.resolving || !state.comparison.canonicalMessages) return;
+    publish({ messages: state.comparison.canonicalMessages, comparison: null, engagementError: null });
+    void list(true);
+  }
   function startNew() {
     if (!state.userId || state.sending) return false;
     openVersion++;
     publish({
       conversationId: null, messages: [], messagesPhase: 'ready', messageError: null, pending: null, streamText: '',
+      comparison: null, comparisonIntro: false, engagementError: null,
       selectionInitialized: true, draft: state.drafts.new || '',
       greeting: '', greetingPhase: 'idle',
     });
@@ -177,15 +329,21 @@ export function createConversationStore(api, { onUnauthorized = () => {}, newId 
     if (!state.userId || state.sending) return false;
     const req = scope();
     const version = ++openVersion;
+    const revision = feedbackRevision;
     publish({
       conversationId: id, messages: [], messagesPhase: 'loading', messageError: null, pending: null, streamText: '',
+      comparison: null, comparisonIntro: false, engagementError: null,
       selectionInitialized: true, draft: state.drafts[id] || '',
       greeting: '', greetingPhase: 'idle',
     });
     try {
       const messages = await api.messages(id, req.signal);
       if (req.current() && version === openVersion) {
-        publish({ messages, messagesPhase: 'ready' });
+        hydrateFeedback(messages, revision);
+        publish({ messages });
+        await recoverHistory(messages, id, req, version);
+        if (!req.current() || version !== openVersion) return false;
+        publish({ messagesPhase: 'ready' });
         const users = messages.filter(message => message.role === 'user').length;
         if (users > 0 && users <= 2) watchTitles();
       }
@@ -200,6 +358,8 @@ export function createConversationStore(api, { onUnauthorized = () => {}, newId 
     const req = scope();
     const version = openVersion;
     let conversationId = turn.conversationId;
+    const continuing = state.comparison?.id;
+    let continuationRead;
     const mayGenerateTitle = state.messages.filter(message => message.role === 'user').length < 2;
     publish({ sending: true, streamText: '', messagesPhase: 'ready', messageError: null, pending: turn, selectionInitialized: true,
       greeting: '', greetingPhase: 'idle' });
@@ -211,9 +371,37 @@ export function createConversationStore(api, { onUnauthorized = () => {}, newId 
         throw error;
       }
     };
+    const reconcileContinuation = () => {
+      if (!continuing) return Promise.resolve();
+      if (continuationRead) return continuationRead;
+      const revision = feedbackRevision;
+      continuationRead = api.messages(conversationId, req.signal).then(messages => {
+        if (!current() || state.comparison?.id !== continuing || !state.pending) return;
+        const previous = messages.find(m => m.clientTurnId === continuing);
+        if (previous?.turnStatus !== 'completed') return;
+        hydrateFeedback(messages, revision);
+        publish({ messages, comparison: null });
+      }).catch(error => { if (current() && error?.status === 401) handleError(error, req, 'messages'); });
+      return continuationRead;
+    };
     const finish = async result => {
       if (!current()) return false;
       switch (result?.status) {
+        case 'awaiting_selection': {
+          const comparison = result.comparison || await api.comparison(conversationId, turn.clientTurnId, req.signal);
+          const revision = feedbackRevision;
+          const messages = await api.messages(conversationId, req.signal);
+          if (!current()) return false;
+          hydrateFeedback(messages, revision);
+          if (comparison.status !== 'pending' || messages.some(m => m.id === result.userMessageId && m.turnStatus === 'completed')) {
+            publish({ messages, pending: null, streamText: '', comparison: null, messageError: null });
+            return true;
+          }
+          publish({ messages, pending: null, streamText: '', messageError: null,
+            comparison: toComparison(comparison, turn.clientTurnId), comparisonIntro: true });
+          void list();
+          return true;
+        }
         case 'completed': break;
         case 'queued':
         case 'running': throw new ApiError(409, 'TURN_ALREADY_PROCESSING');
@@ -224,13 +412,15 @@ export function createConversationStore(api, { onUnauthorized = () => {}, newId 
       // A terminal result can contain server-normalized text. Keep it visible
       // while reconciling, but do not expose tools for an unverified message.
       publish({ streamText: result.text });
+      const revision = feedbackRevision;
       const messages = await api.messages(conversationId, req.signal);
       if (!current()) return false;
       if (!messages.some(m => m.id === result.userMessageId && m.role === 'user') ||
           !messages.some(m => m.id === result.assistantMessageId && m.role === 'assistant')) {
         throw new ApiError(0, 'INVALID_RESPONSE');
       }
-      publish({ messages, pending: null, streamText: '', messagesPhase: 'ready', messageError: null });
+      hydrateFeedback(messages, revision);
+      publish({ messages, pending: null, streamText: '', comparison: null, messagesPhase: 'ready', messageError: null });
       void list();
       return true;
     };
@@ -248,7 +438,7 @@ export function createConversationStore(api, { onUnauthorized = () => {}, newId 
       } else if (isRetry) {
         const previous = await readStatus();
         if (!current()) return false;
-        if (previous?.status === 'completed') return await finish(previous);
+        if (previous?.status === 'completed' || previous?.status === 'awaiting_selection') return await finish(previous);
         if (previous?.status === 'failed' || previous?.status === 'cancelled') {
           const requeued = await api.retryTurn(conversationId, turn.clientTurnId, req.signal);
           if (!current()) return false;
@@ -259,10 +449,16 @@ export function createConversationStore(api, { onUnauthorized = () => {}, newId 
       // turn via the user-wide recovery API. The backend owns lease/FIFO checks.
       if (mayGenerateTitle && current()) watchTitles();
       const result = await api.turn(conversationId, turn.clientTurnId, turn.text, req.signal, delta => {
-        if (current()) publish({ streamText: state.streamText + delta });
-      });
+        if (!current()) return;
+        publish({ streamText: state.streamText + delta });
+        // A delta proves admission resolved the prior pair. Read canonical history
+        // once; no implicit selection request and no comparison polling.
+        if (continuing && !continuationRead) void reconcileContinuation();
+      }, turn.letterReference?.id ?? null);
       return await finish(result);
     } catch (error) {
+      if (!current()) return false;
+      await reconcileContinuation();
       if (!current()) return false;
       if (error?.code !== 'TURN_TIMEOUT') publish({ streamText: '' });
       // An interrupted stream can lose the final event after the SQL commit.
@@ -290,11 +486,12 @@ export function createConversationStore(api, { onUnauthorized = () => {}, newId 
       req.done();
     }
   }
-  async function send(text) {
+  async function send(text, letterReference = null) {
     const clean = text.trim();
-    if (!clean || [...clean].length > 4000 || state.sending || state.pending || state.messagesPhase === 'loading' || state.greetingPhase === 'loading' || !state.userId) return false;
+    if (letterReference != null && !isLetterReference(letterReference)) return false;
+    if (!clean || [...clean].length > 4000 || state.sending || state.pending || state.comparison?.selecting || state.comparison?.resolving || state.messagesPhase === 'loading' || state.greetingPhase === 'loading' || !state.userId) return false;
     setDraft('');
-    return performTurn({ clientTurnId: newId(), text: clean, conversationId: state.conversationId });
+    return performTurn({ clientTurnId: newId(), text: clean, conversationId: state.conversationId, ...(letterReference ? { letterReference: { id: letterReference.id, title: letterReference.title } } : {}) });
   }
   /**
    * Restore the most recent server-owned conversation after a reload, without
@@ -392,7 +589,14 @@ export function createConversationStore(api, { onUnauthorized = () => {}, newId 
   return {
     getState: () => state,
     subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener); },
-    activate, reset, list, open, startNew, resumeLatest, setDraft, send, retry, remove, rename, listBookmarks, toggleBookmark, loadOnboardingGreeting,
-    cancel() { stopTitlePolling(); epoch++; for (const controller of controllers) controller.abort(); controllers.clear(); publish({ streamText: '', sending: false }); },
+    activate, reset, list, open, startNew, resumeLatest, setDraft, send, retry, remove, rename, listBookmarks, toggleBookmark, loadOnboardingGreeting, changeFeedback, selectComparison, completeComparison,
+    cancel() {
+      stopTitlePolling(); epoch++;
+      for (const controller of controllers) controller.abort();
+      controllers.clear();
+      for (const [id, entry] of feedbackWrites) setFeedbackView(id, entry.confirmed);
+      feedbackWrites.clear();
+      publish({ streamText: '', sending: false, comparison: state.comparison ? { ...state.comparison, selecting: false } : null });
+    },
   };
 }
