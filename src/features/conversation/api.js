@@ -1,3 +1,4 @@
+import { MAX_REPLY_UTF16_UNITS } from './limits.js';
 import { ApiError, request } from '../../core/api/http.js';
 import { requestSSE } from '../../core/api/sse.js';
 import { isLetterReference } from '../letters/discuss.js';
@@ -65,9 +66,9 @@ function comparisonResult(value) {
     !Array.isArray(value.options) || typeof value.userSelected !== 'boolean') throw invalidTurn();
   if (value.status === 'pending' && (value.options.length !== 2 || value.selectedOptionId !== null || value.userSelected ||
     value.options[0]?.optionId === value.options[1]?.optionId || !value.options.every(option =>
-      isUUID(option?.optionId) && typeof option.text === 'string' && option.text.trim() && option.text.length <= 20000))) throw invalidTurn();
+      isUUID(option?.optionId) && typeof option.text === 'string' && option.text.trim() && option.text.length <= MAX_REPLY_UTF16_UNITS))) throw invalidTurn();
   if (value.status === 'resolved' && (!isUUID(value.assistantMessageId) || !isUUID(value.selectedOptionId) ||
-    typeof value.text !== 'string' || !value.text.trim() || value.text.length > 20000)) throw invalidTurn();
+    typeof value.text !== 'string' || !value.text.trim() || value.text.length > MAX_REPLY_UTF16_UNITS)) throw invalidTurn();
   return value;
 }
 function turnResult(value) {
@@ -75,7 +76,7 @@ function turnResult(value) {
     !['queued', 'running', 'awaiting_selection', 'completed', 'failed', 'cancelled'].includes(value.status) ||
     typeof value.degraded !== 'boolean') throw invalidTurn();
   if (value.status === 'completed' && (!isUUID(value.assistantMessageId) ||
-    typeof value.text !== 'string' || !value.text.trim() || value.text.length > 20000)) throw invalidTurn();
+    typeof value.text !== 'string' || !value.text.trim() || value.text.length > MAX_REPLY_UTF16_UNITS)) throw invalidTurn();
   return value;
 }
 
@@ -131,7 +132,7 @@ export const conversationApi = {
       body: { clientTurnId, message, ...(letterId ? { letterId: validateTurnId(letterId) } : {}) }, signal,
       onEvent(name, value) {
         if (name === 'delta') {
-          if (typeof value?.text !== 'string' || (textLength += value.text.length) > 80000) throw invalidTurn();
+          if (typeof value?.text !== 'string' || (textLength += value.text.length) > MAX_REPLY_UTF16_UNITS) throw invalidTurn();
           if (value.text) onDelta(value.text);
           return undefined;
         }

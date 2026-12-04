@@ -820,13 +820,8 @@ svg { flex-shrink: 0; }
 
 /* ---------- Tia mobile sign-in (Keycloak hosts phone and OTP screens) ---------- */
 .app-shell:has(> .user-login-screen) { min-height: 0; }
-/* Sign-in is the opening frame of onboarding: it reuses the Welcome step's
-   story layout (header line, resting seed, bottom action) so the hand-off to
-   «به «تیا» خوش اومدی :)» keeps everything in place. */
 .user-login-screen { min-height: 0; }
-/* Reserve the Welcome description's three lines so the seed does not move
-   when sign-in hands over to the first onboarding step. */
-.user-login-screen .page-header .user-login-header-space { min-height: calc(1.9em * 3); }
+.user-login-screen .onboarding-story-art { --story-art-size: min(76vw, 280px, 30dvh); }
 .user-login-actions {
   position: relative;
   z-index: 2;
@@ -834,6 +829,34 @@ svg { flex-shrink: 0; }
   display: grid;
   gap: 12px;
   margin-inline: 24px;
+}
+.user-login-privacy {
+  color: var(--theme-muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+.user-login-privacy > a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 32px;
+  color: var(--ink);
+  text-underline-offset: 3px;
+}
+.user-login-privacy-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-block-size: 44px;
+  padding-block: 6px;
+  color: var(--ink);
+  cursor: pointer;
+}
+.user-login-privacy-choice input {
+  flex: none;
+  inline-size: 18px;
+  block-size: 18px;
+  margin: 3px 0 0;
+  accent-color: var(--ink);
 }
 .user-login-status {
   color: var(--theme-muted);
@@ -1936,6 +1959,7 @@ svg { flex-shrink: 0; }
 .settings-style-link svg { color: var(--theme-muted); }
 .settings-style-link:disabled { color: var(--theme-muted); }
 .settings-style-link:focus-visible { border-radius: 8px; }
+.settings-privacy-link { color: inherit; text-decoration: none; }
 .settings-mood-row {
   display: flex;
   align-items: center;
@@ -2330,6 +2354,15 @@ svg { flex-shrink: 0; }
   position: static;
   flex-shrink: 0;
   align-self: center;
+}
+.onboarding-form-sprout {
+  --sp-size: clamp(80px, 12dvh, 104px);
+  position: absolute;
+  inset-block-start: max(36px, env(safe-area-inset-top, 0px));
+  inset-inline: 0;
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
 }
 .onboarding-approach-screen .approach-response { flex: 0 0 92%; margin-inline-start: auto; }
 

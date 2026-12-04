@@ -17,11 +17,7 @@ function calmPts(L, y = 0.66, amp = 0.04) {
   }
   return a;
 }
-function tanglePts(L) {
-  const { W, H, mobile } = L;
-  const cx = mobile ? W * 0.5 : W * 0.28;
-  const cy = mobile ? H * 0.77 : H * 0.54;
-  const R = mobile ? Math.min(W * 0.27, H * 0.13) : Math.min(W * 0.17, H * 0.27);
+function tanglePts(cx, cy, R) {
   const a = new Float32Array(N * 2);
   for (let i = 0; i < N; i++) {
     const u = i / (N - 1);
@@ -79,15 +75,18 @@ const base = (over) => ({
   cy: 0,
   ...over
 });
-export function makeStates(L) {
+export function makeStates(L, tangle) {
   const { W, H, mobile } = L;
   const tcx = mobile ? W * 0.5 : W * 0.28;
-  const tcy = mobile ? H * 0.77 : H * 0.54;
+  const tcy = tangle ? (tangle.top + tangle.bottom) / 2 : H * 0.54;
+  const radius = tangle
+    ? Math.min(W * 0.27, H * 0.13, (tangle.bottom - tangle.top) / 4)
+    : Math.min(W * 0.17, H * 0.27);
   const mid = { cx: W * 0.5, cy: H * 0.66 };
   return [
     // 0 — tangle (hero)
     {
-      pts: tanglePts(L),
+      pts: tanglePts(tcx, tcy, radius),
       ...base({ echo: 1, rot: 0.55, scale: 0.13, alive: 1, par: 1, cx: tcx, cy: tcy })
     },
     // 1 — calm
@@ -120,6 +119,19 @@ export function anchorOf(L) {
 const scratch = new Float32Array(N * 2);
 const mixed = new Float32Array(N * 2);
 const ECHOES = 4;
+function includeVerticalBounds(points, bounds) {
+  for (let i = 1; i < points.length; i += 2) {
+    bounds.top = Math.min(bounds.top, points[i]);
+    bounds.bottom = Math.max(bounds.bottom, points[i]);
+  }
+}
+function fitVertically(bounds, { top, bottom, amount }) {
+  const height = bounds.bottom - bounds.top;
+  const scale = Math.min(1, (bottom - top) / Math.max(1, height));
+  const fittedTop = Math.min(Math.max(bounds.top, top), bottom - height * scale);
+  const offset = fittedTop - bounds.top * scale;
+  return `translate(0 ${offset * amount}) scale(1 ${lerp(1, scale, amount)})`;
+}
 function smoothPath(a) {
   let d = `M${a[0].toFixed(1)} ${a[1].toFixed(1)}`;
   for (let i = 1; i < N - 1; i++) {
@@ -145,7 +157,7 @@ const SCALAR_KEYS = [
   "cy"
 ];
 export function computeFrame(f) {
-  const { states, time, pointer, layout, drawA, drawB } = f;
+  const { states, time, pointer, layout, verticalFit, drawA, drawB } = f;
   const pos = Math.min(states.length - 1, Math.max(0, f.pos));
   const i = Math.min(states.length - 2, Math.floor(pos));
   const t = pos - i;
@@ -163,6 +175,9 @@ export function computeFrame(f) {
     mixed[p * 2] = lerp(A.pts[p * 2], B.pts[p * 2], local) + Math.sin(ph) * wob + pointer.x * 16 * s.par;
     mixed[p * 2 + 1] = lerp(A.pts[p * 2 + 1], B.pts[p * 2 + 1], local) + Math.cos(ph * 0.86 + 1) * wob + pointer.y * 12 * s.par;
   }
+  // Fit the complete stroke and its echoes below the hero during the opening morph.
+  const bounds = verticalFit ? { top: Infinity, bottom: -Infinity } : null;
+  if (bounds) includeVerticalBounds(mixed, bounds);
   const main = smoothPath(mixed);
   const echoes = [];
   const unit = layout.H * 0.022;
@@ -184,6 +199,7 @@ export function computeFrame(f) {
       scratch[p * 2] = s.cx + (x * c - y * sn) * sc + dx;
       scratch[p * 2 + 1] = s.cy + (x * sn + y * c) * sc + dy;
     }
+    if (bounds) includeVerticalBounds(scratch, bounds);
     echoes.push(smoothPath(scratch));
   }
   let dashArray;
@@ -201,6 +217,7 @@ export function computeFrame(f) {
   return {
     main,
     echoes,
+    transform: verticalFit ? fitVertically(bounds, verticalFit) : "",
     echoOpacity: s.echo * 0.45,
     blur: s.blur,
     dashArray,

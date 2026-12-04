@@ -27,11 +27,7 @@ try {
   for (const { width, height, theme, reducedMotion = 'no-preference' } of cases) {
     const label = `${width}-${theme}`;
     const context = await browser.newContext({ viewport: { width, height }, locale: 'fa-IR', reducedMotion });
-    await context.addInitScript(([value, tourKey]) => {
-      localStorage.setItem('theia-theme', value);
-      // This regression is about the mood tracker; the Home tour has its own test.
-      localStorage.setItem(tourKey, '{"version":1}');
-    }, [theme, `hamrah:home-tour:v1:${TEST_USER_ID}`]);
+    await context.addInitScript((value) => localStorage.setItem('theia-theme', value), theme);
     try {
       const page = await context.newPage();
       const errors = [];
@@ -54,7 +50,6 @@ try {
           await route.fulfill({ status: 503, json: { code: 'AI_CORE_UNAVAILABLE' } });
           return;
         }
-        else if (path === '/api/v1/me/payments') { await route.fulfill({ status: 404, json: { code: 'NOT_FOUND' } }); return; }
         else if (path === '/api/v1/me/letters') body = { items: [], unreadCount: 0 };
         else if (path === '/api/v1/me/ai/controls') body = { allowedConsentKeys: ['personalized_letters'], consent: { personalized_letters: false } };
         else if (path === '/api/v1/me/bookmarks' || path === '/api/v1/conversations') body = { items: [] };

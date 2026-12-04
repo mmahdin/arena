@@ -32,6 +32,7 @@ try {
         if (path === '/auth/user/session') body = fakeSession();
         else if (path === '/auth/user/methods') body = { methods: ['sms'] };
         else if (path === '/api/v1/me') body = profile();
+        else if (path === '/api/v1/me/ai/controls') body = { allowedConsentKeys: ['personalized_letters'], consent: { personalized_letters: false } };
         else if (path === '/api/v1/me/onboarding-progress') {
           if (req.method() === 'PUT') {
             const next = req.postDataJSON().furthestStep;

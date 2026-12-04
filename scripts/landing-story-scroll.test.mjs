@@ -39,7 +39,9 @@ test('hero is immediately visible and the first morph responds from the beginnin
   const src = source('components/Prologue.jsx');
   assert.match(src, /gsap\.set\(heroWords, \{ yPercent: 0, opacity: 1 \}\)/);
   assert.match(src, /pos: 1, duration: opening.calmEnd, ease: "none" \}, 0\)/);
-  assert.match(src, /\.hero-inner/);
+  assert.match(src, /ref=\{heroInnerRef\} className="hero-inner"/);
+  assert.match(src, /const heroInner = heroInnerRef\.current/);
+  assert.match(src, /tl\.fromTo\(heroInner, \{ y: 0 \}/);
   assert.match(source('design.css'), /height: 840svh/);
   // The hero remains readable while its illustration starts to move.
   const duration = PROLOGUE_RESOLVE_START + 2.5;

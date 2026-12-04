@@ -15,8 +15,9 @@ export function createUserAuthStore(api = userAuthApi, {
   unschedule = (timer) => clearTimeout(timer),
 } = {}) {
   enableUserBffMode();
-  let state = { phase: 'loading', principalId: null, expiresAt: null, loginMethod: null, loginContact: null, verifiedPhoneLastFour: null, profile: null, error: null };
+  let state = { phase: 'loading', principalId: null, expiresAt: null, loginMethod: null, loginContact: null, verifiedPhoneLastFour: null, profile: null, error: null, contactRefreshPhase: 'idle' };
   let generation = 0;
+  let contactRefresh = null;
   let controller = null;
   let expiryTimer = null;
   let resumeGeneration = null;
@@ -35,7 +36,7 @@ export function createUserAuthStore(api = userAuthApi, {
     controller?.abort();
     if (phase !== 'saving-profile' && !keepExpiry) cancelExpiryTimer();
     controller = new AbortController();
-    publish({ phase, error: null });
+    publish({ phase, error: null, contactRefreshPhase: 'idle' });
     const ticket = generation;
     return {
       signal: controller.signal,
@@ -50,7 +51,7 @@ export function createUserAuthStore(api = userAuthApi, {
   const discard = (phase, error = null) => {
     cancelExpiryTimer();
     revokeLocal();
-    publish({ phase, principalId: null, expiresAt: null, loginMethod: null, loginContact: null, verifiedPhoneLastFour: null, profile: null, error });
+    publish({ phase, principalId: null, expiresAt: null, loginMethod: null, loginContact: null, verifiedPhoneLastFour: null, profile: null, error, contactRefreshPhase: 'idle' });
   };
 
   function armExpiry(expiresAt) {
@@ -117,6 +118,47 @@ export function createUserAuthStore(api = userAuthApi, {
     } finally {
       if (resumeGeneration === ticket) resumeGeneration = null;
     }
+  }
+
+  /** Refresh optional display metadata without losing profile edits on an outage. */
+  function refreshLoginContact() {
+    if (state.phase !== 'authenticated') return Promise.resolve();
+    if (contactRefresh?.generation === generation) return contactRefresh.promise;
+    const ticket = generation;
+    const parentSignal = controller.signal;
+    const request = new AbortController();
+    const abort = () => request.abort();
+    parentSignal.addEventListener('abort', abort, { once: true });
+    const timeout = schedule(abort, 10_000);
+    const current = () => generation === ticket && !parentSignal.aborted;
+    publish({ contactRefreshPhase: 'loading' });
+    const promise = Promise.resolve().then(async () => {
+      try {
+        const session = await api.session(request.signal);
+        if (!current()) return;
+        if (!session || Date.parse(session.expiresAt) <= now()) return discard('anonymous');
+        if (!Number.isFinite(Date.parse(session.expiresAt))) throw new Error('Invalid session expiry');
+        if (session.principalId !== state.principalId) {
+          discard('loading');
+          return await bootstrap();
+        }
+        rememberUserBffSession(session);
+        publish({ expiresAt: session.expiresAt, loginMethod: session.loginMethod ?? null,
+          loginContact: session.loginContact ?? null, verifiedPhoneLastFour: session.verifiedPhoneLastFour ?? null,
+          contactRefreshPhase: session.loginContact ? 'idle' : 'missing' });
+        armExpiry(session.expiresAt);
+      } catch (error) {
+        if (!current()) return;
+        if (error?.status === 401) return discard('anonymous');
+        publish({ contactRefreshPhase: 'error' });
+      } finally {
+        unschedule(timeout);
+        parentSignal.removeEventListener('abort', abort);
+        if (contactRefresh?.generation === ticket) contactRefresh = null;
+      }
+    });
+    contactRefresh = { generation: ticket, promise };
+    return promise;
   }
 
   /** The caller completes browser navigation to the validated Keycloak URL. */
@@ -188,7 +230,7 @@ export function createUserAuthStore(api = userAuthApi, {
   return {
     getState: () => state,
     subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener); },
-    bootstrap, revalidateOnResume, logout, saveProfile, eraseAccount,
+    bootstrap, revalidateOnResume, refreshLoginContact, logout, saveProfile, eraseAccount,
     cancel() { generation++; controller?.abort(); cancelExpiryTimer(); },
   };
 }

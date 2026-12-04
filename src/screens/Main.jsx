@@ -1,3 +1,4 @@
+import { MAX_MESSAGE_CHARACTERS } from '../features/conversation/limits.js';
 import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import {
   ArrowDown,
@@ -7,7 +8,6 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronUp,
-  Compass,
   Copy,
   CreditCard,
   History as HistoryIcon,
@@ -34,8 +34,6 @@ import {
   StatusBar,
 } from '../components/UI';
 import MoodSprout from '../components/illustrations/MoodSprout';
-import HomeTour from '../features/home-tour/HomeTour';
-import { TOUR_LABELS } from '../features/home-tour/steps';
 import ThemeSwitch from '../components/ThemeSwitch';
 import { DEFAULT_MOOD, MOODS, MOOD_CAPTIONS, checkInFor, localDateKey } from '../features/mood/model';
 import MoodChatPreference from '../features/mood/MoodChatPreference';
@@ -280,7 +278,7 @@ function HomeMoodTracker({ mood, onRecordMood, moodFollowUp, onMoodFollowUpShown
   );
 }
 
-function Home({ navigate, name, underlay = false, onNewConversation, letterPhase = 'idle', letterUnreadCount = 0, mood, onRecordMood, moodFollowUp, onMoodFollowUpShown, ownerId, homeTourReplay = false, onHomeTourReplayConsumed, onHomeTourActiveChange }) {
+function Home({ navigate, name, underlay = false, onNewConversation, letterPhase = 'idle', letterUnreadCount = 0, mood, onRecordMood, moodFollowUp, onMoodFollowUpShown }) {
   const hasUnreadLetter = letterPhase === 'ready' && letterUnreadCount > 0;
   const startConversation = () => {
     // Do not leave an in-flight turn behind if the user declines the store's guard.
@@ -329,17 +327,6 @@ function Home({ navigate, name, underlay = false, onNewConversation, letterPhase
           </span>
         </button>
       </nav>
-
-      {/* First-visit tour: never for the drawer's background copy; demos never touch real data. */}
-      {!underlay && (
-        <HomeTour
-          ownerId={ownerId}
-          moodSettled={Boolean(mood?.userId) && ['ready', 'error'].includes(mood.phase)}
-          replayRequested={homeTourReplay}
-          onReplayConsumed={onHomeTourReplayConsumed}
-          onActiveChange={onHomeTourActiveChange}
-        />
-      )}
     </section>
   );
 }
@@ -479,11 +466,10 @@ const MENU_ITEMS = [
   { label: 'روند حالِ من', icon: LineChart, route: 'mood-trend' },
   { label: 'طرح‌ها و پرداخت‌ها', icon: CreditCard, route: 'payment' },
   { label: 'تنظیمات', icon: Settings2, route: 'settings' },
-  { label: TOUR_LABELS.replay, icon: Compass, route: 'home-tour' },
   { label: 'درباره', icon: Info, route: 'research' },
 ];
 
-function Drawer({ navigate, name, onLogout, mood, theme, onThemeChange, onSessionUnauthorized, onReplayHomeTour }) {
+function Drawer({ navigate, name, onLogout, mood, theme, onThemeChange, onSessionUnauthorized }) {
   const paymentsAvailable = usePaymentAvailability(onSessionUnauthorized);
   const menuItems = MENU_ITEMS.filter(({ route }) => route !== 'payment' || paymentsAvailable);
   return (
@@ -498,15 +484,7 @@ function Drawer({ navigate, name, onLogout, mood, theme, onThemeChange, onSessio
         </div>
         <nav className="drawer-nav">
           {menuItems.map(({ label, icon: Icon, route }) => (
-            <button
-              type="button"
-              key={route}
-              onClick={() => {
-                // «راهنمای تیا» replays the Home tour; it is an action, not a route.
-                if (route === 'home-tour') { onReplayHomeTour?.(); navigate('home'); return; }
-                navigate(route);
-              }}
-            >
+            <button type="button" key={route} onClick={() => navigate(route)}>
               <Icon size={24} strokeWidth={1.65} aria-hidden="true" />
               <span>{label}</span>
             </button>
@@ -523,7 +501,7 @@ function Drawer({ navigate, name, onLogout, mood, theme, onThemeChange, onSessio
 /** Edit profile details; the example-rich style selector is reused standalone. */
 function Settings({ back, profileName = '', conversationStyle = 'balanced', savingProfile = false,
   onSaveSettings, onOpenStyle, onSessionUnauthorized, onDeleteAccount,
-  loginMethod, loginContact }) {
+  loginMethod, loginContact, contactRefreshPhase = 'idle', onRefreshLoginContact }) {
   const [draftName, setDraftName] = useState(profileName);
   const [eraseOpen, setEraseOpen] = useState(false);
   const [erasing, setErasing] = useState(false);
@@ -580,7 +558,14 @@ function Settings({ back, profileName = '', conversationStyle = 'balanced', savi
               <dd><bdi dir="ltr">{loginContact}</bdi></dd>
             </dl>
           ) : (
-            <p className="settings-login-unavailable">برای نمایش شماره یا ایمیل، یک‌بار خارج شو و دوباره وارد شو.</p>
+            <div className="settings-login-unavailable" aria-busy={contactRefreshPhase === 'loading'}>
+              <p role="status">{contactRefreshPhase === 'loading' ? 'در حال دریافت اطلاعات تماس…'
+                : contactRefreshPhase === 'error' ? 'اطلاعات تماس دریافت نشد. دوباره تلاش کن.'
+                : contactRefreshPhase === 'missing' ? 'اطلاعات تماس حسابت هنوز در دسترس نیست. می‌تونی به استفاده از تیا ادامه بدی.'
+                : 'اطلاعات تماس حساب فعلاً در دسترس نیست.'}</p>
+              <button type="button" className="settings-mood-retry" onClick={onRefreshLoginContact}
+                disabled={savingProfile || contactRefreshPhase === 'loading'}>تلاش دوباره</button>
+            </div>
           )}
           <button type="button" className="settings-style-link" onClick={onOpenStyle} disabled={savingProfile}
             aria-labelledby="settings-style-title" aria-describedby="settings-style-current">
@@ -593,7 +578,11 @@ function Settings({ back, profileName = '', conversationStyle = 'balanced', savi
         </section>
         <MoodChatPreference onUnauthorized={onSessionUnauthorized} />
         <section className="settings-section" aria-labelledby="settings-erasure-title">
-          <h2 id="settings-erasure-title">حذف حساب</h2>
+          <h2 id="settings-erasure-title">حریم خصوصی و حساب</h2>
+          <a className="settings-style-link settings-privacy-link" href="/privacy.html">
+            سیاست حریم خصوصی تیا
+            <ChevronLeft size={19} strokeWidth={1.7} aria-hidden="true" />
+          </a>
           <button type="button" className="settings-style-link account-erasure-button"
             disabled={savingProfile || erasing} onClick={() => { setEraseError(''); setEraseOpen(true); }}>
             حذف دائمی حساب
@@ -861,7 +850,7 @@ function Chat({
   const send = (text) => {
     const clean = text.trim();
     if (!clean || sending || pendingTurn || chatLoading || engagement?.busy) return;
-    if ([...clean].length > 4000) { notify('پیام می‌تونه تا ۴۰۰۰ کاراکتر باشه.'); return; }
+    if ([...clean].length > MAX_MESSAGE_CHARACTERS) { notify('پیام می‌تونه تا ۱۶۰۰۰ کاراکتر باشه.'); return; }
     // Chat store clears the draft only after accepting the turn; retain it on validation errors.
     void onSendMessage(clean);
   };
@@ -973,7 +962,7 @@ function Chat({
       <form className="composer-wrap" ref={composerRef} onSubmit={(event) => { event.preventDefault(); send(draft); }}>
         {letterReply && <LetterReference title={letterReply.title} dismiss={onDismissLetterReply} />}
         <div className="composer">
-          <textarea ref={inputRef} rows={1} wrap="soft" value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={4000}
+          <textarea ref={inputRef} rows={1} wrap="soft" value={draft} onChange={(event) => setDraft([...event.target.value].slice(0, MAX_MESSAGE_CHARACTERS).join(''))}
             onKeyDown={(event) => {
               if (event.key !== 'Enter' || event.shiftKey || event.ctrlKey || event.altKey || event.metaKey
                 || event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229

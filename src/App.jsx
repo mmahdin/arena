@@ -22,7 +22,6 @@ import LetterPushIntro from './features/letters/LetterPushIntro';
 import { createMoodStore } from './features/mood/store';
 import { moodApi } from './features/mood/api';
 import { clearReadLetters } from './features/letters/readingState';
-import { clearHomeTour, shouldAutoStartHomeTour } from './features/home-tour/tourState';
 import { isLetterReference } from './features/letters/discuss';
 
 const DEFAULT_BACK = { home: 'welcome', settings: 'menu', payment: 'menu', survey: 'menu', day: 'home', letter: 'home', history: 'home', saved: 'menu', 'mood-trend': 'menu', menu: 'home', chat: 'home', insight: 'home', research: 'menu' };
@@ -52,10 +51,6 @@ export default function App() {
   const [savedMessageTarget, setSavedMessageTarget] = useState(null);
   const [letterReply, setLetterReply] = useState(null);
   const [moodFollowUp, setMoodFollowUp] = useState(false);
-  // Menu → «راهنمای تیا»: one pending request for the next Home visit.
-  const [homeTourReplay, setHomeTourReplay] = useState(false);
-  const [homeTourActive, setHomeTourActive] = useState(false);
-  const consumeHomeTourReplay = useCallback(() => setHomeTourReplay(false), []);
   const clearMoodFollowUp = useCallback(() => setMoodFollowUp(false), []);
   const [name, setName] = useState('');
   const [answers, setAnswers] = useState({});
@@ -101,7 +96,6 @@ export default function App() {
         setAnswers({});
         setLetterReply(null);
         setMoodFollowUp(false);
-        setHomeTourReplay(false);
         enteringChatAfterOnboarding.current = false;
         progressRequest.current?.abort();
         onboardingProgress.current = { userId: null, furthest: 0 };
@@ -131,8 +125,6 @@ export default function App() {
   const active = session.phase === 'authenticated' || session.phase === 'saving-profile';
   const complete = Boolean(session.profile?.onboardingCompletedAt);
   const letters = complete && active && letterSnapshot.userId === session.profile?.userId ? letterSnapshot : { phase: 'idle', letters: [], unreadCount: 0, consent: null, consentPhase: 'idle' };
-  // A replay request only lives until Home opens; leaving the menu any other way drops it.
-  useEffect(() => { if (route !== 'home' && route !== 'menu') setHomeTourReplay(false); }, [route]);
   // Clear a composer reference on browser Back / direct hash navigation.
   useEffect(() => { if (route !== 'chat') setLetterReply(null); }, [route]);
   const onReadLetter = useCallback(id => letterStore.markRead(id), [letterStore]);
@@ -504,7 +496,6 @@ export default function App() {
   const reset = useCallback(() => {
     setAnswers({}); setSavedMessageTarget(null); setLetterReply(null); chatStore.reset(); letterStore.reset(); moodStore.reset(); setName(''); backOverrides.current = {};
     setMoodFollowUp(false);
-    setHomeTourReplay(false);
     progressRequest.current?.abort();
     onboardingProgress.current = { userId: null, furthest: 0 };
     progressWritePending.current = false;
@@ -629,8 +620,6 @@ export default function App() {
     onReloadLetters: () => letterStore.load(),
     mood,
     moodFollowUp, onMoodFollowUpShown: clearMoodFollowUp,
-    ownerId: complete && active ? session.profile?.userId : null,
-    homeTourReplay, onHomeTourReplayConsumed: consumeHomeTourReplay, onHomeTourActiveChange: setHomeTourActive, onReplayHomeTour: () => setHomeTourReplay(true),
     onRecordMood: moodStore.record,
     onReloadMood: () => moodStore.load(),
     onDiscussLetter: discussLetter,
@@ -643,7 +632,6 @@ export default function App() {
       const result = await store.eraseAccount();
       if (result) {
         clearReadLetters(owner);
-        clearHomeTour(owner);
         notify(result.status === 'pending'
           ? 'حذف حساب و داده‌هات در حال انجامه. از حسابت خارج شدی.'
           : 'حسابت برای همیشه حذف شد.');
@@ -654,6 +642,7 @@ export default function App() {
     onSaveName: saveName, onSaveOnboardingName: saveOnboardingName, onSaveApproach: saveApproach,
     onLogout: handleLogout,
     loginMethod: session.loginMethod, loginContact: session.loginContact,
+    contactRefreshPhase: session.contactRefreshPhase, onRefreshLoginContact: store.refreshLoginContact,
   };
 
   return (
@@ -669,8 +658,7 @@ export default function App() {
       ) : (
         <UserLogin methods={authMethods} session={session} login={handleLogin} retry={() => store.bootstrap()} theme={theme} onThemeChange={setTheme} />
       )}
-      {/* Let the first-visit tour (or explicit replay) finish before inviting push permission. */}
-      {active && complete && route === 'home' && !homeTourReplay && !homeTourActive && !shouldAutoStartHomeTour(session.profile?.userId) && <LetterPushIntro key={session.profile.userId} owner={session.profile.userId} consent={letters.consent} />}
+      {active && complete && route === 'home' && <LetterPushIntro key={session.profile.userId} owner={session.profile.userId} consent={letters.consent} />}
       {toast && <div className="toast" role="status"><CheckCircle2 size={19} /><span>{toast}</span></div>}
     </div>
   );

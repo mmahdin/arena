@@ -21,15 +21,22 @@ const nextFrom = (route, navigate) => {
   if (nextIndex > 0 && nextIndex < ACTIVE_ONBOARDING_ROUTES.length) navigate(ACTIVE_ONBOARDING_ROUTES[nextIndex]);
 };
 
-// The growing sprout is reserved for the story moments (welcome, chapter
-// interstitials, check-ins, ready) and the mood step, where it carries meaning.
-// Form screens stay quiet instead of repeating a decorative corner mark.
-function Shell({ theme = 'light', back, backDisabled, children, className = '' }) {
+const QUESTION_SPROUT_STAGES = {
+  therapist: 'sapling',
+  referral: 'lightseed',
+};
+
+function Shell({ theme = 'light', back, backDisabled, children, className = '', sproutStage }) {
   const dark = theme === 'dark';
   return (
     <section className={`app-screen theme-${theme} ${className}`}>
       <StatusBar dark={dark} />
       {back && <BackButton onClick={back} dark={dark} disabled={backDisabled} />}
+      {sproutStage && (
+        <div className="onboarding-form-sprout" aria-hidden="true">
+          <Sprout key={sproutStage} stage={sproutStage} reveal />
+        </div>
+      )}
       {children}
     </section>
   );
@@ -415,7 +422,12 @@ function QuestionScreen({ route, navigate, back, answers, setAnswer, notify }) {
   };
 
   return (
-    <Shell theme={theme} back={back} className={`question-screen question-${route} ${config.skip ? 'question-screen--skip' : ''}`}>
+    <Shell
+      theme={theme}
+      back={back}
+      className={`question-screen question-${route} ${config.skip ? 'question-screen--skip' : ''}`}
+      sproutStage={QUESTION_SPROUT_STAGES[route]}
+    >
       <PageHeader title={config.title} description={config.description} />
       <div className="choice-scroll">
         <div className={`choice-list ${config.type === 'single' ? 'choice-list--single' : ''}`}>
@@ -502,7 +514,12 @@ function ApproachScreen({ navigate, back, answers, setAnswer, profileEdit = fals
   };
 
   return (
-    <Shell theme="beige" back={back} className={`approach-screen${profileEdit ? '' : ' onboarding-approach-screen'}`}>
+    <Shell
+      theme="beige"
+      back={back}
+      className={`approach-screen${profileEdit ? '' : ' onboarding-approach-screen'}`}
+      sproutStage={profileEdit ? undefined : 'budding'}
+    >
       <PageHeader title="دوست داری تیا چه‌جوری باهات حرف بزنه؟" description="سبکی رو انتخاب کن که الان بیشتر بهش نیاز داری؛ هر وقت خواستی می‌تونی تغییرش بدی." />
       <div
         className="approach-stage"

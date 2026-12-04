@@ -1,23 +1,3 @@
-## Home tour «راهنمای تیا» (2026-12-04)
-
-The owner requested a first-visit, interactive tour of the real Home screen.
-Code: `src/features/home-tour/` (`HomeTour.jsx`, `home-tour.css` with `ht-` names,
-`steps.js` copy, `layout.js` placement maths, `tourState.js` device memory). It is
-independent of registration onboarding and its server cursor; do not touch either.
-Rules: it renders inside the visible Home section only (never the drawer's
-`underlay` copy); the real Home is made `inert` while it runs; every demo is a local
-copy (detached `MoodSprout` + slider, flying `MiniEnvelope`, preview drawer) and
-never calls the mood, conversation, letter, profile or privacy stores or the
-network. Letters and notifications are not enabled by it. The optional Home push
-invitation waits until the tour closes (skip or completion). It is recorded as seen
-per `/me` user id in `hamrah:home-tour:v1:<id>` the moment it is first shown (so a
-refresh never restarts it), cleared on permanent account deletion, and replayed only
-from the drawer item «راهنمای تیا». If storage cannot persist, it does not auto-start.
-Persian copy is approved text: change it only on request. Tests:
-`node --test scripts/home-tour.test.mjs`, `npm run test:browser:home-tour`.
-Browser tests that open Home as a new account must pre-set the seen key (see
-`test-home-mood-browser.mjs`). See `docs/design/HOME_TOUR_2026_12.md`.
-
 ## Early optional notification invitation (2026-12-03)
 
 The owner requests a standard notification permission invitation early in use.

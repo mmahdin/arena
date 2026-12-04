@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { RefreshCw } from 'lucide-react';
 import Sprout from '../../components/illustrations/Sprout';
 import ThemeSwitch from '../../components/ThemeSwitch';
@@ -8,22 +8,19 @@ import GoogleButton from './GoogleButton';
 /**
  * Tia only initiates browser login; Keycloak owns SMS verification, Google brokering and account creation.
  *
- * Visually this is the opening frame of onboarding: same header line, the same
- * resting seed in the same place and the same bottom action as the Welcome
- * step, so signing in flows straight into «به «تیا» خوش اومدی :)».
+ * The first screen uses the Welcome layout and explains data use before either handoff.
  */
 export default function UserLogin({ session, login, retry, theme, onThemeChange, methods = ['sms'] }) {
+  const [privacyAccepted, setPrivacyAccepted] = useState(false);
   const loading = ['loading', 'logging-out'].includes(session.phase);
   const unavailable = ['error', 'unavailable'].includes(session.phase);
+  const googleAvailable = methods.includes('google');
   return (
     <section className="app-screen theme-light onboarding-story-screen user-login-screen" aria-busy={loading}>
       <StatusBar />
       {onThemeChange && <ThemeSwitch theme={theme} onThemeChange={onThemeChange} />}
-      {/* Just the greeting. The empty line keeps the Welcome description's
-          height, so the seed stays exactly in place when sign-in hands over. */}
       <header className="page-header">
         <h1>به تیا خوش اومدی!</h1>
-        <p className="user-login-header-space" aria-hidden="true" />
       </header>
       <div className="onboarding-story-art">
         <Sprout stage="seed" interactive label="دانه‌ای درخشان که روی سنگی آرام گرفته و آمادهٔ جوانه زدنه" />
@@ -45,13 +42,29 @@ export default function UserLogin({ session, login, retry, theme, onThemeChange,
           </div>
         )}
         {!unavailable && (
-          <div className="auth-login-action">
-            {methods.includes('google') && <>
-              <GoogleButton onClick={() => login('google')} disabled={loading} />
-              <span className="auth-method-divider" aria-hidden="true">یا</span>
-            </>}
-            <PrimaryButton type="button" onClick={() => login('sms')} disabled={loading}>ادامه با شماره موبایل</PrimaryButton>
-          </div>
+          <>
+            <section className="user-login-privacy" aria-label="حریم خصوصی">
+              <p id="user-login-privacy-summary">
+                با ورود پیامکی، شماره‌ات برای فرستادن کد تأیید استفاده می‌شه.
+                {googleAvailable && ' با ورود گوگل، تیا ایمیل و اطلاعات پایهٔ حساب گوگل رو برای ورود دریافت می‌کنه و شمارهٔ موبایل لازم نیست.'}
+                {' برای شخصی‌سازی و پاسخ‌گویی، بخش‌هایی از گفت‌وگو و جواب‌هایی که خودت وارد می‌کنی به سرویس‌های هوش مصنوعی فرستاده می‌شن.'}
+              </p>
+              <a href="/privacy.html">سیاست حریم خصوصی تیا</a>
+              <label className="user-login-privacy-choice">
+                <input type="checkbox" checked={privacyAccepted} disabled={loading}
+                  aria-describedby="user-login-privacy-summary"
+                  onChange={(event) => setPrivacyAccepted(event.target.checked)} />
+                <span>با استفاده از داده‌هام برای ورود و ارائهٔ خدمات، طبق سیاست حریم خصوصی تیا، موافقم.</span>
+              </label>
+            </section>
+            <div className="auth-login-action">
+              {googleAvailable && <>
+                <GoogleButton onClick={() => login('google')} disabled={loading || !privacyAccepted} />
+                <span className="auth-method-divider" aria-hidden="true">یا</span>
+              </>}
+              <PrimaryButton type="button" onClick={() => login('sms')} disabled={loading || !privacyAccepted}>ادامه با شماره موبایل</PrimaryButton>
+            </div>
+          </>
         )}
       </div>
     </section>

@@ -10,7 +10,6 @@ import {
   registerGsap,
   useIsoLayoutEffect,
   prefersReducedMotion,
-  onWidthChange,
   scrollToTarget,
   EASE
 } from "../lib/motion";
@@ -22,6 +21,7 @@ import {
 export default function Prologue() {
   const wrapRef = useRef(null);
   const stageRef = useRef(null);
+  const heroInnerRef = useRef(null);
   const svgRef = useRef(null);
   const blurRef = useRef(null);
   const mainRef = useRef(null);
@@ -33,21 +33,19 @@ export default function Prologue() {
     registerGsap();
     const wrap = wrapRef.current;
     const stage = stageRef.current;
-    let teardown = null;
     const build = () => {
-      teardown?.();
       const reduced = prefersReducedMotion();
-      const W = stage.clientWidth;
-      const H = stage.clientHeight;
-      const layout = { W, H, mobile: W < 760 || H > W * 1.15 && W < 1100 };
       const svg = svgRef.current;
-      svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-      const states = makeStates(layout);
-      const anchor = anchorOf(layout);
-      const view = { pos: 0, drawA: 0, drawB: 1, retract: 0, bloom: 0, time: 0 };
+      const heroInner = heroInnerRef.current;
+      const mobileLayout = window.matchMedia("(max-width: 759px), (orientation: portrait) and (max-width: 1099px)");
+      const view = { pos: 0, drawA: 0, drawB: 1, retract: 0, bloom: 0, time: 0, fitToHero: 1 };
       const pointer = { x: 0, y: 0 };
       const target = { x: 0, y: 0 };
-      const maxR = Math.hypot(W, H) * 1.05;
+      let layout;
+      let states;
+      let anchor;
+      let maxR;
+      let heroArt;
       let filterOn = false;
       const render = () => {
         const f = computeFrame({
@@ -57,6 +55,7 @@ export default function Prologue() {
           time: view.time,
           pointer,
           layout,
+          verticalFit: heroArt && view.fitToHero > 0 ? { ...heroArt, amount: view.fitToHero } : null,
           drawA: 0.5 * view.retract,
           drawB: Math.min(view.drawB, 1 - 0.5 * view.retract)
         });
@@ -69,20 +68,39 @@ export default function Prologue() {
           p.setAttribute("d", f.echoes[i] || "M0 0");
           p.style.opacity = String(f.echoOpacity * Math.min(1, view.drawB * 1.4));
         });
+        const group = groupRef.current;
+        if (f.transform) group.setAttribute("transform", f.transform);
+        else group.removeAttribute("transform");
         const blurring = f.blur > 0.05;
         if (blurring !== filterOn) {
           filterOn = blurring;
-          if (blurring) groupRef.current.setAttribute("filter", "url(#thread-blur)");
-          else groupRef.current.removeAttribute("filter");
+          if (blurring) group.setAttribute("filter", "url(#thread-blur)");
+          else group.removeAttribute("filter");
         }
         if (blurring) blurRef.current?.setAttribute("stdDeviation", f.blur.toFixed(2));
-        groupRef.current.style.opacity = String(1 - Math.min(1, view.bloom * 6));
+        group.style.opacity = String(1 - Math.min(1, view.bloom * 6));
         bloomRef.current.style.clipPath = `circle(${(view.bloom * maxR).toFixed(1)}px at ${anchor.x.toFixed(1)}px ${anchor.y.toFixed(1)}px)`;
       };
-      if (reduced) {
+      const measure = () => {
+        const W = svg.clientWidth;
+        const H = svg.clientHeight;
+        const mobile = mobileLayout.matches;
+        const artGap = 16;
+        const bottom = Math.max(0, H - artGap);
+        const top = Math.min(bottom, heroInner.offsetTop + heroInner.offsetHeight + artGap);
+        heroArt = mobile ? { top, bottom } : null;
+        layout = { W, H, mobile };
+        states = makeStates(layout, heroArt);
+        anchor = anchorOf(layout);
+        maxR = Math.hypot(W, H) * 1.05;
+        svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
         render();
-        return;
-      }
+      };
+      measure();
+      const resize = new ResizeObserver(measure);
+      resize.observe(svg);
+      resize.observe(heroInner);
+      if (reduced) return () => resize.disconnect();
       // The initial reading interval is a finished hero, even when the visitor scrolls
       // immediately or returns to the top. Do not let a time-based entrance
       // tween compete with the scrubbed exit for the same text transforms.
@@ -114,10 +132,11 @@ export default function Prologue() {
         }, opening.heroExitStart)
         .to(heroRest, {
           autoAlpha: 0, y: -16, duration: opening.heroExitDuration, ease: "power1.inOut"
-        }, opening.heroExitStart);
+        }, opening.heroExitStart)
+        .to(view, { fitToHero: 0, duration: 0.3 }, opening.heroExitStart + opening.heroExitDuration);
       // The hero and each readable statement travel gently upwards with the
       // gesture, instead of freezing while the visitor scrolls.
-      tl.fromTo(stage.querySelector(".hero-inner"), { y: 0 }, {
+      tl.fromTo(heroInner, { y: 0 }, {
         y: -32, duration: opening.heroExitStart + opening.heroExitDuration,
         ease: "none"
       }, 0);
@@ -171,7 +190,8 @@ export default function Prologue() {
         target.y = e.clientY / window.innerHeight * 2 - 1;
       };
       window.addEventListener("pointermove", onMove, { passive: true });
-      teardown = () => {
+      return () => {
+        resize.disconnect();
         gsap.ticker.remove(tick);
         window.removeEventListener("pointermove", onMove);
         tl.scrollTrigger?.kill();
@@ -179,15 +199,7 @@ export default function Prologue() {
         st.kill();
       };
     };
-    build();
-    const off = onWidthChange(() => {
-      build();
-      ScrollTrigger.refresh();
-    });
-    return () => {
-      off();
-      teardown?.();
-    };
+    return build();
   }, []);
   return <section id="top" ref={wrapRef} className="pin-wrap prologue" aria-label="آغاز">
       <div ref={stageRef} className="pin-stage prologue-stage">
@@ -216,7 +228,7 @@ export default function Prologue() {
     /* Chapter 1 */
   }
         <div className="hero">
-          <div className="hero-inner">
+          <div ref={heroInnerRef} className="hero-inner">
             <h1 className="hero-h1">
               {HERO.lines.map((line, i) => <span key={i} className={`hero-line hero-line-${i}`}>
                   <Split text={line} />

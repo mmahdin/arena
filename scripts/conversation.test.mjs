@@ -206,3 +206,16 @@ test('real backend 404 is terminal for turn retry and normalized for the UI', as
   assert.equal(store.startNew(), true);
   assert.equal(store.getState().pending, null);
 });
+
+
+test('16000 Unicode message characters are accepted and 16001 are rejected before dispatch', async () => {
+  for (const character of ['ی', '😀']) {
+    const api = fixture(); const store = createConversationStore(api, {newId: () => T});
+    store.activate(A);
+    assert.equal(await store.send(character.repeat(16001)), false);
+    assert.equal(api.calls.filter(call => Array.isArray(call) && call[0] === 'turn').length, 0);
+    assert.equal(await store.send(character.repeat(16000)), true);
+    const sent = api.calls.find(call => Array.isArray(call) && call[0] === 'turn');
+    assert.equal([...sent[3]].length, 16000);
+  }
+});

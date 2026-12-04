@@ -52,6 +52,20 @@ html { overflow-x: clip; }
   outline-offset: 3px;
 }
 .hero-download svg { flex: none; }
+@media (max-width: 759px), (orientation: portrait) and (max-width: 1099px) {
+  .prologue-stage .hero {
+    padding-block-start: max(15svh, calc(var(--nav-row-height) + 2.25rem + env(safe-area-inset-top)));
+  }
+  @media (max-height: 34rem) {
+    .prologue-stage .hero-sub { margin-block: 0.65rem 0.85rem; }
+  }
+}
+@media (min-width: 760px) and (max-width: 1099px) and (orientation: landscape) and (max-height: 34rem) {
+  .prologue-stage .cue {
+    inset-inline-start: auto;
+    inset-inline-end: var(--pad);
+  }
+}
 @media (max-width: 700px) {
   .finale__foot { gap: 0.5rem 1rem; }
   .finale__foot nav { justify-content: center; gap: 0 1rem; }

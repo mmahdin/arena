@@ -157,8 +157,8 @@ test('reject malformed, missing-terminal, oversized or non-SSE responses', async
     [event('done',{...done,assistantMessageId:null}),'INVALID_RESPONSE'],
     [event('delta',{text:42}),'INVALID_RESPONSE'],
     [event('unknown',{}),'INVALID_RESPONSE'],
-    [delta('x'.repeat(80001)),'INVALID_RESPONSE'],
-    ['data: '+ 'x'.repeat(512*1024+1),'INVALID_RESPONSE'],
+    [delta('x'.repeat(65537)),'INVALID_RESPONSE'],
+    ['data: '+ 'x'.repeat(1024*1024+1),'INVALID_RESPONSE'],
     [event('done',done).slice(0,-1),'STREAM_INTERRUPTED'],
   ]) {
     response=sse(body);

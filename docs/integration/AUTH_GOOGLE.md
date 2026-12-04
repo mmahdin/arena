@@ -12,10 +12,13 @@ Settings Profile displays `loginContact` read-only, labelled «شماره موب
 `loginMethod=sms` or «ایمیل» for `google`. Values come only from the verified
 current User BFF session and stay in owner-scoped memory. Both signed and browser
 boundaries validate the method/value; contact never selects an account. Missing
-metadata on old sessions shows a re-login hint, not an invented contact. Logout,
+metadata shows a non-blocking unavailable message and a bounded retry. Retry
+refreshes only the current authenticated session, preserves profile edits on
+network/server errors, deduplicates clicks, and discards late results after
+logout or owner changes. It never guesses contact from a suffix. Logout,
 expiry, 401 and owner switches clear it. Long emails wrap in both themes and RTL.
 
-Backend migration 0070 and the updated Keycloak provider must precede rollout.
+Backend migration 0076 and the updated Keycloak provider must precede rollout.
 See the backend Auth README and `docs/operations/google-sign-in.md`.
 Verify with `npm test`, `npm run test:browser:login-contact`, and the account
 erasure/auth-resume browser regression checks.
@@ -25,3 +28,8 @@ Built-app browser tests cover SMS/Google read-only contact, long email wrapping,
 legacy/revoked sessions and the absence of linking at 320/360/390/430/1280 px in
 both themes. Account erasure and auth-resume browser regressions also pass.
 Production was not changed or deployed, per the owner's explicit instruction.
+
+
+Recovery regression and rollout evidence: [2026-12-04 validation](../quality/login-contact-recovery-2026-12-04.md).
+A retry cannot manufacture missing metadata on an old BFF session: the updated
+Keycloak provider and mapper must be installed before a new login can populate it.

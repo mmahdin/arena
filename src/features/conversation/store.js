@@ -1,3 +1,4 @@
+import { MAX_MESSAGE_CHARACTERS } from './limits.js';
 import { ApiError } from '../../core/api/http.js';
 import { isLetterReference } from '../letters/discuss.js';
 
@@ -489,7 +490,7 @@ export function createConversationStore(api, { onUnauthorized = () => {}, newId 
   async function send(text, letterReference = null) {
     const clean = text.trim();
     if (letterReference != null && !isLetterReference(letterReference)) return false;
-    if (!clean || [...clean].length > 4000 || state.sending || state.pending || state.comparison?.selecting || state.comparison?.resolving || state.messagesPhase === 'loading' || state.greetingPhase === 'loading' || !state.userId) return false;
+    if (!clean || [...clean].length > MAX_MESSAGE_CHARACTERS || state.sending || state.pending || state.comparison?.selecting || state.comparison?.resolving || state.messagesPhase === 'loading' || state.greetingPhase === 'loading' || !state.userId) return false;
     setDraft('');
     return performTurn({ clientTurnId: newId(), text: clean, conversationId: state.conversationId, ...(letterReference ? { letterReference: { id: letterReference.id, title: letterReference.title } } : {}) });
   }

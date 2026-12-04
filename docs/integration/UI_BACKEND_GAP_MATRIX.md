@@ -148,3 +148,10 @@ results, with account/rename/delete fences. The current frontend omits deprecate
 ## Chat streaming (da04804)
 
 Active Chat receives real provisional SSE deltas, reconciles completed turns against server-owned message IDs, and retries the same turn after status/requeue. The user-wide recovery API is no longer used by Chat retry; backend FIFO and lease checks remain authoritative. Existing generated opener, titles, Markdown rendering and theme are unchanged. See [CHAT_STREAMING.md](CHAT_STREAMING.md).
+
+
+Login contact recovery (2026-12-04): Settings replaces the repeated logout hint
+with unavailable/loading/error states and a deduplicated 10-second session retry.
+Network failures preserve the profile draft; expiry/revocation clears access;
+owner switches reload the matching profile before exposing new metadata. See
+[validation and remaining rollout](../quality/login-contact-recovery-2026-12-04.md).

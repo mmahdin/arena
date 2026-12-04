@@ -1,9 +1,9 @@
 import { ApiError, openResponse } from './http.js';
 
-// The current server limits replies to 80,000 UTF-8 bytes / 20,000 UTF-16
-// units. Leave room for escaped JSON, metadata and framing, but never buffer
+// The server allows 65,536 UTF-16 units per reply. Comparison events carry
+// two replies. Leave room for escaped JSON, metadata and framing, but never buffer
 // an unbounded line or event. No browser storage or logging of chat content.
-const MAX_EVENT_CHARS = 512 * 1024;
+const MAX_EVENT_CHARS = 1024 * 1024;
 const invalid = () => new ApiError(0, 'INVALID_RESPONSE');
 
 /** Read a POST SSE stream until its terminal event. No reconnect or replay. */

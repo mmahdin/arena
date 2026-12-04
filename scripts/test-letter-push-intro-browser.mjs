@@ -19,11 +19,10 @@ try {
  const screenshots = process.env.LETTER_TEST_SCREENSHOT_DIR;
  if (screenshots) await mkdir(screenshots,{recursive:true});
  async function fixture(options = {}) {
-  const { width=390, theme='light', consent=true, permission='default', available=true, registered=false, deny=false, supported=true, complete=true, registrationFail=false, firstHome=false } = options;
+  const { width=390, theme='light', consent=true, permission='default', available=true, registered=false, deny=false, supported=true, complete=true, registrationFail=false } = options;
   const context = await browser.newContext({viewport:{width,height:844},locale:'fa-IR',reducedMotion:'reduce'});
-  await context.addInitScript(({key,endpoint,permission,deny,supported,registered,theme,firstHome,owner}) => {
+  await context.addInitScript(({key,endpoint,permission,deny,supported,registered,theme}) => {
    localStorage.setItem('theia-theme',theme);
-   if (!firstHome) localStorage.setItem(`hamrah:home-tour:v1:${owner}`, 'seen');
    const notification={permission};
    Object.defineProperty(window,'Notification',{value:notification,configurable:true});
    Object.defineProperty(window,'PushManager',{value:supported ? function(){} : undefined,configurable:true});
@@ -40,7 +39,7 @@ try {
     },
    }};
    Object.defineProperty(navigator,'serviceWorker',{value:{getRegistration:async()=>reg,ready:Promise.resolve(reg)},configurable:true});
-  },{key,endpoint,permission,deny,supported,registered,theme,firstHome,owner:TEST_USER_ID});
+  },{key,endpoint,permission,deny,supported,registered,theme});
   const page=await context.newPage();page.setDefaultTimeout(10000);
   const stats={reads:0,puts:0,deletes:0,registered,errors:[]};
   page.on('pageerror',e=>stats.errors.push(e.message));
@@ -67,23 +66,6 @@ try {
   });
   await page.goto(`${base}/#/home`);
   return {page,context,stats};
- }
- {
-  const {page,context,stats}=await fixture({firstHome:true});
-  try {
-   const tour=page.locator('.ht[role="dialog"]');
-   const dialog=page.getByRole('dialog',{name:title});
-   await tour.waitFor();
-   assert.equal(await dialog.count(),0);
-   assert.equal(stats.reads,0);
-   await tour.getByRole('button',{name:'رد کردن',exact:true}).click();
-   await tour.waitFor({state:'detached'});
-   await dialog.waitFor();
-   assert.equal(stats.puts,0);
-   assert.equal(await page.evaluate(()=>window.pushCalls.subscribe),0);
-   assert.deepEqual(stats.errors,[]);
-   console.log('PASS first Home: tour precedes optional push invitation');
-  }finally{await context.close();}
  }
  for(const [width,theme] of [[360,'light'],[390,'dark'],[430,'light'],[1280,'light']]){
   const {page,context,stats}=await fixture({width,theme});

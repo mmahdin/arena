@@ -37,6 +37,7 @@ try {
         else if (path === '/api/v1/me') body = { userId: TEST_USER_ID, displayName: 'آزمایش',
           conversationStyle: 'balanced', onboardingCompletedAt: '2026-12-03T00:00:00Z' };
         else if (path === '/api/v1/me/letters') body = { items: [], unreadCount: 0 };
+        else if (path === '/api/v1/me/payments') body = { ownerId: TEST_USER_ID, offer: null, items: [] };
         else if (path === '/api/v1/me/ai/controls') body = { allowedConsentKeys: ['personalized_letters'], consent: { personalized_letters: false } };
         else if (['/api/v1/me/bookmarks', '/api/v1/me/mood-checkins'].includes(path)) body = { items: [] };
         else if (path === '/auth/user/logout/sso') {

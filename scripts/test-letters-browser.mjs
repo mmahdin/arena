@@ -31,10 +31,7 @@ try {
     const setup = async () => {
       const context = await browser.newContext({ viewport: { width, height: 844 }, locale: 'fa-IR', reducedMotion: 'reduce' });
       contexts.push(context);
-      await context.addInitScript(({theme, owner}) => {
-        localStorage.setItem('theia-theme', theme);
-        localStorage.setItem(`hamrah:home-tour:v1:${owner}`, 'seen');
-      }, {theme, owner: TEST_USER_ID});
+      await context.addInitScript(value => localStorage.setItem('theia-theme', value), theme);
       const page = await context.newPage();
       page.on('pageerror', error => errors.push(error.message));
       await page.route(/\/(auth\/user|api\/v1)\//, async route => {

@@ -15,9 +15,10 @@ try {
    const page=await context.newPage();page.setDefaultTimeout(10000);const errors=[],requests=[];
    page.on('pageerror',e=>errors.push(e.message));
    await context.addInitScript(theme=>localStorage.setItem('theia-theme',theme),theme);
-   let current={...fakeSession(),loginMethod:'sms',loginContact:'+989100000000'},status=200;
+   let current={...fakeSession(),loginMethod:'sms',loginContact:'+989100000000'},status=200, sessionDelay=null;
    await page.route(/\/(auth\/user|api\/v1)\//,async route=>{
     const path=new URL(route.request().url()).pathname;requests.push(path);
+    if(path==='/auth/user/session' && sessionDelay)await sessionDelay;
     if(path==='/auth/user/session')return route.fulfill({status,json:status===200?current:{code:'SESSION_REVOKED'}});
     let body;
     if(path==='/auth/user/methods')body={methods:['sms','google']};
@@ -36,7 +37,6 @@ try {
    assert.equal(await contact.locator('input,button,a').count(),0,'Contact must be read only');
    assert.equal(await page.getByText(/اتصال حساب/).count(),0);
    assert.equal(await page.locator('.settings-google-link').count(),0);
-   await page.getByRole('button',{name:'پرداخت‌ها',exact:true}).waitFor();
    const email='synthetic.'+'long'.repeat(35)+'@example.invalid';
    current={...fakeSession(TEST_USER_ID_2),loginMethod:'google',loginContact:email};
    await page.reload();await contact.getByText(email,{exact:true}).waitFor();
@@ -46,14 +46,49 @@ try {
    const overflow=await contact.evaluate(el=>el.scrollWidth>el.clientWidth);assert.equal(overflow,false,'Long email overflow');
    if(width===390)await page.screenshot({path:`/tmp/login-contact-${theme}.png`,fullPage:true});
    current=fakeSession(TEST_USER_ID);await page.reload();
-   await page.getByText('برای نمایش شماره یا ایمیل، یک‌بار خارج شو و دوباره وارد شو.').waitFor();
+   await page.getByText('اطلاعات تماس حساب فعلاً در دسترس نیست.',{exact:true}).waitFor();
    assert.equal(await contact.count(),0);
+   const retry=page.getByRole('button',{name:'تلاش دوباره',exact:true});
+   const name=page.getByRole('textbox',{name:'اسم نمایشی'});
+   await name.fill('اسم ویرایش‌نشده');
+   await retry.click();
+   await page.getByText('اطلاعات تماس حسابت هنوز در دسترس نیست. می‌تونی به استفاده از تیا ادامه بدی.').waitFor();
+   assert.equal(await name.inputValue(),'اسم ویرایش‌نشده');
+   for(const failure of [503,429]){
+    status=failure;await retry.click();
+    await page.getByText('اطلاعات تماس دریافت نشد. دوباره تلاش کن.').waitFor();
+    assert.equal(await name.inputValue(),'اسم ویرایش‌نشده');
+    assert.equal(await page.locator('.settings-screen').isVisible(),true);
+   }
+   status=200;
+   let release;sessionDelay=new Promise(resolve=>{release=resolve;});
+   const before=requests.filter(p=>p==='/auth/user/session').length;
+   await retry.click();await page.getByText('در حال دریافت اطلاعات تماس…').waitFor();
+   assert.equal(await retry.isDisabled(),true);
+   await retry.evaluate(el=>el.click());
+   current={...fakeSession(TEST_USER_ID),loginMethod:'sms',loginContact:'+989100000000'};
+   release();sessionDelay=null;
+   await contact.getByText('+989100000000',{exact:true}).waitFor();
+   assert.equal(requests.filter(p=>p==='/auth/user/session').length,before+1);
+   assert.equal(await name.inputValue(),'اسم ویرایش‌نشده');
+   // Missing/invalid display data must never break authenticated Settings.
+   for(const invalid of [null,{},'09100000000','+989100000000\n']){
+    current={...fakeSession(),loginMethod:'sms',loginContact:invalid};await page.reload();
+    await retry.waitFor();assert.equal(await contact.count(),0);
+   }
+   // A retry discovering a cookie owner switch must remount the correct profile.
+   current={...fakeSession(TEST_USER_ID_2),loginMethod:'google',loginContact:'second@example.invalid'};
+   await retry.click();await contact.getByText('second@example.invalid',{exact:true}).waitFor();
+   assert.equal(await page.getByText('+989100000000',{exact:true}).count(),0);
+   current=fakeSession(TEST_USER_ID_2);await page.reload();await retry.waitFor();
+   status=401;await retry.click();
+   await page.getByRole('button',{name:'ادامه با Google',exact:true}).waitFor();
    status=401;await page.reload();
    await page.getByRole('button',{name:'ادامه با Google',exact:true}).waitFor();
    assert.equal(await page.getByRole('button',{name:'ادامه با شماره موبایل',exact:true}).isVisible(),true);
    assert.equal(await page.locator('.settings-screen').count(),0);
    assert.equal(requests.some(p=>p.includes('/link/')),false);assert.deepEqual(errors,[]);
-   console.log(`PASS ${width}px ${theme}: SMS, Google, long email, old session, revoked session, independent login methods`);
+   console.log(`PASS ${width}px ${theme}: SMS/Google, long email, missing/invalid data, retry, outages, duplicate clicks, draft preservation, owner switch, revocation`);
   }finally{await context.close();}
  }
 }finally{await browser?.close();await new Promise(r=>server.httpServer.close(r));}
