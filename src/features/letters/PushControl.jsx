@@ -2,8 +2,9 @@ import React, { useEffect, useRef, useState } from 'react';
 import { browserAuthContext } from '../../core/api/browserAuthState.js';
 import { applicationKey, endpointDigest, pushApi, pushSupported, readyLetterWorker, samePushSession, subscriptionMatchesKey, pushSettingState } from './push.js';
 import LetterSetting from './LetterSetting';
+import { BottomSheet, PrimaryButton } from '../../components/UI';
 
-export default function PushControl({ owner, consent }) {
+export default function PushControl({ owner, consent, presentation = 'settings', onDismiss }) {
   const [snapshot, setSnapshot] = useState(null);
   const [phase, setPhase] = useState('loading');
   const [notice, setNotice] = useState('');
@@ -77,9 +78,13 @@ export default function PushControl({ owner, consent }) {
         if (!valid()) return;
         if (Notification.permission !== 'granted') throw new Error('Permission not granted');
         await pushApi.register(sub.endpoint, active.status.publicKey, controller.signal);
-        if (valid()) setNotice('اعلان نامه‌ها فعال شد.');
+        if (valid()) {
+          setNotice('اعلان نامه‌ها فعال شد.');
+          if (presentation === 'intro') onDismiss?.();
+        }
       }
     } catch (error) {
+      if (valid() && presentation === 'intro' && (Notification.permission === 'denied' || error?.name === 'NotAllowedError')) { onDismiss?.(); return; }
       if (valid()) setNotice(error?.code === 'PUSH_SUBSCRIPTION_CONFLICT'
         ? 'این مرورگر قبلاً متصل بوده یا اجازهٔ دریافت نامه‌ها فعال نیست. در صورت نیاز اتصال رو بازنشانی کن.'
         : 'تنظیم اعلان انجام نشد. دوباره تلاش کن.');
@@ -90,6 +95,19 @@ export default function PushControl({ owner, consent }) {
   };
 
   const view = pushSettingState({ supported, consent, phase, snapshot });
+  if (presentation === 'intro') {
+    // A soft offer may open automatically, but subscribe() above runs only
+    // from the explicit enable click. Never re-enrol an existing registration.
+    if (!snapshot || !snapshot.status.available || snapshot.status.registered
+      || consent !== true || snapshot.permission === 'denied' || (view.reset && view.disabled)) return null;
+    return <BottomSheet open onClose={onDismiss} title="از نامهٔ تازه باخبرت کنیم؟" className="letter-push-intro">
+      <p>وقتی نامه‌ای از تیا رسید، بهت خبر می‌دیم.</p>
+      <p className="letter-push-intro-help">با زدن دکمه، اجازهٔ مرورگر رو هم تأیید کن. هر وقت بخوای از تنظیمات نامه‌ها خاموشش می‌کنی.</p>
+      <PrimaryButton disabled={view.disabled} onClick={() => action('enable')}>{phase === 'saving' ? 'در حال فعال‌سازی…' : 'فعال‌کردن اعلان‌ها'}</PrimaryButton>
+      {notice && <p role="alert">{notice} از تنظیمات نامه‌ها هم می‌تونی دوباره اقدام کنی.</p>}
+      <button type="button" className="letter-push-intro-later" onClick={onDismiss}>فعلاً نه</button>
+    </BottomSheet>;
+  }
   return <LetterSetting
     title="اعلان نامه‌های جدید"
     description={view.description}

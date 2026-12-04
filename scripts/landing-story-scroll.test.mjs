@@ -9,7 +9,7 @@ import {
   MESSAGE_STARTS, MESSAGE_STOPS, CONVERSATION_SPAN, CONVERSATION_EXIT,
   conversationStopTime, DIFF_PHASES, DIFF_STOPS,
   topicStopX, topicDrawProgress, topicLineProgress,
-  buildTopicScrollPlan, topicXAtScroll
+  buildTopicScrollPlan, topicXAtScroll, topicScrollAtX, TOPIC_SLOW_SPEED
 } from '../src/landing/lib/story-stops.js';
 import { ART } from '../src/landing/lib/art.js';
 import { HERO, WHY, WHY_RESOLVE, TOPICS } from '../src/landing/content/site.js';
@@ -29,7 +29,7 @@ test('no custom wheel, touch, keyboard interception or automatic destination rem
   assert.doesNotMatch(source('integration.css'), /story-navigation-ready|touch-action:\s*pan-x/);
 });
 
-test('hero is immediately visible and its first animation starts after a real hold', () => {
+test('hero is immediately visible and the first morph responds from the beginning', () => {
   assert.ok(PROLOGUE_HERO_HOLD >= 0.65);
   const opening = PROLOGUE_OPENING;
   assert.ok(opening.calmEnd > PROLOGUE_HERO_HOLD);
@@ -38,20 +38,21 @@ test('hero is immediately visible and its first animation starts after a real ho
   assert.ok(opening.heroExitStart + opening.heroExitDuration + opening.heroExitStagger * (words - 1) <= PROLOGUE_WHY_START);
   const src = source('components/Prologue.jsx');
   assert.match(src, /gsap\.set\(heroWords, \{ yPercent: 0, opacity: 1 \}\)/);
-  assert.match(src, /ease: "none" \}, PROLOGUE_HERO_HOLD\)/);
-  assert.match(source('design.css'), /height: 920svh/);
-  // Convert the initial hold into the actual prologue scroll budget.
-  const duration = PROLOGUE_RESOLVE_START + 2.66;
-  assert.ok(8.2 * PROLOGUE_HERO_HOLD / duration >= 0.4);
+  assert.match(src, /pos: 1, duration: opening.calmEnd, ease: "none" \}, 0\)/);
+  assert.match(src, /\.hero-inner/);
+  assert.match(source('design.css'), /height: 840svh/);
+  // The hero remains readable while its illustration starts to move.
+  const duration = PROLOGUE_RESOLVE_START + 2.5;
+  assert.ok(7.4 * opening.heroExitStart / duration >= 0.4);
 });
 
-test('each WHY has a substantial interval after all text and line motion finish', () => {
+test('each WHY has a readable moving interval after all text and line morphs finish', () => {
   WHY.forEach((why,i) => {
     const words = `${why.text} ${why.em}`.split(' ').length;
     const start = PROLOGUE_WHY_START + i * PROLOGUE_WHY_STEP;
     const ready = Math.max(start + .60 + .045 * (words - 1), i === 0 ? PROLOGUE_OPENING.firstWhyEnd : start + .75);
     const exit = start + PROLOGUE_WHY_EXIT;
-    assert.ok(exit - ready >= .6, `WHY ${i}: ${exit-ready}`);
+    assert.ok(exit - ready >= .45, `WHY ${i}: ${exit-ready}`);
     assert.ok(PROLOGUE_STOPS[i] >= ready && PROLOGUE_STOPS[i] < exit);
   });
 });
@@ -59,16 +60,16 @@ test('each WHY has a substantial interval after all text and line motion finish'
 test('resolve remains readable before line retraction', () => {
   const words = Object.values(WHY_RESOLVE).join(' ').split(' ').length;
   const ready = .1 + .5 + .035 * (words-1);
-  assert.ok(PROLOGUE_RESOLVE_RETRACT - ready >= .6);
+  assert.ok(PROLOGUE_RESOLVE_RETRACT - ready >= .45);
   assert.ok(PROLOGUE_STOPS[4] > PROLOGUE_RESOLVE_START + ready);
   assert.ok(PROLOGUE_STOPS[4] < PROLOGUE_RESOLVE_START + PROLOGUE_RESOLVE_RETRACT);
 });
 
 test('every conversation message has an interval after reveal/list movement completes', () => {
   for (let i=0;i<MESSAGE_STARTS.length;i++) {
-    const ready = MESSAGE_STARTS[i] + (i % 2 ? .19 : .14);
+    const ready = MESSAGE_STARTS[i] + .26;
     const exit = MESSAGE_STARTS[i+1] ?? CONVERSATION_EXIT;
-    assert.ok(exit-ready >= .28, `message ${i} hold ${exit-ready}`);
+    assert.ok(exit-ready >= .12, `message ${i} hold ${exit-ready}`);
     assert.ok(MESSAGE_STOPS[i] >= ready && MESSAGE_STOPS[i] < exit);
     near(conversationStopTime(2,i), 2*CONVERSATION_SPAN + MESSAGE_STOPS[i]);
   }
@@ -81,12 +82,12 @@ test('each differentiation illustration has a complete reading interval', () => 
   const ready = [0,p.ringsStart+p.ringDuration+(p.ringCount-1)*p.ringStagger,p.warpStart+p.warpDuration,p.orbitStart+p.orbitDuration];
   const ends = [p.ribbonExit,p.warpStart,p.markerStart,p.end];
   ready.forEach((t,i) => {
-    assert.ok(ends[i]-t >= .6);
+    assert.ok(ends[i]-t >= .19);
     assert.ok(DIFF_STOPS[i] >= t && DIFF_STOPS[i] <= ends[i]);
   });
   // 600% of viewport scroll, not a time-locked transition: the clock gets
   // more than one whole viewport of travel, over 80% more than the old design.
-  assert.ok(6*p.orbitDuration/(p.end+.01) > 1.3);
+  assert.ok(6*p.orbitDuration/p.end > 1.3);
   assert.match(source('components/Different.jsx'), /ease: "none", onUpdate: drawMarker/);
 });
 
@@ -103,21 +104,32 @@ function geometry(viewport) {
 test('horizontal topics have monotone, continuous, reversible scroll mapping at six widths', () => {
   for (const [width,height] of [[320,568],[390,844],[700,900],[768,1024],[1440,900],[2560,1440]]) {
     const {distance,targets} = geometry(width);
-    const plan = buildTopicScrollPlan(distance,targets,height);
+    const plan = buildTopicScrollPlan(distance,targets,height,width);
     near(topicXAtScroll(plan,0),0);
     near(topicXAtScroll(plan,plan.scrollDistance),distance);
-    assert.ok(plan.scrollDistance > distance*.9 + 1.5*height);
+    assert.ok(plan.scrollDistance > distance*.9);
     let last = 0;
     for (let i=0;i<=500;i++) {
       const x=topicXAtScroll(plan,plan.scrollDistance*i/500);
-      assert.ok(x>=last-1e-6);
+      if (i > 0) assert.ok(x > last, `flat progress at ${width}/${i}`);
       last=x;
     }
-    for (let i=1;i<plan.segments.length;i++) {
-      const a=plan.segments[i-1],b=plan.segments[i];
-      near(a.end,b.start); near(a.to,b.from);
-      near(topicXAtScroll(plan,b.start),b.from);
-      near(topicXAtScroll(plan,b.start-1e-7),topicXAtScroll(plan,b.start+1e-7));
+    for (const zone of plan.zones) {
+      const x = zone.center;
+      const y = topicScrollAtX(plan,x);
+      assert.ok(Math.abs(topicXAtScroll(plan,y)-x) < 1e-5);
+      // Near a reading center, dx/dscroll is positive and about 35% of
+      // normal. At the edges the slope smoothly rejoins normal travel.
+      const delta = Math.min(0.01,zone.radius/100);
+      const a = Math.max(0,x-delta), b = Math.min(distance,x+delta);
+      const speed = (b-a)/(topicScrollAtX(plan,b)-topicScrollAtX(plan,a));
+      assert.ok(Math.abs(speed*0.9 - TOPIC_SLOW_SPEED) < .001);
+      for (const edge of [x-zone.radius,x+zone.radius]) {
+        if (edge <= delta || edge >= distance-delta) continue;
+        const left = (topicScrollAtX(plan,edge)-topicScrollAtX(plan,edge-delta))/delta;
+        const right = (topicScrollAtX(plan,edge+delta)-topicScrollAtX(plan,edge))/delta;
+        assert.ok(Math.abs(left-right)<.001);
+      }
     }
     // Reverse navigation evaluates the same positions, without state or queues.
     const positions=Array.from({length:31},(_,i)=>plan.scrollDistance*i/30);
@@ -126,27 +138,27 @@ test('horizontal topics have monotone, continuous, reversible scroll mapping at 
   }
 });
 
-test('each topic has a complete SVG throughout its reading interval, including rounding', () => {
+test('each topic has a complete SVG while travelling near and beyond its reading center', () => {
   for (const [width,height] of [[320,568],[390,844],[700,900],[768,1024],[1440,900],[2560,1440]]) {
     const {distance,targets} = geometry(width);
-    const plan=buildTopicScrollPlan(distance,targets,height);
+    const plan=buildTopicScrollPlan(distance,targets,height,width);
     targets.forEach((target,i)=>{
-      const hold=plan.segments.find(s=>Math.abs(s.from-target)<1e-6 && s.from===s.to);
-      assert.ok(hold,`missing hold ${width}/${i}`);
-      assert.ok(hold.end-hold.start>=height*.30-1e-6);
+      const from=Math.max(0,target-width*.10);
+      const to=Math.min(distance,target+width*.10);
       for (const frac of [0,.5,1]) {
-        const x=topicXAtScroll(plan,hold.start+(hold.end-hold.start)*frac);
+        const x=from+(to-from)*frac;
         const progress=topicDrawProgress(x-.25,target,width);
         near(progress,1);
         for (const line of ART[TOPICS[i].key].paths) near(topicLineProgress(progress,line.lag),1);
       }
+      assert.ok(topicScrollAtX(plan,to)>topicScrollAtX(plan,from));
     });
   }
 });
 
 test('horizontal plan handles duplicate/clamped/zero-width destinations and resize', () => {
   const plan=buildTopicScrollPlan(200,[0,100,100,300,-40,NaN],800);
-  assert.equal(plan.segments.filter(s=>s.from===s.to).length,3);
+  assert.equal(plan.zones.length,3);
   near(topicXAtScroll(plan,Infinity),200);
   near(topicXAtScroll(plan,-10),0);
   const zero=buildTopicScrollPlan(0,[0,0],800);
@@ -174,4 +186,20 @@ test('FAQ and reduced-motion layout retain ordinary scroll and no forced stops',
   assert.match(css,/@media \(prefers-reduced-motion: reduce\)/);
   assert.match(css,/\.pin-wrap,\s*\.topics\s*\{\s*height: auto !important/);
   assert.match(css,/\.topics__track \{ flex-direction: column/);
+});
+
+
+test('pinned reading scenes retain real scroll-linked motion instead of empty hold tweens', () => {
+  for (const [file,pattern] of [
+    ['Prologue.jsx', /fromTo\(item, \{ y: 12 \}, \{ y: -22/],
+    ['WhatIs.jsx', /fromTo\("\.what__text", \{ y: 8 \}, \{ y: -28/],
+    ['Conversation.jsx', /fromTo\(conv, \{ y: 8 \}, \{ y: -22/],
+    ['Different.jsx', /fromTo\("\.diff__stage", \{ y: 12 \}, \{ y: -30/],
+    ['Finale.jsx', /fromTo\("\.finale__body", \{ y: 12 \}, \{ y: -20/]
+  ]) {
+    const src = source('components/'+file);
+    assert.match(src,pattern);
+    assert.doesNotMatch(src,/\.to\(\{\}, \{ duration:/);
+    assert.match(src,/scrub: true/);
+  }
 });

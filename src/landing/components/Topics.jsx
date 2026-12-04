@@ -35,7 +35,7 @@ export default function Topics() {
       const measure = () => {
         centers = panels.map((p) => p.offsetLeft + p.offsetWidth / 2);
         plan = buildTopicScrollPlan(distance(), centers.map(center =>
-          topicStopX(track.offsetWidth, pin.clientWidth, center)), pin.clientHeight);
+          topicStopX(track.offsetWidth, pin.clientWidth, center)), pin.clientHeight, pin.clientWidth);
       };
       const update = () => {
         const vw = pin.clientWidth;
@@ -76,7 +76,7 @@ export default function Topics() {
           id: "story-topics",
           trigger: pin,
           start: "top top",
-          end: () => { measure(); return "+=" + plan.scrollDistance; },
+          end: () => { measure(); return "+=" + Math.max(1, plan.scrollDistance); },
           pin: true,
           scrub: true,
           invalidateOnRefresh: true,

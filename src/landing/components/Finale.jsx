@@ -40,7 +40,8 @@ export default function Finale() {
         { clipPath: "inset(0% 50% 0% 50%)" },
         { clipPath: "inset(0% 0% 0% 0%)", duration: 0.6, ease: "power2.inOut" },
         0
-      ).fromTo(".f-line", { yPercent: 112 }, { yPercent: 0, duration: 0.32, stagger: 0.1, ease: EASE.soft }, 0.08).fromTo(".typed__caret", { visibility: "hidden" }, { visibility: "visible", duration: 1e-3 }, 0.35).fromTo(".typed", { "--p": 0 }, { "--p": 1, duration: 0.38 }, 0.36).fromTo(".finale .cta", { opacity: 0, yPercent: 45 }, { opacity: 1, yPercent: 0, duration: 0.22, ease: EASE.soft }, 0.62).fromTo(".finale__foot", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.2, ease: EASE.soft }, 0.74).to({}, { duration: 0.40 }, 0.94);
+      ).fromTo(".f-line", { yPercent: 112 }, { yPercent: 0, duration: 0.32, stagger: 0.1, ease: EASE.soft }, 0.08).fromTo(".typed__caret", { visibility: "hidden" }, { visibility: "visible", duration: 1e-3 }, 0.35).fromTo(".typed", { "--p": 0 }, { "--p": 1, duration: 0.38 }, 0.36).fromTo(".finale .cta", { opacity: 0, yPercent: 45 }, { opacity: 1, yPercent: 0, duration: 0.22, ease: EASE.soft }, 0.62).fromTo(".finale__foot", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.2, ease: EASE.soft }, 0.74);
+      tl.fromTo(".finale__body", { y: 12 }, { y: -20, duration: 1.22, ease: "none" }, 0);
       const cta = el.querySelector(".finale .cta");
       const fine = window.matchMedia("(pointer: fine)").matches;
       let cleanup = () => {

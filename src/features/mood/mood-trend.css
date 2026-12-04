@@ -88,12 +88,11 @@
 }
 .mt-dot {
   position: absolute;
-  inset-inline-start: calc(var(--mt-pos-x) * 100%);
+  left: calc(var(--mt-pos-x) * 100%);
   top: calc(var(--mt-pos-y) * 100%);
   width: var(--mt-dot);
   height: var(--mt-dot);
-  /* inset-inline-start resolves to the start edge, so the shift is always +x. */
-  transform: translate(50%, -50%);
+  transform: translate(-50%, -50%);
   border-radius: 50%;
   background: var(--mt-series);
   /* A surface ring keeps neighbouring days legible where the line crosses them. */

@@ -1,3 +1,33 @@
+## 2026-12-03: chat viewport origin while the keyboard opens
+
+The app already used VisualViewport height but left the shell at document top.
+When focus pans the browser before the height update, the composer moves upward
+again and leaves a blank area below it. The shell now follows the viewport's
+document origin (`pageTop`) on resize/scroll, with window size/scroll fallbacks.
+Existing layout, theme, draft, input sizing and message scrolling are unchanged.
+
+- PASSED: `npm test` (253/253), `npm run check:foundation` (43/43),
+  `npm run build`, browser script syntax and `git diff --check`.
+- PASSED: `npm run test:browser:chat-viewport` at 360/390/430px, landscape and
+  desktop; both themes, reduced motion, viewport opening/panning/closing,
+  multiline drafts, focus/selection, overflow and fallback without VisualViewport.
+  The new regression failed against the original implementation before the fix.
+- PASSED: native Chromium visual viewport pan/resize with a controlled delay
+  between focus and shell resizing; the extra gap stays within one CSS pixel
+  after correction and after viewport restoration. This uses browser scaling,
+  not an actual Android/iOS keyboard. Fixtures and images:
+  `/tmp/theia-chat-viewport-browser/`.
+- PASSED: `npm run test:browser:auth-resume` at 360/390/430/1280px.
+- FAILED (pre-existing): `npm run test:browser:onboarding-chat` sends the first
+  line on Enter because its context has a fine pointer; its multiline assertion
+  fails identically on an untouched HEAD copy in `/tmp`. An additional baseline
+  check also confirmed that textarea shrinking can retain the old height in
+  reduced-motion mode; input sizing was not changed in this patch.
+- FAILED before edits: `npm run check:source-baseline` (35/52), comparing
+  intentionally changed/retired files to the historical designer manifest.
+- NOT RUN: physical-device keyboards, live authenticated backend E2E or
+  deployment. Work remains on `develop`; `main` was not changed.
+
 ## 2026-12-03: supplied marketing landing import
 
 Replaced `landing.html` with the owner's supplied scroll-based design, adapted

@@ -49,10 +49,12 @@ export default function Conversation() {
         const start = i * CONVERSATION_SPAN;
         const list = conv.querySelector(".conv__list");
         const msgs = Array.from(conv.querySelectorAll(".msg"));
+        // Move the readable conversation itself, not just its progress bar.
+        tl.fromTo(conv, { y: 8 }, { y: -22, duration: CONVERSATION_SPAN, ease: "none" }, start);
         if (i === 0) gsap.set(conv, { autoAlpha: 1 });
         else tl.fromTo(conv, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.05 }, start - 0.02);
         if (i < SPAN - 1)
-          tl.to(conv, { autoAlpha: 0, y: -12, duration: 0.06, ease: "power1.in" }, start + CONVERSATION_EXIT);
+          tl.to(conv, { autoAlpha: 0, duration: 0.08, ease: "power1.in" }, start + CONVERSATION_EXIT);
         msgs.forEach((msg, k) => {
           const t = start + AT[k];
           const theia = msg.classList.contains("msg--theia");
@@ -64,14 +66,14 @@ export default function Conversation() {
             tl.fromTo(
               ws,
               { opacity: 0.08, y: 8 },
-              { opacity: 1, y: 0, duration: 0.06, stagger: 0.13 / ws.length, ease: "power2.out" },
+              { opacity: 1, y: 0, duration: 0.10, stagger: 0.14 / ws.length, ease: "power2.out" },
               t
             );
           } else {
             tl.fromTo(
               msg,
               { opacity: 0, y: 26, scale: 0.97 },
-              { opacity: 1, y: 0, scale: 1, duration: 0.1, ease: "power3.out" },
+              { opacity: 1, y: 0, scale: 1, duration: 0.18, ease: "power3.out" },
               t
             );
           }
@@ -80,14 +82,14 @@ export default function Conversation() {
             list,
             {
               y: () => -Math.max(0, msg.offsetTop + msg.offsetHeight - viewport.clientHeight + 18),
-              duration: 0.14,
+              duration: 0.26,
               ease: "power2.out"
             },
             t
           );
         });
       });
-      tl.to({}, { duration: 0.01 }, SPAN * CONVERSATION_SPAN);
+
     }, el);
     return () => {
       offs.forEach((f) => f());

@@ -2770,7 +2770,7 @@ components:
         memoryPaused:
           type: boolean
         consent:
-          description: Current per-key controls; personalized_letters defaults to true for newly initialized AI state and before initialization. Existing missing or false keys stay disabled.
+          description: Current per-key controls; personalized_letters defaults to true for newly initialized AI state and before initialization. Migration 0078 enables reception once for existing non-deleted accounts, including prior opt-outs. Subsequent user opt-outs remain disabled.
           type: object
           additionalProperties:
             type: boolean

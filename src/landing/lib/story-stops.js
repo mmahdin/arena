@@ -13,12 +13,12 @@ export function storyTimeToScroll(trigger, time) {
   return trigger.start + progress * (trigger.end - trigger.start);
 }
 
-// Hero remains visible for an initial scroll interval; each WHY gets an
-// additional readable interval before its outgoing animation begins.
+// Keep text readable while the visual layer moves continuously with scroll.
+// These times describe timeline choreography, not input locks.
 export const PROLOGUE_HERO_HOLD = 0.70;
 export const PROLOGUE_WHY_START = PROLOGUE_HERO_HOLD + 0.95;
-export const PROLOGUE_WHY_STEP = 2.15;
-export const PROLOGUE_WHY_EXIT = 1.65;
+export const PROLOGUE_WHY_STEP = 1.90;
+export const PROLOGUE_WHY_EXIT = 1.40;
 export const PROLOGUE_OPENING = Object.freeze({
   calmEnd: PROLOGUE_HERO_HOLD + 1.24,
   firstWhyEnd: PROLOGUE_WHY_START + 0.89,
@@ -28,28 +28,28 @@ export const PROLOGUE_OPENING = Object.freeze({
   pointStagger: 0.35
 });
 export const PROLOGUE_RESOLVE_START = PROLOGUE_WHY_START + 4 * PROLOGUE_WHY_STEP - 0.15;
-export const PROLOGUE_RESOLVE_RETRACT = 1.45;
+export const PROLOGUE_RESOLVE_RETRACT = 1.25;
 export const PROLOGUE_STOPS = [
-  ...Array.from({ length: 4 }, (_, i) => PROLOGUE_WHY_START + i * PROLOGUE_WHY_STEP + 1.25),
-  PROLOGUE_RESOLVE_START + 1.05
+  ...Array.from({ length: 4 }, (_, i) => PROLOGUE_WHY_START + i * PROLOGUE_WHY_STEP + 1.15),
+  PROLOGUE_RESOLVE_START + 1.0
 ];
 
 // Time units are proportional to viewport scroll distance, not real seconds.
-// A longer hold after a reply gives the visitor space to read at their pace.
-export const MESSAGE_STARTS = [0.04, 0.52, 1.14, 1.64];
-export const CONVERSATION_SPAN = 2.40;
-export const CONVERSATION_EXIT = 2.30;
-export const MESSAGE_STOPS = [0.33, 0.94, 1.47, 2.10];
+// Shorter reading intervals with continuous list/scene movement.
+export const MESSAGE_STARTS = [0.04, 0.43, 0.91, 1.32];
+export const CONVERSATION_SPAN = 1.90;
+export const CONVERSATION_EXIT = 1.80;
+export const MESSAGE_STOPS = [0.34, 0.76, 1.22, 1.66];
 export const conversationStopTime = (example, message) => example * CONVERSATION_SPAN + MESSAGE_STOPS[message];
 
 export const DIFF_PHASES = Object.freeze({
-  ribbonExit: 0.65, ringsStart: 0.90, ringDuration: 0.45, ringStagger: 0.10, ringCount: 7,
-  warpStart: 2.60, warpDuration: 1.0,
-  ticksStart: 4.25, markerStart: 4.23, markerDuration: 0.13,
-  orbitStart: 4.40, orbitDuration: 1.45,
-  end: 6.50
+  ribbonExit: 0.30, ringsStart: 0.58, ringDuration: 0.65, ringStagger: 0.12, ringCount: 7,
+  warpStart: 2.15, warpDuration: 1.45,
+  ticksStart: 3.88, markerStart: 3.86, markerDuration: 0.13,
+  orbitStart: 4.02, orbitDuration: 1.65,
+  end: 5.95
 });
-export const DIFF_STOPS = [0.40, 2.25, 3.95, 6.15];
+export const DIFF_STOPS = [0.18, 2.05, 3.75, 5.83];
 
 // RTL track starts aligned to the right, and translates in positive X.
 export function topicStopX(trackWidth, viewportWidth, center) {
@@ -57,41 +57,53 @@ export function topicStopX(trackWidth, viewportWidth, center) {
 }
 export function topicDrawProgress(x, target, viewportWidth) {
   const span = Math.max(1, viewportWidth * 0.38);
-  return Math.max(0, Math.min(1, 1 + (x - target + 0.5) / span));
+  return Math.max(0, Math.min(1, 1 + (x - target + viewportWidth * 0.10 + 0.5) / span));
 }
 export function topicLineProgress(progress, lag = 0) {
   if (progress >= 1) return 1;
   return Math.max(0, Math.min(1, (progress - lag) / Math.max(0.001, 1 - lag)));
 }
 
-// A responsive, piecewise-linear mapping from vertical scroll to horizontal X.
-// Each full topic has a reading interval; all travel remains user-controlled.
-export function buildTopicScrollPlan(distance, targets, viewportHeight) {
-  const height = Math.max(1, viewportHeight);
+// Scroll cost is a smooth, strictly positive density over horizontal travel.
+// A raised cosine adds distance near readable panels without any flat plateau.
+// At the center of an isolated zone the speed is 35% of the normal speed.
+export const TOPIC_SLOW_SPEED = 0.35;
+const BASE_COST = 0.90;
+const EXTRA_COST = BASE_COST * (1 / TOPIC_SLOW_SPEED - 1);
+function bumpIntegral(x, center, radius) {
+  const u = Math.max(-1, Math.min(1, (x - center) / radius));
+  return radius * (u + 1 + Math.sin(Math.PI * u) / Math.PI) / 2;
+}
+export function buildTopicScrollPlan(distance, targets, viewportHeight, viewportWidth = viewportHeight) {
   const max = Math.max(0, distance);
-  const segments = [];
-  let scroll = 0;
-  let x = 0;
-  const append = (to, length) => {
-    segments.push({ start: scroll, end: scroll + length, from: x, to });
-    scroll += length;
-    x = to;
-  };
-  append(0, height * 0.30); // complete introduction
-  const sorted = targets.filter(Number.isFinite).map(t => Math.max(0, Math.min(max, t))).sort((a, b) => a - b);
-  for (const target of sorted) {
-    if (target - x < 0.001) continue;
-    append(target, Math.max((target - x) * 0.90, height * 0.50));
-    append(target, height * 0.32);
-  }
-  if (max - x >= 0.001) append(max, Math.max((max - x) * 0.90, height * 0.18));
-  return { segments, distance: max, scrollDistance: scroll };
+  const centers = [...new Set([0, ...targets.filter(Number.isFinite)
+    .map(t => Math.max(0, Math.min(max, t)))])].sort((a, b) => a - b);
+  const zones = centers.map((center, i) => ({
+    center,
+    radius: Math.max(0.001, Math.min(viewportWidth * 0.23, viewportHeight * 0.30,
+      i ? (center - centers[i - 1]) / 2 : Infinity,
+      i + 1 < centers.length ? (centers[i + 1] - center) / 2 : Infinity))
+  })).map(zone => ({ ...zone, origin: bumpIntegral(0, zone.center, zone.radius) }));
+  const plan = { zones, distance: max, scrollDistance: 0 };
+  plan.scrollDistance = topicScrollAtX(plan, max);
+  return plan;
+}
+
+export function topicScrollAtX(plan, position) {
+  const x = Math.max(0, Math.min(plan.distance, position));
+  return BASE_COST * x + EXTRA_COST * plan.zones.reduce((sum, zone) =>
+    sum + bumpIntegral(x, zone.center, zone.radius) - zone.origin, 0);
 }
 
 export function topicXAtScroll(plan, scroll) {
-  const s = Math.max(0, Math.min(plan.scrollDistance, scroll));
-  const part = plan.segments.find(segment => s <= segment.end) ?? plan.segments.at(-1);
-  if (!part) return 0;
-  const p = (s - part.start) / (part.end - part.start);
-  return part.from + (part.to - part.from) * p;
+  if (scroll <= 0 || !plan.distance) return 0;
+  if (scroll >= plan.scrollDistance) return plan.distance;
+  // Invert the monotone cost function. Stateless and identical in both directions.
+  let lo = 0, hi = plan.distance;
+  for (let i = 0; i < 32; i++) {
+    const mid = (lo + hi) / 2;
+    if (topicScrollAtX(plan, mid) < scroll) lo = mid;
+    else hi = mid;
+  }
+  return (lo + hi) / 2;
 }

@@ -31,7 +31,7 @@ export default function WhatIs() {
           id: "story-what",
           trigger: el.querySelector(".what__pin"),
           start: "top top",
-          end: "+=190%",
+          end: "+=150%",
           pin: true,
           scrub: true,
           anticipatePin: 1
@@ -43,8 +43,10 @@ export default function WhatIs() {
         { opacity: 1, stagger: 0.1, duration: 0.35 },
         0
       );
-      tl.addLabel("story:ready", tl.duration() + 0.55);
-      tl.to({}, { duration: 1.15 });
+      const ready = tl.duration();
+      tl.addLabel("story:ready", ready + 0.30);
+      // The completed paragraph continues to travel during the reading phase.
+      tl.fromTo(".what__text", { y: 8 }, { y: -28, duration: ready + 0.65, ease: "none" }, 0);
       offs.push(
         driveThread(tl.scrollTrigger, { amp: 0 }, { amp: 0.03 }, { range: [0.05, 0.85] })
       );

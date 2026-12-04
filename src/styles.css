@@ -68,6 +68,7 @@ svg { flex-shrink: 0; }
 
 .app-shell {
   position: relative;
+  top: var(--app-top, 0px);
   width: 100%;
   max-width: 430px;
   height: var(--app-height, 100dvh);
@@ -2754,3 +2755,11 @@ svg { flex-shrink: 0; }
 .letters-list:has(+ .letters-page-action) { padding-bottom: 12px; }
 .letters-screen button:focus-visible { outline: 2px solid var(--theme-muted); outline-offset: 3px; }
 .letters-screen button:disabled { opacity: .55; cursor: default; }
+
+/* Optional early notification offer; reuses the native, dismissible sheet. */
+.letter-push-intro .bottom-sheet-panel { padding: 20px 24px max(24px, env(safe-area-inset-bottom, 0px)); }
+.letter-push-intro p { font-size: 14px; line-height: 1.9; color: var(--theme-muted); margin-bottom: 16px; }
+.letter-push-intro .letter-push-intro-help { font-size: 12px; }
+.letter-push-intro .primary-button { position: static; width: 100%; margin: 0; min-height: 48px; }
+.letter-push-intro-later { display: block; min-height: 44px; margin: 8px auto 0; padding: 8px 20px; background: transparent; color: var(--theme-muted); }
+.letter-push-intro button:focus-visible { outline: 2px solid var(--theme-muted); outline-offset: 3px; }

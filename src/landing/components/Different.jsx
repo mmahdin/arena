@@ -118,7 +118,9 @@ export default function Different() {
         { opacity: 1, duration: 0.08, stagger: 7e-3 },
         DIFF_PHASES.ticksStart
       ).fromTo(".st-marker", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: DIFF_PHASES.markerDuration, transformOrigin: "50% 50%" }, DIFF_PHASES.markerStart).to(orbit, { a: 232, duration: DIFF_PHASES.orbitDuration, ease: "none", onUpdate: drawMarker }, DIFF_PHASES.orbitStart);
-      tl.to({}, { duration: 0.01 }, DIFF_PHASES.end);
+      // Slow continuous movement keeps the finished illustration responsive
+      // while the text is readable; the clock face is never forced to snap.
+      tl.fromTo(".diff__stage", { y: 12 }, { y: -30, duration: DIFF_PHASES.end, ease: "none" }, 0);
       DIFF_STOPS.forEach((time, i) => tl.addLabel(`story:${i}`, time));
     }, el);
     return () => ctx.revert();

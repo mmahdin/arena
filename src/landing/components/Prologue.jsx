@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import Split from "./Split";
-import { storyTimeToScroll, PROLOGUE_WHY_START, PROLOGUE_WHY_STEP, PROLOGUE_STOPS, PROLOGUE_OPENING, PROLOGUE_HERO_HOLD, PROLOGUE_WHY_EXIT, PROLOGUE_RESOLVE_START, PROLOGUE_RESOLVE_RETRACT } from "../lib/story-stops.js";
+import { storyTimeToScroll, PROLOGUE_WHY_START, PROLOGUE_WHY_STEP, PROLOGUE_STOPS, PROLOGUE_OPENING, PROLOGUE_WHY_EXIT, PROLOGUE_RESOLVE_START, PROLOGUE_RESOLVE_RETRACT } from "../lib/story-stops.js";
 import Arrow from "./Arrow";
 import { DownloadIcon } from "./Icons";
 import { HERO, WHY, WHY_RESOLVE, LINKS } from "../content/site";
@@ -106,7 +106,7 @@ export default function Prologue() {
       });
       // Lenis already eases the scroll and computeFrame smooths each point.
       // Linear timeline progress avoids compressing the morph into a burst.
-      tl.to(view, { pos: 1, duration: opening.calmEnd - PROLOGUE_HERO_HOLD, ease: "none" }, PROLOGUE_HERO_HOLD)
+      tl.to(view, { pos: 1, duration: opening.calmEnd, ease: "none" }, 0)
         .to(view, { pos: 2, duration: opening.firstWhyEnd - opening.calmEnd, ease: "none" }, opening.calmEnd)
         .to(heroWords, {
           yPercent: -140, duration: opening.heroExitDuration,
@@ -115,12 +115,19 @@ export default function Prologue() {
         .to(heroRest, {
           autoAlpha: 0, y: -16, duration: opening.heroExitDuration, ease: "power1.inOut"
         }, opening.heroExitStart);
+      // The hero and each readable statement travel gently upwards with the
+      // gesture, instead of freezing while the visitor scrolls.
+      tl.fromTo(stage.querySelector(".hero-inner"), { y: 0 }, {
+        y: -32, duration: opening.heroExitStart + opening.heroExitDuration,
+        ease: "none"
+      }, 0);
       const S0 = PROLOGUE_WHY_START;
       const STEP = PROLOGUE_WHY_STEP;
       items.slice(0, 4).forEach((item, k) => {
         const s = S0 + k * STEP;
         const words = item.querySelectorAll(".w");
         tl.addLabel(`story:${k}`, PROLOGUE_STOPS[k]);
+        tl.fromTo(item, { y: 12 }, { y: -22, duration: STEP - 0.02, ease: "none" }, s);
         tl.set(item, { autoAlpha: 1 }, s - 0.01).fromTo(
           words,
           { yPercent: 112 },
@@ -134,13 +141,14 @@ export default function Prologue() {
       cueAt.current = () => storyTimeToScroll(tl.scrollTrigger, tl.labels["story:0"]);
       const r0 = PROLOGUE_RESOLVE_START;
       const resolve = items[4];
+      tl.fromTo(resolve, { y: 12 }, { y: -22, duration: PROLOGUE_RESOLVE_RETRACT + 0.45, ease: "none" }, r0);
       tl.to(view, { pos: 6, duration: 0.5 }, r0).set(resolve, { autoAlpha: 1 }, r0 + 0.1).fromTo(
         resolve.querySelectorAll(".w"),
         { yPercent: 112 },
         { yPercent: 0, duration: 0.5, ease: EASE.soft, stagger: 0.035 },
         r0 + 0.1
       ).addLabel("story:4", PROLOGUE_STOPS[4]).to(view, { retract: 1, duration: 0.45 }, r0 + PROLOGUE_RESOLVE_RETRACT).to(view, { bloom: 1, duration: 0.6, ease: "power2.inOut" }, r0 + 1.90);
-      tl.to({}, { duration: 0.01 }, r0 + 2.65);
+
       let active = true;
       const st = ScrollTrigger.create({
         trigger: wrap,

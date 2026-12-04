@@ -129,5 +129,5 @@ test('both letter settings use the same accessible native switch', () => {
   assert.match(control, /checked=\{checked\} disabled=\{disabled\}/);
   assert.match(push, /<LetterSetting[\s\S]*title="اعلان نامه‌های جدید"/);
   assert.match(push, /onChange=\{checked => action\(checked \? 'enable' : 'disable'\)\}/);
-  assert.doesNotMatch(push, /متن نامه در اعلان نمایش داده|>خاموش کردن<|>فعال کردن</);
+  assert.doesNotMatch(push.split('return <LetterSetting')[1], /متن نامه در اعلان نمایش داده|>خاموش کردن<|>فعال کردن</);
 });

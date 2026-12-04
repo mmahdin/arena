@@ -1,19 +1,19 @@
 import React, { useMemo } from 'react';
 import { BackButton } from '../../components/UI';
-import { localDateKey } from './model';
+import { MOODS, localDateKey } from './model';
 import { TREND_DAYS, buildTrendDays, formatTrendDate, moodTitle, recordedDayCount } from './trend';
 import './mood-trend.css';
 
-const LEVELS = 5;
 const AXIS = [
   { level: 4, label: 'خوب' },
   { level: 2, label: 'میانه' },
   { level: 0, label: 'سخت' },
 ];
 
-/** Position along the plot as a 0..1 fraction, oldest day first. */
+/** Horizontal position as a 0..1 fraction measured from the left edge. */
 const posX = (index, count) => (count > 1 ? index / (count - 1) : 0);
-const posY = (level) => 1 - level / (LEVELS - 1);
+// Every mood level has its own vertical position, including the unlabeled levels.
+const posY = (level) => 1 - level / (MOODS.length - 1);
 
 /**
  * The recorded days as dots, joined only where two recorded days sit next to each
@@ -40,11 +40,8 @@ function TrendPlot({ series }) {
           <span key={level} style={{ '--mt-pos-y': posY(level) }}>{label}</span>
         ))}
       </div>
-      {/* Time runs with the page: oldest day at the start (right) edge, today at
-          the end (left). The fixed direction keeps the SVG and the dots aligned. */}
       <div
         className="mt-plot-area"
-        dir="rtl"
         role="img"
         aria-label={`نمودار حال ثبت‌شده در ${TREND_DAYS.toLocaleString('fa-IR')} روز گذشته. هر روز به‌صورت فهرست، پایین همین صفحه هست.`}
       >
@@ -58,9 +55,9 @@ function TrendPlot({ series }) {
               <line
                 key={`${previous.date}-${point.date}`}
                 className="mt-line"
-                x1={100 - posX(point.index - 1, count) * 100}
+                x1={posX(point.index - 1, count) * 100}
                 y1={posY(previous.level) * 100}
-                x2={100 - posX(point.index, count) * 100}
+                x2={posX(point.index, count) * 100}
                 y2={posY(point.level) * 100}
               />
             );
@@ -75,9 +72,9 @@ function TrendPlot({ series }) {
           />
         ))}
       </div>
-      <p className="mt-range" aria-hidden="true">
-        <span>{formatTrendDate(oldest.date)}</span>
-        <span>{newest.level === null ? formatTrendDate(newest.date) : 'امروز'}</span>
+      <p className="mt-range" dir="ltr" aria-hidden="true">
+        <span dir="rtl">{formatTrendDate(oldest.date)}</span>
+        <span dir="rtl">{newest.level === null ? formatTrendDate(newest.date) : 'امروز'}</span>
       </p>
     </div>
   );

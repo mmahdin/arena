@@ -31,7 +31,10 @@ try {
     const setup = async () => {
       const context = await browser.newContext({ viewport: { width, height: 844 }, locale: 'fa-IR', reducedMotion: 'reduce' });
       contexts.push(context);
-      await context.addInitScript(value => localStorage.setItem('theia-theme', value), theme);
+      await context.addInitScript(({theme, owner}) => {
+        localStorage.setItem('theia-theme', theme);
+        localStorage.setItem(`hamrah:home-tour:v1:${owner}`, 'seen');
+      }, {theme, owner: TEST_USER_ID});
       const page = await context.newPage();
       page.on('pageerror', error => errors.push(error.message));
       await page.route(/\/(auth\/user|api\/v1)\//, async route => {
@@ -86,7 +89,8 @@ try {
     };
     try {
       const page = await setup();
-      await page.goto(`${base}/#/home`);
+      await Promise.all([page.waitForResponse(r => r.url().endsWith('/api/v1/me/letter-push')), page.goto(`${base}/#/home`)]);
+      const homePushReads = pushReads;
       await page.locator('.home-letter-link.is-unread').click();
       const settings = p => p.getByRole('button',{name:'تنظیمات نامه‌ها'});
       const toggle=page.getByRole('switch',{name:'دریافت نامه‌های شخصی'});
@@ -102,7 +106,7 @@ try {
       };
       await page.locator(`[data-letter-id="${id(1)}"]`).waitFor();
       assert.equal(await toggle.count(),0);
-      assert.equal(pushReads,0);
+      assert.equal(pushReads,homePushReads);
       assert.equal(await settings(page).getAttribute('aria-expanded'),'false');
       if (screenshots) await page.screenshot({path:`${screenshots}/${width}-${theme}-inbox.png`});
       await openSettings(page);

@@ -7,6 +7,7 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronUp,
+  Compass,
   Copy,
   CreditCard,
   History as HistoryIcon,
@@ -33,6 +34,8 @@ import {
   StatusBar,
 } from '../components/UI';
 import MoodSprout from '../components/illustrations/MoodSprout';
+import HomeTour from '../features/home-tour/HomeTour';
+import { TOUR_LABELS } from '../features/home-tour/steps';
 import ThemeSwitch from '../components/ThemeSwitch';
 import { DEFAULT_MOOD, MOODS, MOOD_CAPTIONS, checkInFor, localDateKey } from '../features/mood/model';
 import MoodChatPreference from '../features/mood/MoodChatPreference';
@@ -277,7 +280,7 @@ function HomeMoodTracker({ mood, onRecordMood, moodFollowUp, onMoodFollowUpShown
   );
 }
 
-function Home({ navigate, name, underlay = false, onNewConversation, letterPhase = 'idle', letterUnreadCount = 0, mood, onRecordMood, moodFollowUp, onMoodFollowUpShown }) {
+function Home({ navigate, name, underlay = false, onNewConversation, letterPhase = 'idle', letterUnreadCount = 0, mood, onRecordMood, moodFollowUp, onMoodFollowUpShown, ownerId, homeTourReplay = false, onHomeTourReplayConsumed, onHomeTourActiveChange }) {
   const hasUnreadLetter = letterPhase === 'ready' && letterUnreadCount > 0;
   const startConversation = () => {
     // Do not leave an in-flight turn behind if the user declines the store's guard.
@@ -326,6 +329,17 @@ function Home({ navigate, name, underlay = false, onNewConversation, letterPhase
           </span>
         </button>
       </nav>
+
+      {/* First-visit tour: never for the drawer's background copy; demos never touch real data. */}
+      {!underlay && (
+        <HomeTour
+          ownerId={ownerId}
+          moodSettled={Boolean(mood?.userId) && ['ready', 'error'].includes(mood.phase)}
+          replayRequested={homeTourReplay}
+          onReplayConsumed={onHomeTourReplayConsumed}
+          onActiveChange={onHomeTourActiveChange}
+        />
+      )}
     </section>
   );
 }
@@ -465,10 +479,11 @@ const MENU_ITEMS = [
   { label: 'روند حالِ من', icon: LineChart, route: 'mood-trend' },
   { label: 'طرح‌ها و پرداخت‌ها', icon: CreditCard, route: 'payment' },
   { label: 'تنظیمات', icon: Settings2, route: 'settings' },
+  { label: TOUR_LABELS.replay, icon: Compass, route: 'home-tour' },
   { label: 'درباره', icon: Info, route: 'research' },
 ];
 
-function Drawer({ navigate, name, onLogout, mood, theme, onThemeChange, onSessionUnauthorized }) {
+function Drawer({ navigate, name, onLogout, mood, theme, onThemeChange, onSessionUnauthorized, onReplayHomeTour }) {
   const paymentsAvailable = usePaymentAvailability(onSessionUnauthorized);
   const menuItems = MENU_ITEMS.filter(({ route }) => route !== 'payment' || paymentsAvailable);
   return (
@@ -483,7 +498,15 @@ function Drawer({ navigate, name, onLogout, mood, theme, onThemeChange, onSessio
         </div>
         <nav className="drawer-nav">
           {menuItems.map(({ label, icon: Icon, route }) => (
-            <button type="button" key={route} onClick={() => navigate(route)}>
+            <button
+              type="button"
+              key={route}
+              onClick={() => {
+                // «راهنمای تیا» replays the Home tour; it is an action, not a route.
+                if (route === 'home-tour') { onReplayHomeTour?.(); navigate('home'); return; }
+                navigate(route);
+              }}
+            >
               <Icon size={24} strokeWidth={1.65} aria-hidden="true" />
               <span>{label}</span>
             </button>
