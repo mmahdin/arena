@@ -1,3 +1,12 @@
+## Compact sign-in privacy acceptance — 2026-12-04
+
+At the owner's request, sign-in now shows one initially unchecked checkbox:
+«سیاست حریم خصوصی تیا را خواندم و می‌پذیرم.» The policy title links to
+`/privacy.html` in a separate tab; reading it does not select the checkbox.
+The longer inline data-use explanation is removed. Acceptance remains local
+to the mounted sign-in screen and gates both SMS and Google BFF handoffs;
+no server-side consent event or new endpoint is introduced.
+
 > **2026-12-03 engagement integration:** finalized assistant feedback, optional dislike
 > reasons and server-selected response comparisons now use the actual backend
 > through the existing BFF/SSE conversation store. Deploy migration 0069 first.

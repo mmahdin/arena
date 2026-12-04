@@ -171,5 +171,8 @@ test('runtime never imports legacy identity modules or phone selectors', () => {
   assert.doesNotMatch(app, /features\/devsession|DevLogin|devSessionApi|store\.login|store\.leave/);
   assert.doesNotMatch(main, /onSwitchTester|تعویض کاربر آزمایشی|عوض کردن حساب/);
   const login = readFileSync(new URL('../src/features/auth/UserLogin.jsx', import.meta.url), 'utf8');
-  assert.doesNotMatch(login, /<input|<form|onSubmit|type=\"text\"/);
+  assert.doesNotMatch(login, /<form\b|onSubmit/);
+  for (const input of login.match(/<input\b[^>]*>/g) ?? []) {
+    assert.match(input, /\btype="checkbox"/, 'only consent checkboxes belong in the app; Keycloak owns credential inputs');
+  }
 });

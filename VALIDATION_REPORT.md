@@ -1,3 +1,33 @@
+## 2026-12-04: compact sign-in policy checkbox
+
+Removed the inline data-use paragraphs and replaced the former consent sentence
+with one checkbox and the linked privacy-policy title. The link opens a separate
+tab so the sign-in screen stays available; following it never selects consent.
+SMS and Google remain disabled until explicit selection, and a fresh visit starts
+unchecked. No new backend contract or consent persistence is implied.
+
+- PASSED: `npm test` (290/290), `npm run check:foundation` (43/43),
+  `npm run build`, and `git diff --check`.
+- PASSED: built-app Chrome checks at 320/360/390/430/1280px and 844×390,
+  both themes, reduced motion at 390px, label/Space toggling, separate policy tab,
+  initially disabled SMS/Google, correct synthetic BFF handoffs, fresh unchecked
+  state, no horizontal overflow or browser errors. Screenshots reviewed:
+  `/tmp/theia-login-choice-light.png` and `/tmp/theia-login-choice-dark.png`.
+- NOT RUN: historical source baseline, live BFF E2E or deployment.
+
+## 2026-12-04: deployment test compatibility with privacy disclosure
+
+Two legacy source assertions rejected the approved Settings privacy-policy link
+and sign-in consent checkbox. The assertions now distinguish the retired
+conversation-sharing class from the policy link and allow checkbox inputs while
+continuing to reject credential inputs and app-owned login forms.
+
+- PASSED: `npm test` (290/290), `npm run check:foundation` (43/43),
+  `npm run build`, and `git diff --check`.
+- NOT RUN: source baseline, browser E2E or deployment; runtime source is unchanged.
+- Back Office cross-check: `npm test` (84/84) and `npm run build` PASSED.
+- Tests that bind loopback servers require execution outside the network sandbox.
+
 ## 2026-12-03: chat viewport origin while the keyboard opens
 
 The app already used VisualViewport height but left the shell at document top.

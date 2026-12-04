@@ -8,7 +8,7 @@ import GoogleButton from './GoogleButton';
 /**
  * Tia only initiates browser login; Keycloak owns SMS verification, Google brokering and account creation.
  *
- * The first screen uses the Welcome layout and explains data use before either handoff.
+ * The first screen uses the Welcome layout with explicit privacy-policy acceptance before either handoff.
  */
 export default function UserLogin({ session, login, retry, theme, onThemeChange, methods = ['sms'] }) {
   const [privacyAccepted, setPrivacyAccepted] = useState(false);
@@ -44,17 +44,13 @@ export default function UserLogin({ session, login, retry, theme, onThemeChange,
         {!unavailable && (
           <>
             <section className="user-login-privacy" aria-label="حریم خصوصی">
-              <p id="user-login-privacy-summary">
-                با ورود پیامکی، شماره‌ات برای فرستادن کد تأیید استفاده می‌شه.
-                {googleAvailable && ' با ورود گوگل، تیا ایمیل و اطلاعات پایهٔ حساب گوگل رو برای ورود دریافت می‌کنه و شمارهٔ موبایل لازم نیست.'}
-                {' برای شخصی‌سازی و پاسخ‌گویی، بخش‌هایی از گفت‌وگو و جواب‌هایی که خودت وارد می‌کنی به سرویس‌های هوش مصنوعی فرستاده می‌شن.'}
-              </p>
-              <a href="/privacy.html">سیاست حریم خصوصی تیا</a>
               <label className="user-login-privacy-choice">
                 <input type="checkbox" checked={privacyAccepted} disabled={loading}
-                  aria-describedby="user-login-privacy-summary"
                   onChange={(event) => setPrivacyAccepted(event.target.checked)} />
-                <span>با استفاده از داده‌هام برای ورود و ارائهٔ خدمات، طبق سیاست حریم خصوصی تیا، موافقم.</span>
+                <span>
+                  <a href="/privacy.html" target="_blank" rel="noopener noreferrer">سیاست حریم خصوصی تیا</a>{' '}
+                  <span>را خواندم و می‌پذیرم.</span>
+                </span>
               </label>
             </section>
             <div className="auth-login-action">

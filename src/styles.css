@@ -835,10 +835,7 @@ svg { flex-shrink: 0; }
   font-size: 13px;
   line-height: 1.8;
 }
-.user-login-privacy > a {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: 32px;
+.user-login-privacy-choice a {
   color: var(--ink);
   text-underline-offset: 3px;
 }
