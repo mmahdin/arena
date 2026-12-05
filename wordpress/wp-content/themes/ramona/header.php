@@ -7,10 +7,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="google-site-verification" content="4cYX4n_CkLjOHbopj82qNr3mzQKgPCxSGCQdXkIS89I" />
     <!-- preloading fonts -->
+    <?php if (ramona_is_home()) : ?>
+        <link rel="preload" href="<?php echo ramona_asset('fonts/Alibaba-Regular.woff2'); ?>" as="font" type="font/woff2" crossorigin="anonymous">
+        <link rel="preload" href="<?php echo ramona_asset('fonts/Alibaba-Bold.woff2'); ?>" as="font" type="font/woff2" crossorigin="anonymous">
+    <?php else : ?>
     <link rel="preload" href="<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/Alibaba-Black.woff2'); ?>" as="font" type="font/woff2" crossorigin="anonymous">
     <link rel="preload" href="<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/Alibaba-Bold.woff2'); ?>" as="font" type="font/woff2" crossorigin="anonymous">
     <link rel="preload" href="<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/Alibaba-Light.woff2'); ?>" as="font" type="font/woff2" crossorigin="anonymous">
     <link rel="preload" href="<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/Alibaba-Regular.woff2'); ?>" as="font" type="font/woff2" crossorigin="anonymous">
+    <?php endif; ?>
     <?php wp_head(); ?>
 </head>
 
@@ -25,6 +30,9 @@
             3.side menu: this is just in mobile
         */
         ?>
+        <?php if (ramona_is_home()) : ?>
+            <?php get_template_part('inc/home/header'); ?>
+        <?php else : ?>
         <header id="header">
             <!-- desktop header -->
             <div class="header-wrapper pad-t-15 pad-b-15 mobile-hide tablet-hide">
@@ -50,7 +58,7 @@
                         </a>
                     </div> -->
                     <div class="quick-support-button">
-                        <a class="button button-primary font-w-700" href="https://panel.ramonafamily.ir" target="_blank">
+                        <a class="button button-primary font-w-700" href="https://my.ramonafamily.ir/" target="_blank">
                             <span>حمایت می‌کنم</span>
                         </a>
                     </div>
@@ -81,7 +89,7 @@
                     </section>
                     <!-- button section -->
                     <section class="mobile-header-button flex">
-                        <a class="button button-primary" href="https://panel.ramonafamily.ir" target="_blank">
+                        <a class="button button-primary" href="https://my.ramonafamily.ir/" target="_blank">
                             <span>حمایت می‌کنم</span>
                         </a>
                     </section>
@@ -127,3 +135,4 @@
                 </div>
             </div>
         </header>
+        <?php endif; ?>

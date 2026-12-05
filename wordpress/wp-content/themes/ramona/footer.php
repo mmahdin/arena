@@ -10,6 +10,9 @@
         ==> in the footer bottom content we have just privacy text
     */
     ?>
+    <?php if (ramona_is_home()) : ?>
+        <?php get_template_part('inc/home/footer'); ?>
+    <?php else : ?>
     <footer class="footer">
         <div class="footer-wrapper pad-t-50">
             <!-- footer top content -->
@@ -174,6 +177,7 @@
             </section>
         </div>
     </footer>
+    <?php endif; ?>
     </div> <!-- wrapper -->
     <!-- Google Tag Manager -->
     <script>

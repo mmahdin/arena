@@ -12,6 +12,7 @@ require_once(get_template_directory() . '/functions/views.php');
 require_once(get_template_directory() . '/functions/widget-areas.php');
 require_once(get_template_directory() . '/functions/setting.php');
 require_once(get_template_directory() . '/functions/blog.php');
+require_once(get_template_directory() . '/functions/home.php');
 
 
 function tg_exclude_pages_from_search_results($query)

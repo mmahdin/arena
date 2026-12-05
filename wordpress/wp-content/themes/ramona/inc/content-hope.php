@@ -50,7 +50,7 @@
             با اهدا کمک‌های مالی خود، به افرادی که به یاری شما نیاز دارند، زندگی‌ای بهتر ببخشید.
           </p>
           <div class="hope-button align-left margin-t-35">
-            <a class="button button-primary font-w-700 display-inline-block" href="https://panel.ramonafamily.ir" target="_blank">
+            <a class="button button-primary font-w-700 display-inline-block" href="https://my.ramonafamily.ir/" target="_blank">
               <span>حمایت می‌کنم</span>
             </a>
           </div>
