@@ -1,0 +1,55 @@
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${WORDPRESS_DB_NAME:-wordpress}
+      MYSQL_USER: ${WORDPRESS_DB_USER:-wordpress}
+      MYSQL_PASSWORD: ${WORDPRESS_DB_PASSWORD:-wordpress}
+      MYSQL_ROOT_PASSWORD: ${WORDPRESS_DB_ROOT_PASSWORD:-wordpress-root}
+    volumes:
+      - database_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\"$${MYSQL_ROOT_PASSWORD}\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  wordpress:
+    build:
+      context: .
+      dockerfile: docker/wordpress/Dockerfile
+      args:
+        WORDPRESS_BASE_IMAGE: ${WORDPRESS_BASE_IMAGE:-wordpress:7.0.4-php8.4-apache}
+    image: ramona-wordpress:7.0.4-php8.4-apache
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${WORDPRESS_PORT:-8080}:80"
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_NAME: ${WORDPRESS_DB_NAME:-wordpress}
+      WORDPRESS_DB_USER: ${WORDPRESS_DB_USER:-wordpress}
+      WORDPRESS_DB_PASSWORD: ${WORDPRESS_DB_PASSWORD:-wordpress}
+      WORDPRESS_DEBUG: ${WORDPRESS_DEBUG:-true}
+      WORDPRESS_CONFIG_EXTRA: |
+        define('WP_HOME', '${WORDPRESS_URL:-http://localhost:8080}');
+        define('WP_SITEURL', '${WORDPRESS_URL:-http://localhost:8080}');
+        define('WP_ENVIRONMENT_TYPE', '${WORDPRESS_ENVIRONMENT_TYPE:-local}');
+        define('WP_DEBUG_LOG', true);
+        define('WP_DEBUG_DISPLAY', false);
+    volumes:
+      # Persist only user-generated media. WordPress Core, plugins and theme
+      # come from the image/bind mounts so a rebuild actually changes runtime code.
+      - wordpress_uploads:/var/www/html/wp-content/uploads
+      - ./wordpress/.htaccess:/var/www/html/.htaccess:ro
+      - ./wordpress/wp-content/themes/ramona:/var/www/html/wp-content/themes/ramona:ro
+      - ./wordpress/wp-content/mu-plugins/disable-block-editor.php:/var/www/html/wp-content/mu-plugins/disable-block-editor.php:ro
+      - ./docker/php/uploads.ini:/usr/local/etc/php/conf.d/uploads.ini:ro
+
+volumes:
+  database_data:
+  wordpress_uploads:

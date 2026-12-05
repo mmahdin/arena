@@ -1,0 +1,73 @@
+# BEGIN Ramona legacy service URLs
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteRule ^facilitating-adoption-process/?$ /services/facilitating-adoption-process/ [R=301,L]
+</IfModule>
+# END Ramona legacy service URLs
+
+# BEGIN WordPress
+# دستورالعمل‌های (خطوط) بین "BEGIN WordPress" و "END WordPress"
+# به طور پویا تولید شده‌اند، و فقط باید به وسیلهٔ صافی‌های وردرپرس ویرایش شوند.
+# هر تغییری در دستورالعمل‌های بین این نشان‌گرها بازنویشی خواهند شد.
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+RewriteBase /
+RewriteRule ^index\.php$ - [L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule . /index.php [L]
+</IfModule>
+
+# END WordPress
+
+# BEGIN Ramona optimized images
+<IfModule mod_rewrite.c>
+RewriteCond %{HTTP_ACCEPT} image/avif
+RewriteCond %{DOCUMENT_ROOT}/$1.avif -f
+RewriteRule ^(.+)\.(?:jpe?g|png)$ $1.avif [T=image/avif,E=RAMONA_OPTIMIZED_IMAGE:1,L]
+
+RewriteCond %{HTTP_ACCEPT} image/webp
+RewriteCond %{DOCUMENT_ROOT}/$1.webp -f
+RewriteRule ^(.+)\.(?:jpe?g|png)$ $1.webp [T=image/webp,E=RAMONA_OPTIMIZED_IMAGE:1,L]
+</IfModule>
+# END Ramona optimized images
+
+# BEGIN Ramona browser cache
+<IfModule mod_expires.c>
+ExpiresActive On
+ExpiresDefault "access plus 0 seconds"
+ExpiresByType text/css "access plus 30 days"
+ExpiresByType application/javascript "access plus 30 days"
+ExpiresByType text/javascript "access plus 30 days"
+ExpiresByType image/jpeg "access plus 1 year"
+ExpiresByType image/png "access plus 1 year"
+ExpiresByType image/gif "access plus 1 year"
+ExpiresByType image/webp "access plus 1 year"
+ExpiresByType image/avif "access plus 1 year"
+ExpiresByType image/svg+xml "access plus 1 year"
+ExpiresByType image/x-icon "access plus 1 year"
+ExpiresByType font/woff "access plus 1 year"
+ExpiresByType font/woff2 "access plus 1 year"
+ExpiresByType font/ttf "access plus 1 year"
+ExpiresByType font/otf "access plus 1 year"
+ExpiresByType application/vnd.ms-fontobject "access plus 1 year"
+</IfModule>
+
+<IfModule mod_headers.c>
+Header merge Vary Accept env=RAMONA_OPTIMIZED_IMAGE
+Header merge Vary Accept env=REDIRECT_RAMONA_OPTIMIZED_IMAGE
+
+<FilesMatch "\.(?:css|js)$">
+Header set Cache-Control "public, max-age=2592000, immutable"
+</FilesMatch>
+
+<FilesMatch "\.(?:jpe?g|png|gif|webp|avif|svg|ico|woff2?|ttf|otf)$">
+Header set Cache-Control "public, max-age=31536000"
+</FilesMatch>
+
+<FilesMatch "\.[a-f0-9]{12}\.(?:css|js|jpe?g|png|gif|webp|avif|svg|ico|woff2?|ttf|otf|eot)$">
+Header set Cache-Control "public, max-age=31536000, immutable"
+</FilesMatch>
+</IfModule>
+# END Ramona browser cache
