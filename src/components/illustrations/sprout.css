@@ -1,0 +1,181 @@
+/* ───────────── Lightseed Sprout — palette ───────────── */
+.sp {
+  --sp-leaf-a: #c6d795;
+  --sp-leaf-b: #6c9863;
+  --sp-stem-a: #7fa46a;
+  --sp-stem-b: #5a8458;
+  --sp-stone-a: #eadfce;
+  --sp-stone-b: #a39382;
+  --sp-pebble: #cbbba7;
+  --sp-mote: #e9964f;
+  --sp-ray: #e9964f;
+  --sp-shadow: #7b5434;
+  --sp-shadow-o: 0.2;
+  --sp-sheen: 0.35;
+  --sp-sun-core: 1;
+  --sp-stars: 0;
+  /* Daylight: on white the light needs colour, not brightness. A golden disc
+     with a saturated halo reads as clearly as the moonlit glow does on dark. */
+  --sp-core-a: #ffe3a3;
+  --sp-core-b: #f29a4a;
+  --sp-halo-a: #ffc56e;
+  --sp-halo-b: #ffb25e;
+  --sp-halo-a-o: 0.85;
+  --sp-halo-b-o: 0.55;
+  --sp-halo-c-o: 0.24;
+  --sp-glow-a: #ffd593;
+  --sp-glow-b: #f9a95a;
+  --sp-glow-a-o: 0.9;
+  --sp-glow-b-o: 0.4;
+  --sp-crack: #b4632f;
+  --sp-sun-boost: 1.45;
+}
+:root[data-theme='dark'] .sp {
+  --sp-leaf-a: #9bbd84;
+  --sp-leaf-b: #3b6850;
+  --sp-stem-a: #6e9c78;
+  --sp-stem-b: #32573f;
+  --sp-stone-a: #6d5d52;
+  --sp-stone-b: #2a221d;
+  --sp-pebble: #4a3f37;
+  --sp-mote: #ffd9a0;
+  --sp-ray: #ffd9a0;
+  --sp-shadow: #000;
+  --sp-shadow-o: 0.5;
+  --sp-sheen: 0.1;
+  --sp-sun-core: 0.95;
+  --sp-stars: 1;
+  /* Night: the original soft, moonlit light. */
+  --sp-core-a: #fffaf0;
+  --sp-core-b: #fff0cc;
+  --sp-halo-a: #fff3cc;
+  --sp-halo-b: #ffb060;
+  --sp-halo-a-o: 0.95;
+  --sp-halo-b-o: 0.7;
+  --sp-halo-c-o: 0.3;
+  --sp-glow-a: #fff3cc;
+  --sp-glow-b: #ffc77a;
+  --sp-glow-a-o: 0.95;
+  --sp-glow-b-o: 0.55;
+  --sp-crack: #a8582a;
+  --sp-sun-boost: 1;
+}
+
+.sp {
+  position: relative;
+  width: var(--sp-size, 100%);
+  aspect-ratio: 1;
+  pointer-events: none;
+  /* No paint containment: the sun's glow, rays and pollen deliberately reach
+     past the square artboard and must fade out instead of being cut. */
+  contain: layout;
+}
+.sp svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* ───────────── Growth: parts scale in/out from their own base ───────────── */
+.sp-part {
+  transform: scale(var(--on, 1));
+  opacity: var(--on, 1);
+  transition:
+    transform 1s cubic-bezier(0.3, 1.35, 0.5, 1) var(--d, 0s),
+    opacity 0.6s ease var(--d, 0s);
+}
+.sp-stem {
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: calc(1 - var(--stem, 1));
+  transition: stroke-dashoffset 1.1s cubic-bezier(0.4, 0.1, 0.2, 1) 0.1s;
+}
+.sp-rest {
+  transform: scale(var(--rest, 0));
+  opacity: var(--rest, 0);
+  transition: transform 0.7s ease, opacity 0.5s ease;
+}
+.sp-crown {
+  transform: scale(var(--crown, 1));
+  opacity: var(--glow, 1);
+  transition:
+    transform 1.1s cubic-bezier(0.3, 1.35, 0.5, 1) 0.5s,
+    opacity 1s ease;
+}
+.sp-sun {
+  transform: scale(var(--sun-s, 1));
+  /* Daylight needs a little more presence to match the night sky's contrast. */
+  opacity: min(1, calc(var(--sun-o, 1) * var(--sp-sun-boost, 1)));
+  transition: transform 1.4s ease, opacity 1.4s ease;
+}
+.sp-rays {
+  opacity: var(--rays, 0);
+  transition: opacity 1.4s ease 0.4s;
+}
+.sp-motes {
+  opacity: var(--motes, 0);
+  transition: opacity 1.2s ease 0.6s;
+}
+.sp-motes-extra {
+  opacity: var(--motes-extra, 0);
+  transition: opacity 1.2s ease 0.8s;
+}
+.sp-stars {
+  opacity: var(--sp-stars, 0);
+}
+
+/* Vitality (mood step): the whole plant bows, leaves lower, light dims */
+.sp-bow {
+  transform: rotate(calc(var(--droop, 0) * -13deg));
+  transition: transform 1.2s cubic-bezier(0.3, 0.8, 0.3, 1);
+}
+.sp-droop {
+  transform: rotate(calc(var(--droop, 0) * 34deg));
+  transition: transform 1.2s cubic-bezier(0.3, 0.8, 0.3, 1);
+}
+
+/* Light glances toward the pointer */
+.sp-look {
+  transform: translate(calc(var(--lx, 0) * var(--k, 4) * 1px), calc(var(--ly, 0) * var(--k, 4) * 1px));
+  transition: transform 1s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* ───────────── Ambient motion ───────────── */
+@keyframes sp-plant { 0% { transform: rotate(-0.5deg); } 100% { transform: rotate(3.5deg); } }
+@keyframes sp-leafw { 0% { transform: rotate(-2.5deg); } 100% { transform: rotate(3deg); } }
+@keyframes sp-pulse { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
+@keyframes sp-rise {
+  0% { transform: translateY(0); opacity: 0; }
+  20% { opacity: 0.85; }
+  100% { transform: translateY(-70px); opacity: 0; }
+}
+@keyframes sp-twinkle { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+@keyframes sp-spin { to { transform: rotate(360deg); } }
+@keyframes sp-rock { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
+@keyframes sp-shoot { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(5deg); } }
+@keyframes sp-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+.sp-plant { animation: sp-plant 7s ease-in-out infinite alternate; }
+.sp-leafw { animation: sp-leafw 5s ease-in-out infinite alternate; }
+.sp-pulse { animation: sp-pulse 5.5s ease-in-out infinite; }
+.sp-rise { animation: sp-rise 6s ease-in infinite; }
+.sp-twinkle { animation: sp-twinkle 3.4s ease-in-out infinite; }
+.sp-spin { animation: sp-spin 110s linear infinite; }
+.sp-seed-rock { animation: sp-rock 6s ease-in-out infinite; }
+.sp-shoot { transform-origin: 2.4px -12.4px; transform-box: view-box; animation: sp-shoot 4.2s ease-in-out infinite; }
+.sp--reveal svg { animation: sp-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+
+/* Off-screen: stop all motion */
+.sp--idle * { animation-play-state: paused !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sp *, .sp svg { animation: none !important; }
+  .sp-part, .sp-stem, .sp-rest, .sp-crown, .sp-sun, .sp-rays, .sp-motes, .sp-motes-extra, .sp-bow, .sp-droop, .sp-look {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+  .sp-motes, .sp-motes-extra { opacity: 0 !important; }
+}
