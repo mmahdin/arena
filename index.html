@@ -2,29 +2,22 @@
 <html lang="fa" dir="rtl">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#ffffff" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="تیا" />
-    <meta name="description" content="تیا — یک تجربه‌ی آرام و روشن برای گفت‌وگو، شفافیت و شناخت بهتر خود." />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="تیا، همراه هوشمند تو برای گفت‌وگو درباره احساسات، افکار و روابط، و شناخت بهتر خودت." />
+    <meta name="theme-color" content="#FFFFFF" />
+    <title>تیا | گفت‌وگویی برای نزدیک‌تر شدن به خودت</title>
     <script>
-      // Share the landing-page preference and apply it before the app's first paint.
-      try {
-        const savedTheme = localStorage.getItem('theia-theme') ?? localStorage.getItem('theia-landing-theme');
-        if (savedTheme === 'dark') {
-          document.documentElement.dataset.theme = 'dark';
-          document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#12110d');
-        }
-      } catch (error) {}
+      (function () {
+        try {
+          var s = localStorage.getItem("theia-theme");
+          var d = s ? s === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+          if (d) document.documentElement.classList.add("dark");
+        } catch (e) {}
+      })();
     </script>
-    <link rel="icon" type="image/x-icon" href="/favicon.ico?v=20261203" data-dark-favicon="/favicon-dark.ico?v=20261203" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/brand/theia-icon-light-180.png" data-dark-href="/brand/theia-icon-dark-180.png" />
-    <link rel="manifest" href="/manifest.webmanifest" data-dark-href="/manifest-dark.webmanifest" />
-    <title>تیا</title>
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
